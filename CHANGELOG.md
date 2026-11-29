@@ -5,6 +5,18 @@ y [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Añadido
+
+- **Atajos de app** (F10b): Nuevo gasto, Nuevo ingreso, Tasas e Inicio al mantener
+  pulsado el icono, con los deep links `spentz://` existentes.
+- **Notificaciones locales** (F10b): aviso al 80 % y 100 % del presupuesto (una vez
+  por umbral y mes) y tasa desactualizada > 24 h (una vez por día), con canales
+  separados y permiso de Android 13+.
+- **Categorías de ingreso por defecto** (Salario, Freelance, Ventas, Inversiones,
+  Regalos, Otros ingresos) con backfill idempotente para instalaciones locales.
+- **Reiniciar datos locales** en Ajustes → Datos: borra movimientos, catálogos,
+  tasas y comprobantes, re-siembra defaults y conserva las preferencias.
+
 ## [1.2.0] — 2026-11-28
 
 Gastos mixtos y comprobantes.

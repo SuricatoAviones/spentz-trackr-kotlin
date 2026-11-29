@@ -28,6 +28,12 @@ interface ExpenseDao {
     @Query("DELETE FROM expense_items WHERE expense_id = :expenseId")
     suspend fun deleteItemsByExpense(expenseId: Long)
 
+    @Query("DELETE FROM expense_items")
+    suspend fun deleteAllItems()
+
+    @Query("DELETE FROM expenses")
+    suspend fun deleteAll()
+
     @Transaction
     @Query("SELECT * FROM expenses WHERE id = :id")
     suspend fun findWithItems(id: Long): ExpenseWithItems?

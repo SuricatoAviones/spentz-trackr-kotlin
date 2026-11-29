@@ -12,6 +12,8 @@ Funciones:
 • Dashboard con totales del mes, progreso del presupuesto, gasto por categoría y últimos movimientos.
 • Reportes: informe anual de 12 meses, desglose por categoría/origen y estado de cuenta con neto acumulado y export CSV.
 • Widgets en el launcher: registro rápido, resumen del mes, presupuesto y tasas BCV/paralelo.
+• Atajos de app y avisos locales de presupuesto/tasas con canales separados.
+• Categorías de ingreso por defecto y acción “Reiniciar datos locales” en Ajustes.
 • Ajustes completos: moneda de visualización, tipo de seguimiento, presupuesto, comisiones, tema claro/oscuro, idioma español/inglés y perfil remoto.
 • Sin telemetría, analítica, publicidad ni blobs propietarios. Licencia MIT. Compatible con F-Droid.
 

@@ -29,4 +29,7 @@ interface ExchangeRateDao {
     /** Epoch ms del último upsert de la fuente (para el refresco "si > 60 min"). */
     @Query("SELECT MAX(updated_at) FROM exchange_rates WHERE source = :source")
     suspend fun latestUpdateFor(source: RateSource): Long?
+
+    @Query("DELETE FROM exchange_rates")
+    suspend fun deleteAll()
 }

@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.suricatoaviones.spentztrackr.domain.model.AppLanguage
 import io.github.suricatoaviones.spentztrackr.domain.model.AppMode
@@ -55,6 +56,36 @@ class SettingsStore
 
         suspend fun setHideWidgetAmounts(hidden: Boolean) = edit { it[HIDE_WIDGET_AMOUNTS] = hidden }
 
+        suspend fun setNotificationsEnabled(enabled: Boolean) = edit { it[NOTIFICATIONS_ENABLED] = enabled }
+
+        suspend fun notificationState(): NotificationState =
+            runCatching {
+                dataStore.data.first().let { prefs ->
+                    NotificationState(
+                        budgetMonth = prefs[BUDGET_ALERT_MONTH],
+                        budgetLevel = prefs[BUDGET_ALERT_LEVEL] ?: 0,
+                        rateAlertDay = prefs[RATE_ALERT_DAY],
+                    )
+                }
+            }.getOrDefault(NotificationState())
+
+        suspend fun recordBudgetAlert(
+            month: String,
+            level: Int,
+        ) = edit {
+            it[BUDGET_ALERT_MONTH] = month
+            it[BUDGET_ALERT_LEVEL] = level
+        }
+
+        suspend fun recordRateAlert(day: String) = edit { it[RATE_ALERT_DAY] = day }
+
+        suspend fun clearNotificationState() =
+            edit {
+                it.remove(BUDGET_ALERT_MONTH)
+                it.remove(BUDGET_ALERT_LEVEL)
+                it.remove(RATE_ALERT_DAY)
+            }
+
         private suspend fun edit(transform: (MutablePreferences) -> Unit) {
             dataStore.edit(transform)
         }
@@ -68,6 +99,7 @@ class SettingsStore
                 theme = AppTheme.fromValue(prefs[THEME]),
                 language = AppLanguage.fromValue(prefs[LANGUAGE]),
                 hideWidgetAmounts = prefs[HIDE_WIDGET_AMOUNTS] ?: false,
+                notificationsEnabled = prefs[NOTIFICATIONS_ENABLED] ?: false,
             )
 
         private companion object {
@@ -78,5 +110,16 @@ class SettingsStore
             val THEME = stringPreferencesKey("theme")
             val LANGUAGE = stringPreferencesKey("app_language")
             val HIDE_WIDGET_AMOUNTS = booleanPreferencesKey("hide_widget_amounts")
+            val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
+            val BUDGET_ALERT_MONTH = stringPreferencesKey("budget_alert_month")
+            val BUDGET_ALERT_LEVEL = intPreferencesKey("budget_alert_level")
+            val RATE_ALERT_DAY = stringPreferencesKey("rate_alert_day")
         }
     }
+
+/** Estado de avisos ya emitidos (evita repetir el mismo umbral o día). */
+data class NotificationState(
+    val budgetMonth: String? = null,
+    val budgetLevel: Int = 0,
+    val rateAlertDay: String? = null,
+)

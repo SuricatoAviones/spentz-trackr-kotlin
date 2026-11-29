@@ -364,4 +364,37 @@
     <string name="expense_detail_receipt">Comprobante</string>
     <string name="expense_detail_receipt_remote">Comprobante adjunto en el servidor.</string>
     <string name="expense_detail_receipt_missing">No se encontró la imagen.</string>
+
+    <!-- Atajos y notificaciones (F10b) -->
+    <string name="shortcut_disabled">No disponible</string>
+    <string name="shortcut_new_expense_short">Gasto</string>
+    <string name="shortcut_new_expense_long">Nuevo gasto</string>
+    <string name="shortcut_new_income_short">Ingreso</string>
+    <string name="shortcut_new_income_long">Nuevo ingreso</string>
+    <string name="shortcut_rates_short">Tasas</string>
+    <string name="shortcut_rates_long">Ver tasas</string>
+    <string name="shortcut_home_short">Inicio</string>
+    <string name="shortcut_home_long">Ir a Inicio</string>
+    <string name="notification_channel_budget_name">Presupuesto</string>
+    <string name="notification_channel_budget_description" formatted="false">Avisos al 80 % y al 100 % del presupuesto mensual.</string>
+    <string name="notification_channel_rates_name">Tasas</string>
+    <string name="notification_channel_rates_description">Aviso cuando la tasa Bs/USD lleva más de 24 h sin actualizarse.</string>
+    <string name="notification_budget_warning_title">Presupuesto al %1$d %%</string>
+    <string name="notification_budget_exceeded_title">Presupuesto excedido</string>
+    <string name="notification_budget_text">Llevas %1$s de %2$s este mes.</string>
+    <string name="notification_rates_title">Tasa desactualizada</string>
+    <string name="notification_rates_text">La tasa Bs/USD lleva más de 24 h sin actualizarse. Abre Tasas para refrescarla.</string>
+    <string name="settings_notifications_title">Notificaciones</string>
+    <string name="settings_notifications_enable">Avisos de presupuesto y tasas</string>
+    <string name="settings_notifications_hint" formatted="false">Presupuesto al 80 % y 100 %, y aviso si la tasa lleva más de 24 h sin actualizarse.</string>
+    <string name="settings_notifications_denied">Activa el permiso de notificaciones en el sistema para recibir avisos.</string>
+    <string name="settings_data_title">Datos</string>
+    <string name="settings_reset_local">Reiniciar datos locales</string>
+    <string name="settings_reset_local_hint">Borra movimientos, catálogos, tasas y comprobantes de este teléfono. No toca tu cuenta remota.</string>
+    <string name="settings_reset_confirm_title">¿Reiniciar los datos locales?</string>
+    <string name="settings_reset_confirm_text">Se borrarán gastos, ingresos, categorías, orígenes, tasas y comprobantes. Las preferencias (moneda, presupuesto, tema e idioma) se conservan. Esta acción no se puede deshacer.</string>
+    <string name="settings_reset_confirm">Reiniciar</string>
+    <string name="settings_reset_done">Datos locales reiniciados.</string>
+    <string name="settings_reset_error">No se pudieron reiniciar los datos.</string>
+    <string name="settings_reset_remote">Solo disponible en modo local.</string>
 </resources>

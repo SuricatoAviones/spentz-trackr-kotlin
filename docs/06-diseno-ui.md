@@ -120,8 +120,14 @@ mensual para categorías, tipo gasto/ingreso al crear). Borrar con gasto/ingreso
 - **Cambiar de modo** → flujo de `04-onboarding-y-modos.md`.
 - Moneda de visualización, tipo de seguimiento, presupuesto mensual, comisión mínima y
   porcentaje.
-- Apariencia (claro/oscuro/sistema), idioma (sistema/es/en), Acerca de (versión, licencia,
-  repo).
+- Apariencia (claro/oscuro/sistema), idioma (sistema/es/en) y **ocultar montos en
+  widgets**.
+- **Notificaciones**: avisos de presupuesto (80 %/100 %) y de tasa desactualizada;
+  pide el permiso de Android 13+ al activarlas y usa canales separados.
+- **Datos**: “Reiniciar datos locales” (solo modo local) borra movimientos,
+  catálogos, tasas y comprobantes, re-siembra las categorías/orígenes por defecto
+  y conserva las preferencias; pide confirmación destructiva.
+- Acerca de (versión, licencia, repo).
 
 ## Widgets (post-v1)
 

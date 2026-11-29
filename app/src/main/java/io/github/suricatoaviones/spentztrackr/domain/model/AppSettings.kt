@@ -16,4 +16,6 @@ data class AppSettings(
     val language: AppLanguage = AppLanguage.SYSTEM,
     /** Privacidad de widgets (F10): oculta montos en el launcher. */
     val hideWidgetAmounts: Boolean = false,
+    /** Avisos locales de presupuesto/tasas (F10b); requiere permiso en API 33+. */
+    val notificationsEnabled: Boolean = false,
 )

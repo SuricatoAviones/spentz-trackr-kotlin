@@ -364,4 +364,37 @@
     <string name="expense_detail_receipt">Receipt</string>
     <string name="expense_detail_receipt_remote">Receipt attached on the server.</string>
     <string name="expense_detail_receipt_missing">Image not found.</string>
+
+    <!-- Shortcuts and notifications (Phase 10b) -->
+    <string name="shortcut_disabled">Not available</string>
+    <string name="shortcut_new_expense_short">Expense</string>
+    <string name="shortcut_new_expense_long">New expense</string>
+    <string name="shortcut_new_income_short">Income</string>
+    <string name="shortcut_new_income_long">New income</string>
+    <string name="shortcut_rates_short">Rates</string>
+    <string name="shortcut_rates_long">View rates</string>
+    <string name="shortcut_home_short">Home</string>
+    <string name="shortcut_home_long">Go to Home</string>
+    <string name="notification_channel_budget_name">Budget</string>
+    <string name="notification_channel_budget_description" formatted="false">Alerts at 80 % and 100 % of the monthly budget.</string>
+    <string name="notification_channel_rates_name">Rates</string>
+    <string name="notification_channel_rates_description">Alert when the Bs/USD rate has not been updated for more than 24 h.</string>
+    <string name="notification_budget_warning_title">Budget at %1$d %%</string>
+    <string name="notification_budget_exceeded_title">Budget exceeded</string>
+    <string name="notification_budget_text">You have spent %1$s of %2$s this month.</string>
+    <string name="notification_rates_title">Stale exchange rate</string>
+    <string name="notification_rates_text">The Bs/USD rate has not been updated for more than 24 h. Open Rates to refresh it.</string>
+    <string name="settings_notifications_title">Notifications</string>
+    <string name="settings_notifications_enable">Budget and rate alerts</string>
+    <string name="settings_notifications_hint" formatted="false">Budget at 80 % and 100 %, and an alert if the rate has not been updated for more than 24 h.</string>
+    <string name="settings_notifications_denied">Allow notifications in the system settings to receive alerts.</string>
+    <string name="settings_data_title">Data</string>
+    <string name="settings_reset_local">Reset local data</string>
+    <string name="settings_reset_local_hint">Deletes movements, catalogs, rates and receipts from this phone. It does not touch your remote account.</string>
+    <string name="settings_reset_confirm_title">Reset local data?</string>
+    <string name="settings_reset_confirm_text">Expenses, income, categories, sources, rates and receipts will be deleted. Preferences (currency, budget, theme and language) are kept. This cannot be undone.</string>
+    <string name="settings_reset_confirm">Reset</string>
+    <string name="settings_reset_done">Local data reset.</string>
+    <string name="settings_reset_error">The data could not be reset.</string>
+    <string name="settings_reset_remote">Only available in local mode.</string>
 </resources>

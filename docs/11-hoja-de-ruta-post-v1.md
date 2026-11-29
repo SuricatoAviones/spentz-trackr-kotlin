@@ -38,9 +38,9 @@ No todo lo que hace la web debe existir en Android:
 | Pagos recurrentes + `pay` | ✅ | ❌ | API lista | 11 |
 | Tarjetas de crédito | ✅ | ❌ | API lista; leer ADR-012 | 12 |
 | IA BYOK (chat, escaneo, importación) | ✅ | ❌ | API `ai/*` lista | 13 |
-| Notificaciones de presupuesto/vencimientos | Parcial | ❌ | Falta WorkManager + canales | 10/11 |
+| Notificaciones de presupuesto/vencimientos | Parcial | ✅ presupuesto/tasas | Vencimientos tras F11 | 10/11 |
 | Widgets | — | ✅ W1–W4 | W5–W7 pendientes | 10 |
-| Atajos de app / share target | — | ❌ | Quick wins | 10 |
+| Atajos de app / share target | — | ✅ atajos | Share target pendiente | 10 |
 | Sync offline-first remoto | — | ❌ | Solo online | 14 |
 | Backup/export/import local | Parcial | ❌ | Falta export completo | 14 |
 | Bloqueo biométrico | — | ❌ | BiometricPrompt | Quick win |
@@ -127,7 +127,7 @@ no esté en la API:
 **Complejidad**: M. **Riesgo**: multipart confirmado para subida, pero sin descarga
 autenticada por API; las imágenes se comprimen antes de guardarlas.
 
-### Fase 10 — Widgets, atajos y notificaciones (widgets ✅ en `main`, PR #9; atajos/notificaciones pendientes)
+### Fase 10 — Widgets, atajos y notificaciones ✅ _completada (2026-11-28; widgets en `main` PR #9, F10b en `fase/10b-atajos-notificaciones`)_
 
 **Objetivo**: que registrar y consultar no requiera abrir la app.
 
@@ -137,11 +137,14 @@ autenticada por API; las imágenes se comprimen antes de guardarlas.
   (registro rápido, resumen del mes, presupuesto y tasas) con snapshot en
   DataStore, deep links `spentz://…` y ajuste “ocultar montos en widgets”.
 - **Atajos de app** al mantener pulsado el icono: Nuevo gasto, Nuevo ingreso,
-  Tasas, Inicio. ⏳ pendiente.
-- **Notificaciones** (Android 13+ con permiso): presupuesto 80 %/100 %, tasa
-  desactualizada y pagos recurrentes (tras F11). ⏳ pendiente.
+  Tasas, Inicio. ✅ estáticos con los mismos deep links.
+- **Notificaciones** (Android 13+ con permiso): presupuesto 80 %/100 % y tasa
+  desactualizada (> 24 h en local). ✅ Canales separados y aviso una vez por
+  umbral/mes y por día. Los vencimientos recurrentes llegan con F11.
 - Deep links `spentz://…` y manejo en `MainActivity`/`NavHost`. ✅
 - Ajuste “ocultar montos en widgets”. ✅
+- Extras pedidos: **categorías de ingreso por defecto** (con backfill idempotente)
+  y **“Reiniciar datos locales”** en Ajustes. ✅
 
 **Criterios de salida**
 
@@ -151,8 +154,8 @@ autenticada por API; las imágenes se comprimen antes de guardarlas.
 - [x] Los widgets respetan tema claro/oscuro y el ajuste de privacidad.
 - [x] Tocar un widget abre la pantalla correcta (probado en emulador con W1, W2
       y W4).
-- [ ] Las notificaciones no se duplican y se pueden desactivar por canal
-      (pendiente de la entrega de notificaciones).
+- [x] Las notificaciones no se duplican (estado por mes/día) y se pueden
+      desactivar por canal (dos canales separados).
 
 **Complejidad**: M. **Riesgo**: limitaciones de actualización de App Widgets.
 

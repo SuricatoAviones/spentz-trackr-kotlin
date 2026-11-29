@@ -39,6 +39,11 @@ El modo se puede cambiar después en **Ajustes**; cambiar de modo no copia ni bo
   estado de cuenta con neto acumulado y export CSV para compartir.
 - **Widgets** (post-v1): registro rápido, resumen del mes, presupuesto y tasas en
   el launcher, con montos ocultables y deep links a la pantalla correcta.
+- **Atajos y avisos** (post-v1): atajos del icono (gasto, ingreso, tasas) y
+  notificaciones locales de presupuesto y tasa desactualizada, con canales
+  separados.
+- **Datos locales**: categorías de ingreso por defecto y “Reiniciar datos
+  locales” en Ajustes (con confirmación).
 - **Ajustes completos**: moneda de visualización, tipo de seguimiento, presupuesto,
   comisiones, tema (claro/oscuro/sistema), idioma (ES/EN/sistema), perfil remoto y
   Acerca de.
@@ -158,7 +163,8 @@ web sigue en fases post-v1:
 
 - ~~**F8** Reportes + CSV + estado de cuenta.~~ ✅ (en `main`, PR #8).
 - ~~**F9** Gastos mixtos + comprobantes.~~ ✅ (en `main`, PR #10).
-- **F10** Widgets (W1–W4 ✅, en `main`, PR #9) + atajos + notificaciones (pendientes).
+- ~~**F10a** Widgets W1–W4.~~ ✅ (en `main`, PR #9).
+- ~~**F10b** Atajos + notificaciones.~~ ✅ (rama `fase/10b-atajos-notificaciones`).
 - **F11** Recurrentes + metas de ahorro.
 - **F12** Tarjetas de crédito.
 - **F13** IA BYOK.

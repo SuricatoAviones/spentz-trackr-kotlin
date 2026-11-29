@@ -12,6 +12,8 @@ Features:
 • Dashboard with monthly totals, budget progress, spending by category and recent activity.
 • Reports: annual 12-month report, category/source breakdown and a statement with running net and CSV export.
 • Launcher widgets: quick add, monthly summary, budget and BCV/parallel rates.
+• App shortcuts and local budget/rate alerts with separate channels.
+• Default income categories and a “Reset local data” action in Settings.
 • Full settings: display currency, tracking type, budget, commissions, light/dark theme, Spanish/English language and remote profile.
 • No telemetry, analytics, ads or proprietary blobs. MIT licensed. F-Droid friendly.
 
