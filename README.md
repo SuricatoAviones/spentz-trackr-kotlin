@@ -33,6 +33,8 @@ El modo se puede cambiar después en **Ajustes**; cambiar de modo no copia ni bo
   **Estimada** cuando no hay red (la app nunca se bloquea por la tasa).
 - **Dashboard** con totales del mes, presupuesto global y por categoría, mini-gráfico por
   categoría y últimos movimientos.
+- **Reportes** (post-v1): informe anual con 12 meses, desgloses por categoría/origen,
+  estado de cuenta con neto acumulado y export CSV para compartir.
 - **Widgets** (post-v1): registro rápido, resumen del mes, presupuesto y tasas en
   el launcher, con montos ocultables y deep links a la pantalla correcta.
 - **Ajustes completos**: moneda de visualización, tipo de seguimiento, presupuesto,
@@ -152,7 +154,7 @@ Detalle en [`docs/02-arquitectura.md`](docs/02-arquitectura.md).
 La v1.0.0 cubre el núcleo (gastos, ingresos, catálogos, tasas, dashboard y
 ajustes). La paridad con la app web está planificada en fases post-v1:
 
-- **F8** Reportes + CSV + estado de cuenta.
+- ~~**F8** Reportes + CSV + estado de cuenta.~~ ✅ (post-v1, rama `fase/8-reportes-csv`).
 - **F9** Gastos mixtos + comprobantes.
 - **F10** Widgets (W1–W4 ✅) + atajos + notificaciones (pendientes).
 - **F11** Recurrentes + metas de ahorro.

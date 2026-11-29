@@ -254,6 +254,30 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
 > [`11-hoja-de-ruta-post-v1.md`](11-hoja-de-ruta-post-v1.md).
 > Diseño de widgets: [`12-widgets.md`](12-widgets.md).
 
+### F8 — Reportes + CSV + estado de cuenta ✅ _completada (2026-11-28, rama `fase/8-reportes-csv`)_
+
+> Verificado localmente: `assembleDebug`, `test` (72→74 tests: agregación anual y
+> de estado de cuenta, CSV y mapeo de `/reports` + `/reports/statement`),
+> `ktlintCheck` y `lint`. Shapes confirmados contra `ReportController` y
+> `AccountStatementService` del backend: el informe anual trae `months` con
+> `{month, usd, usdt, byCurrency, variation}` y el estado de cuenta usa
+> snake_case (`total_usd`, `running_usd`, `movements_truncated`). El CSV replica
+> el del backend (`fecha,tipo,descripcion,categoria,origen,moneda,monto,equivalente_usd,neto_acumulado_usd`).
+
+- [x] `domain/model/Report.kt`: `AnnualReport`/`ReportMonth`/`ReportCategory`/
+      `ReportSource` y `AccountStatement`/`StatementTotals`/`StatementMovement`.
+- [x] `ReportAggregator`: informe anual con variación mes a mes, desgloses y
+      estado de cuenta con orden cronológico (ingresos primero del día), neto
+      acumulado, comparativa del periodo anterior, presupuesto y mayores gastos.
+- [x] `ReportRepository` local/remoto/delegador + `ReportDao` (años con
+      movimientos) y bindings Hilt.
+- [x] `SpentzApi`: `GET /reports` y `GET /reports/statement` + DTOs verificados.
+- [x] Pantalla **Reportes** (pestañas anual/estado de cuenta, gráfico de 12
+      meses, desgloses, movimientos) accesible desde Inicio y Ajustes.
+- [x] `StatementCsvBuilder` + `FileProvider` + hoja de compartir (BOM, RFC 4180,
+      protección de fórmulas, `1.234,50`).
+- [x] Strings ES/EN, tests y documentación.
+
 ### F10a — Widgets Glance W1–W4 ✅ _completada (2026-11-28, rama `fase/10-widgets`)_
 
 > Verificado localmente: `assembleDebug`, `assembleRelease` (R8), `test` (3
@@ -279,7 +303,7 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
 
 | Fase | Item | Complejidad | Notas |
 |---|---|---|---|
-| **F8** | Reportes + CSV + estado de cuenta | S/M | `reports/*`; CSV con FileProvider/BOM UTF-8 |
+| **F8** ✅ | Reportes + CSV + estado de cuenta | S/M | `reports/*`; CSV con FileProvider/BOM UTF-8 |
 | **F9** | Gastos mixtos + comprobantes | M | `expense_items` ya existe; verificar multipart de recibos |
 | **F10a** ✅ | Widgets Glance W1–W4 | M | Snapshot DataStore + worker; deep links |
 | **F10b** | Atajos + notificaciones | S/M | Shortcuts, canales y permiso Android 13+ |

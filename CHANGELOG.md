@@ -7,6 +7,15 @@ y [SemVer](https://semver.org/lang/es/).
 
 ### Añadido
 
+- **Reportes** (F8): informe anual con 12 meses, variación y desglose por
+  categoría/origen; estado de cuenta del mes con neto acumulado, tasa de ahorro,
+  gasto diario promedio, comparativa con el periodo anterior, presupuesto y
+  mayores gastos. Accesible desde Inicio y Ajustes.
+- **Export CSV** del estado de cuenta con BOM UTF-8, RFC 4180, protección contra
+  fórmulas y hoja de compartir vía `FileProvider`.
+- Agregación local espejo del backend (`ReportAggregator`) sobre los
+  equivalentes congelados, y consumo de `GET /reports` + `/reports/statement` en
+  modo remoto.
 - **Widgets Glance** (F10a): registro rápido (W1), resumen del mes (W2),
   presupuesto (W3) y tasas BCV/paralelo (W4), con deep links `spentz://…`,
   snapshot en DataStore refrescado por WorkManager y ajuste “ocultar montos en

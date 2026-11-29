@@ -46,6 +46,7 @@ import io.github.suricatoaviones.spentztrackr.feature.incomes.IncomeDetailScreen
 import io.github.suricatoaviones.spentztrackr.feature.incomes.IncomeFormScreen
 import io.github.suricatoaviones.spentztrackr.feature.incomes.IncomesScreen
 import io.github.suricatoaviones.spentztrackr.feature.rates.RatesScreen
+import io.github.suricatoaviones.spentztrackr.feature.reports.ReportsScreen
 import io.github.suricatoaviones.spentztrackr.feature.settings.SettingsScreen
 import io.github.suricatoaviones.spentztrackr.widget.DeepLinkRouter
 import io.github.suricatoaviones.spentztrackr.widget.WidgetDeepLinks
@@ -128,6 +129,7 @@ fun MainNavHost(
                     onOpenExpense = { id -> navController.navigate(Routes.expenseDetail(id)) },
                     onOpenIncome = { id -> navController.navigate(Routes.incomeDetail(id)) },
                     onOpenSettings = { navController.navigateToTab(Routes.SETTINGS) },
+                    onOpenReports = { navController.navigate(Routes.REPORTS) },
                 )
             }
             composable(Routes.EXPENSES) {
@@ -148,6 +150,7 @@ fun MainNavHost(
                     onOpenCatalogs = { navController.navigate(Routes.CATEGORIES) },
                     onOpenSources = { navController.navigate(Routes.SOURCES) },
                     onOpenRates = { navController.navigate(Routes.RATES) },
+                    onOpenReports = { navController.navigate(Routes.REPORTS) },
                 )
             }
 
@@ -257,6 +260,10 @@ fun MainNavHost(
 
             composable(Routes.RATES) {
                 RatesScreen(onBack = { navController.popBackStack() })
+            }
+
+            composable(Routes.REPORTS) {
+                ReportsScreen(onBack = { navController.popBackStack() })
             }
 
             serverLoginDestination(navController)
