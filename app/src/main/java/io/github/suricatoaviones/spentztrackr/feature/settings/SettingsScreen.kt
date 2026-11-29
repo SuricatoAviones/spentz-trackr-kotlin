@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -126,8 +127,10 @@ fun SettingsScreen(
             AppearanceCard(
                 theme = preferences.theme,
                 language = preferences.language,
+                hideWidgetAmounts = uiState.hideWidgetAmounts,
                 onTheme = viewModel::setTheme,
                 onLanguage = viewModel::setLanguage,
+                onHideWidgetAmounts = viewModel::setHideWidgetAmounts,
             )
 
             Text(
@@ -377,8 +380,10 @@ private fun PreferencesCard(
 private fun AppearanceCard(
     theme: AppTheme,
     language: AppLanguage,
+    hideWidgetAmounts: Boolean,
     onTheme: (AppTheme) -> Unit,
     onLanguage: (AppLanguage) -> Unit,
+    onHideWidgetAmounts: (Boolean) -> Unit,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -411,6 +416,31 @@ private fun AppearanceCard(
                 selected = language,
                 onSelect = onLanguage,
             )
+            Text(
+                text = stringResource(R.string.settings_widgets_title),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.settings_hide_widget_amounts),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_hide_widget_amounts_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = hideWidgetAmounts,
+                    onCheckedChange = onHideWidgetAmounts,
+                )
+            }
         }
     }
 }

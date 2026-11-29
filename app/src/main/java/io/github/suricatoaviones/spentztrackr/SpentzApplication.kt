@@ -6,6 +6,7 @@ import androidx.work.Configuration
 import androidx.work.WorkManager
 import dagger.hilt.android.HiltAndroidApp
 import io.github.suricatoaviones.spentztrackr.data.rates.RatesSyncModule
+import io.github.suricatoaviones.spentztrackr.data.widget.WidgetRefreshScheduler
 import javax.inject.Inject
 
 /**
@@ -24,6 +25,9 @@ class SpentzApplication :
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
 
+    @Inject
+    lateinit var widgetRefresh: WidgetRefreshScheduler
+
     override val workManagerConfiguration: Configuration
         get() =
             Configuration
@@ -36,5 +40,8 @@ class SpentzApplication :
         // Programa el refresco periódico de tasas (~6 h). El worker decide si
         // aplica (solo modo local) y sale sin hacer nada en remoto.
         RatesSyncModule.schedulePeriodicSync(WorkManager.getInstance(this))
+        // Fase 10: snapshot de widgets cada 30 min (el refresco inmediato lo
+        // dispara MainActivity al abrir/cerrar la app).
+        widgetRefresh.schedulePeriodic()
     }
 }

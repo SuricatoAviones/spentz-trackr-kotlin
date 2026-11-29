@@ -270,4 +270,34 @@
     <string name="settings_logout_remote">Cerrar sesión en el servidor</string>
     <string name="settings_mode_switch_notice">Los datos de cada modo son independientes: cambiar de modo no copia ni borra nada.</string>
     <string name="settings_about">Spentz Trackr — cliente Android open source (MIT). Fase 1: onboarding y modos.</string>
+
+    <!-- Widgets (Fase 10) -->
+    <string name="widget_quick_add_title">Registro rápido</string>
+    <string name="widget_quick_add_expense">+ Gasto</string>
+    <string name="widget_quick_add_income">+ Ingreso</string>
+    <string name="widget_quick_add_description">Registra un gasto o ingreso en un toque.</string>
+    <string name="widget_summary_description">Gastos, ingresos y neto del mes.</string>
+    <string name="widget_budget_description">Presupuesto mensual y lo que queda.</string>
+    <string name="widget_rates_description">Tasas BCV y paralelo del día.</string>
+    <string name="widget_expenses">Gastos</string>
+    <string name="widget_incomes">Ingresos</string>
+    <string name="widget_net">Neto: %1$s</string>
+    <string name="widget_summary_empty">Abre la app para sincronizar el resumen.</string>
+    <string name="widget_budget_title">Presupuesto</string>
+    <string name="widget_budget_missing">Define un presupuesto en Ajustes.</string>
+    <string name="widget_budget_spent">%1$s de %2$s</string>
+    <string name="widget_budget_remaining">Quedan %1$s</string>
+    <string name="widget_budget_exceeded">Excedido por %1$s</string>
+    <string name="widget_rates_title">Tasas</string>
+    <string name="widget_rates_bcv">BCV</string>
+    <string name="widget_rates_parallel">Paralelo</string>
+    <string name="widget_rates_empty">Abre la app para sincronizar las tasas.</string>
+    <string name="widget_rates_estimated">Estimada</string>
+    <string name="widget_updated_now">Actualizado ahora</string>
+    <string name="widget_updated_minutes">Actualizado hace %1$d min</string>
+    <string name="widget_updated_hours">Actualizado hace %1$d h</string>
+    <string name="widget_updated_days">Actualizado hace %1$d d</string>
+    <string name="settings_widgets_title">Widgets</string>
+    <string name="settings_hide_widget_amounts">Ocultar montos en widgets</string>
+    <string name="settings_hide_widget_amounts_hint">Los widgets muestran •••• en lugar de cifras.</string>
 </resources>
