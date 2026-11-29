@@ -51,6 +51,7 @@ fun SettingsScreen(
     onOpenCatalogs: () -> Unit,
     onOpenSources: () -> Unit,
     onOpenRates: () -> Unit,
+    onOpenReports: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -129,6 +130,17 @@ fun SettingsScreen(
                 onTheme = viewModel::setTheme,
                 onLanguage = viewModel::setLanguage,
             )
+
+            Text(
+                text = stringResource(R.string.settings_reports_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            OutlinedButton(
+                onClick = onOpenReports,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.settings_open_reports))
+            }
 
             Text(
                 text = stringResource(R.string.settings_catalogs_title),

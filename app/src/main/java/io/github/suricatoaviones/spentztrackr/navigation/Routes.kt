@@ -43,6 +43,9 @@ object Routes {
     // Tasas (desde Ajustes, Fase 5)
     const val RATES = "rates"
 
+    // Reportes (desde Inicio y Ajustes, Fase 8)
+    const val REPORTS = "reports"
+
     // Onboarding (Fase 1)
     const val WELCOME = "welcome"
     const val MODE_SELECTION = "mode-selection"

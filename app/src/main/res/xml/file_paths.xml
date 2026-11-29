@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fase 8: solo se comparte el CSV generado en caché (nada persistente). -->
+<paths>
+    <cache-path
+        name="reports"
+        path="reports/" />
+</paths>
