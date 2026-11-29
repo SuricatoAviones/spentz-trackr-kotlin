@@ -24,6 +24,17 @@
             </intent-filter>
         </activity>
 
+        <!-- Fase 8: CSV del estado de cuenta compartido desde caché. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <!-- Fase 5: WorkManager se inicializa con HiltWorkerFactory
              (SpentzApplication implementa Configuration.Provider); se quita
              el initializer por defecto de androidx.startup. -->

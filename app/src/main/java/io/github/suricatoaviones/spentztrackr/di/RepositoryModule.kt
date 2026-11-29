@@ -12,6 +12,7 @@ import io.github.suricatoaviones.spentztrackr.data.repository.DelegatingExpenseR
 import io.github.suricatoaviones.spentztrackr.data.repository.DelegatingIncomeRepository
 import io.github.suricatoaviones.spentztrackr.data.repository.DelegatingPaymentSourceRepository
 import io.github.suricatoaviones.spentztrackr.data.repository.DelegatingRateRepository
+import io.github.suricatoaviones.spentztrackr.data.repository.DelegatingReportRepository
 import io.github.suricatoaviones.spentztrackr.data.repository.DelegatingTrackingSettingsRepository
 import io.github.suricatoaviones.spentztrackr.data.repository.DelegatingUserPreferencesRepository
 import io.github.suricatoaviones.spentztrackr.data.repository.LocalCategoryRepository
@@ -21,6 +22,7 @@ import io.github.suricatoaviones.spentztrackr.data.repository.LocalExpenseReposi
 import io.github.suricatoaviones.spentztrackr.data.repository.LocalIncomeRepository
 import io.github.suricatoaviones.spentztrackr.data.repository.LocalPaymentSourceRepository
 import io.github.suricatoaviones.spentztrackr.data.repository.LocalRateRepository
+import io.github.suricatoaviones.spentztrackr.data.repository.LocalReportRepository
 import io.github.suricatoaviones.spentztrackr.data.repository.LocalTrackingSettingsRepository
 import io.github.suricatoaviones.spentztrackr.data.repository.LocalUserPreferencesRepository
 import io.github.suricatoaviones.spentztrackr.data.repository.RemoteCategoryRepository
@@ -30,6 +32,7 @@ import io.github.suricatoaviones.spentztrackr.data.repository.RemoteExpenseRepos
 import io.github.suricatoaviones.spentztrackr.data.repository.RemoteIncomeRepository
 import io.github.suricatoaviones.spentztrackr.data.repository.RemotePaymentSourceRepository
 import io.github.suricatoaviones.spentztrackr.data.repository.RemoteRateRepository
+import io.github.suricatoaviones.spentztrackr.data.repository.RemoteReportRepository
 import io.github.suricatoaviones.spentztrackr.data.repository.RemoteTrackingSettingsRepository
 import io.github.suricatoaviones.spentztrackr.data.repository.RemoteUserPreferencesRepository
 import io.github.suricatoaviones.spentztrackr.domain.repository.CategoryRepository
@@ -39,6 +42,7 @@ import io.github.suricatoaviones.spentztrackr.domain.repository.ExpenseRepositor
 import io.github.suricatoaviones.spentztrackr.domain.repository.IncomeRepository
 import io.github.suricatoaviones.spentztrackr.domain.repository.PaymentSourceRepository
 import io.github.suricatoaviones.spentztrackr.domain.repository.RateRepository
+import io.github.suricatoaviones.spentztrackr.domain.repository.ReportRepository
 import io.github.suricatoaviones.spentztrackr.domain.repository.TrackingSettingsRepository
 import io.github.suricatoaviones.spentztrackr.domain.repository.UserPreferencesRepository
 import javax.inject.Singleton
@@ -87,6 +91,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindUserPreferencesRepository(impl: DelegatingUserPreferencesRepository): UserPreferencesRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindReportRepository(impl: DelegatingReportRepository): ReportRepository
 
     // Los @Provides del companion de una @Module abstracta forman parte del
     // módulo: no se anota el companion (Hilt lo rechaza como módulo aparte).
@@ -162,5 +170,13 @@ abstract class RepositoryModule {
         @Provides
         @RemoteSource
         fun provideRemoteUserPreferencesRepository(impl: RemoteUserPreferencesRepository): UserPreferencesRepository = impl
+
+        @Provides
+        @LocalSource
+        fun provideLocalReportRepository(impl: LocalReportRepository): ReportRepository = impl
+
+        @Provides
+        @RemoteSource
+        fun provideRemoteReportRepository(impl: RemoteReportRepository): ReportRepository = impl
     }
 }

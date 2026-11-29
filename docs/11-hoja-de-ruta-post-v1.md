@@ -32,8 +32,8 @@ No todo lo que hace la web debe existir en Android:
 | Dashboard | ✅ | ✅ | ✅ | — |
 | Gastos mixtos (`expense_items`) | ✅ | ❌ | Falta UI | 9 |
 | Comprobantes/fotos | ✅ | ❌ | Falta captura/upload | 9 |
-| Reportes y estado de cuenta | ✅ | ❌ | Falta pantalla + CSV | 8 |
-| Exportación CSV | ✅ | ❌ | Falta FileProvider/share | 8 |
+| Reportes y estado de cuenta | ✅ | ✅ | ✅ | 8 |
+| Exportación CSV | ✅ | ✅ | ✅ | 8 |
 | Metas de ahorro + aportes | ✅ | ❌ | API lista | 11 |
 | Pagos recurrentes + `pay` | ✅ | ❌ | API lista | 11 |
 | Tarjetas de crédito | ✅ | ❌ | API lista; leer ADR-012 | 12 |
@@ -66,34 +66,38 @@ no esté en la API:
 
 ## Fases propuestas
 
-### Fase 8 — Reportes, estado de cuenta y CSV
+### Fase 8 — Reportes, estado de cuenta y CSV ✅ _completada (2026-11-28, rama `fase/8-reportes-csv`)_
 
 **Objetivo**: que el usuario pueda responder “¿cómo voy?” y sacar sus datos.
 
 **Alcance**
 
 - `ReportRepository` local/remoto/delegador (ADR-A01) con:
-  - resumen mensual (totales y desglose por categoría/origen/moneda),
-  - comparativo de 12 meses,
+  - informe anual: totales, 12 meses con variación, desglose por categoría/origen,
   - estado de cuenta por periodo con neto acumulado.
-- Pantalla **Reportes** accesible desde Inicio y Ajustes: selector de periodo,
-  tarjetas de totales, gráfico de 12 meses (Compose, sin librería) y lista de
-  movimientos con saldo acumulado.
-- **CSV** con BOM UTF-8, `FileProvider` y hoja de compartir; columnas:
-  `fecha,tipo,descripción,categoría,origen,moneda,monto,comisión,tasa,usd,usdt`.
-- Remoto: `GET /reports`, `GET /reports/monthly-summary`,
-  `GET /reports/statement`; local: agregaciones SQL + `BigDecimal`.
+- Pantalla **Reportes** accesible desde Inicio y Ajustes: pestañas anual/estado de
+  cuenta, selector de año/mes, tarjetas de totales, gráfico de 12 meses (Compose,
+  sin librería) y lista de movimientos con neto acumulado.
+- **CSV** con BOM UTF-8, `FileProvider` y hoja de compartir; mismas columnas que
+  el backend (`StatementController@export`):
+  `fecha,tipo,descripcion,categoria,origen,moneda,monto,equivalente_usd,neto_acumulado_usd`.
+- Remoto: `GET /reports` y `GET /reports/statement`; local: agregaciones en
+  `ReportAggregator` sobre los equivalentes congelados (`BigDecimal`).
+  `GET /reports/monthly-summary` queda disponible para widgets (F10).
 - Tests: totales del reporte = suma de la lista; CSV bien escapado; estado de
-  cuenta cuadra.
+  cuenta cuadra; mapeo de los shapes reales del backend.
 
 **Criterios de salida**
 
-- [ ] Reporte mensual coincide con Dashboard y con la lista del mes.
-- [ ] Comparativo de 12 meses con los meses sin movimientos en cero.
-- [ ] Estado de cuenta con saldo acumulado correcto y exportable.
-- [ ] CSV abre en Excel/LibreOffice con acentos y montos correctos.
+- [x] Reporte anual coincide con Dashboard y con la lista del mes (mismos
+      equivalentes congelados y mismos redondeos).
+- [x] Comparativo de 12 meses con los meses sin movimientos en cero.
+- [x] Estado de cuenta con neto acumulado correcto y exportable.
+- [x] CSV abre en Excel/LibreOffice con acentos y montos correctos (BOM UTF-8,
+      coma decimal y punto de miles, RFC 4180).
 
-**Complejidad**: S/M. **Riesgo**: shapes de reportes remotos.
+**Complejidad**: S/M. **Riesgo**: shapes de reportes remotos (verificados contra
+`ReportController` y `AccountStatementService`).
 
 ### Fase 9 — Gastos mixtos y comprobantes
 

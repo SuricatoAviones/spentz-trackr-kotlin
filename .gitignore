@@ -58,7 +58,7 @@ keystore.properties
 .playstore/
 
 # Reportes de tests/coverage
-reports/
+/reports/
 *.exec
 
 # Skills/agentes locales (tooling, no parte del proyecto)
