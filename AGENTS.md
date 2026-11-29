@@ -105,6 +105,6 @@ El bytecode target es Java 17 (compatible con CI y cualquier JDK 17+).
   [`docs/11-hoja-de-ruta-post-v1.md`](docs/11-hoja-de-ruta-post-v1.md); diseño de
   widgets en [`docs/12-widgets.md`](docs/12-widgets.md) y tablero en `docs/08`.
 - **Post-v1 F8 — Reportes + CSV + estado de cuenta**: ✅ completada (2026-11-28) en
-  `main` (PR pendiente). `ReportRepository` local/remoto/delegador, informe anual,
-  estado de cuenta con neto acumulado, pantalla Reportes y export CSV
+  la rama `fase/8-reportes-csv` (PR a `main`). `ReportRepository` local/remoto/delegador,
+  informe anual, estado de cuenta con neto acumulado, pantalla Reportes y export CSV
   (BOM UTF-8 + `FileProvider`). Siguiente: F10 widgets.
