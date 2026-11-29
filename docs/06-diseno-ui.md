@@ -19,12 +19,15 @@ flowchart TD
         IF[Formulario de ingreso]
         CAT[Categorías y orígenes]
         RT[Tasas]
+        RP[Reportes]
         MD[Cambio de modo / login servidor]
     end
     H -.FAB.-> EF
     E --> ED --> EF
     T --> CAT
     T --> RT
+    T --> RP
+    H --> RP
     T --> MD
     E --> EF
     I --> IF
@@ -95,6 +98,17 @@ mensual para categorías, tipo gasto/ingreso al crear). Borrar con gasto/ingreso
 - **Override manual**: "Usar mi tasa de hoy" (queda como `manual`/`user`).
 - **Histórico**: lista por fecha (últimos 30 días en v1).
 - Botón **Actualizar ahora** (local: dolarapi; remoto: `POST /rates/sync`).
+
+### Reportes (`Inicio → Reportes`, `Ajustes → Reportes`)
+- Dos pestañas: **Anual** y **Estado de cuenta**.
+- **Anual**: selector de año, totales gastos/ingresos/neto (USD y USDT), gráfico de
+  12 meses en Compose (sin librería), desglose por categoría y por origen.
+- **Estado de cuenta**: selector de mes, totales, tasa de ahorro, gasto diario
+  promedio, comparativa con el periodo anterior, presupuesto del mes, mayores
+  gastos y movimientos en orden cronológico con el **neto acumulado** (no es un
+  saldo bancario: ADR-012 del backend).
+- **Exportar CSV**: escribe en caché y abre la hoja de compartir vía
+  `FileProvider`; BOM UTF-8, RFC 4180 y protección contra fórmulas.
 
 ### Ajustes
 - Perfil/estado: remoto → servidor + email ("Sesión: user@x · https://…") con logout;

@@ -5,6 +5,18 @@ y [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Añadido
+
+- **Reportes** (F8): informe anual con 12 meses, variación y desglose por
+  categoría/origen; estado de cuenta del mes con neto acumulado, tasa de ahorro,
+  gasto diario promedio, comparativa con el periodo anterior, presupuesto y
+  mayores gastos. Accesible desde Inicio y Ajustes.
+- **Export CSV** del estado de cuenta con BOM UTF-8, RFC 4180, protección contra
+  fórmulas y hoja de compartir vía `FileProvider`.
+- Agregación local espejo del backend (`ReportAggregator`) sobre los
+  equivalentes congelados, y consumo de `GET /reports` + `/reports/statement` en
+  modo remoto.
+
 ### Documentación
 
 - Hoja de ruta post-v1 con matriz de paridad web/Android, fases F8–F14,
