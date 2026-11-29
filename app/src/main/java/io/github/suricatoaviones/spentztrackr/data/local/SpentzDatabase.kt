@@ -8,6 +8,7 @@ import io.github.suricatoaviones.spentztrackr.data.local.dao.ExchangeRateDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.ExpenseDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.IncomeDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.PaymentSourceDao
+import io.github.suricatoaviones.spentztrackr.data.local.dao.ReportDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.UserPrefsDao
 import io.github.suricatoaviones.spentztrackr.data.local.entity.CategoryEntity
 import io.github.suricatoaviones.spentztrackr.data.local.entity.ExchangeRateEntity
@@ -49,4 +50,6 @@ abstract class SpentzDatabase : RoomDatabase() {
     abstract fun incomeDao(): IncomeDao
 
     abstract fun exchangeRateDao(): ExchangeRateDao
+
+    abstract fun reportDao(): ReportDao
 }

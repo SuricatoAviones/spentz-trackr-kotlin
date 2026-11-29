@@ -1,5 +1,6 @@
 package io.github.suricatoaviones.spentztrackr.data.remote
 
+import io.github.suricatoaviones.spentztrackr.data.remote.dto.AnnualReportDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.ApiEnvelope
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.AuthTokenData
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.CategoriesListDataDto
@@ -18,6 +19,7 @@ import io.github.suricatoaviones.spentztrackr.data.remote.dto.RatesDataDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.RegisterRequest
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.SourceRequestDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.SourcesListDataDto
+import io.github.suricatoaviones.spentztrackr.data.remote.dto.StatementDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.UserDto
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -61,6 +63,19 @@ interface SpentzApi {
 
     @GET("dashboard")
     suspend fun getDashboard(): ApiEnvelope<DashboardDataDto>
+
+    // ---------- Reportes ----------
+
+    @GET("reports")
+    suspend fun getAnnualReport(
+        @Query("year") year: Int,
+    ): ApiEnvelope<AnnualReportDto>
+
+    @GET("reports/statement")
+    suspend fun getStatement(
+        @Query("from") from: String,
+        @Query("to") to: String,
+    ): ApiEnvelope<StatementDto>
 
     // ---------- Gastos ----------
 
