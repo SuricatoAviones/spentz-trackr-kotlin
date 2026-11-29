@@ -16,7 +16,7 @@ DTOs en la Fase 2.
 | Mi perfil | `/api/v1/auth/me` | GET | Valida sesión; trae `tracking_type`, `default_display_currency`, presupuesto |
 | Actualizar perfil | `/api/v1/user/profile` | PUT | Ajustes: comisiones, presupuesto, moneda display |
 | Gastos | `/api/v1/expenses` | GET | Filtros de mes/categoría/moneda como query params (confirmar en OpenAPI) |
-| Gasto | `/api/v1/expenses/{id}` | POST / GET / PUT / DELETE | |
+| Gasto | `/api/v1/expenses/{id}` | POST / GET / PUT / DELETE | `POST`/`PUT` aceptan multipart con `receipt` (jpg/png/webp ≤ 5 MB) y `remove_receipt` |
 | Ingresos | `/api/v1/incomes`, `/api/v1/incomes/{id}` | CRUD | |
 | Categorías | `/api/v1/categories`, `/api/v1/categories/{id}` | GET/POST/PUT/DELETE | |
 | Orígenes | `/api/v1/sources`, `/api/v1/sources/{id}` | CRUD | |
@@ -24,7 +24,16 @@ DTOs en la Fase 2.
 | Tasas | `/api/v1/rates` | GET | Tasas vigentes (BCV/paralelo + override) |
 | Sincronizar tasas | `/api/v1/rates/sync` | POST | Fuerza sync contra dolarapi; con `throttle:rates.sync` |
 | Tasa manual | `/api/v1/rates` | PUT | Override del día |
-| Reporte mensual | `/api/v1/reports/monthly-summary` | GET | (v1: solo si el dashboard lo consume) |
+| Reporte anual | `/api/v1/reports?year=` | GET | Meses, variación y desgloses |
+| Estado de cuenta | `/api/v1/reports/statement?from=&to=` | GET | Movimientos con neto acumulado |
+| Reporte mensual | `/api/v1/reports/monthly-summary` | GET | Reservado para widgets |
+
+> **Comprobantes (F9)**: el backend acepta `receipt` al crear/editar un gasto y el
+> presenter devuelve `has_receipt` + `receipts[].url`, pero esa URL es una ruta **web**
+> con sesión, no un endpoint API con token. Por eso la app guarda los comprobantes
+> **solo en modo local**; subirlos en remoto dejaría un archivo que la app no puede
+> volver a mostrar. Queda como deuda hasta que exista una ruta API autenticada de
+> descarga.
 
 > **Tarea de la Fase 2**: volcar `/api/v1.json` de una instancia real y definir los DTOs
 > **contra esa spec**, no contra este documento. Los shapes de respuesta vienen de los

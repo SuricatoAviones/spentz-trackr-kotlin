@@ -24,6 +24,8 @@ El modo se puede cambiar después en **Ajustes**; cambiar de modo no copia ni bo
 
 - **Gastos** en USD, Bs y USDT, con comisión Bs (`max(mínimo, monto × %)`), método de pago,
   origen, categoría, fecha, nota y equivalente USD/USDT **congelado al escribir**.
+- **Gastos mixtos** con hasta 6 porciones en otras monedas, cada una con su tasa, y
+  **comprobante** local (galería, compresión, miniatura y borrado con el gasto).
 - **Ingresos** con tasa congelada en Bs y su propio catálogo de categorías.
 - **Categorías** con presupuesto mensual, icono y color; borrado bloqueado si tienen
   movimientos.
@@ -155,7 +157,7 @@ La v1.1.0 añade reportes/estado de cuenta y widgets al núcleo de la v1.0.0
 web sigue en fases post-v1:
 
 - ~~**F8** Reportes + CSV + estado de cuenta.~~ ✅ (en `main`, PR #8).
-- **F9** Gastos mixtos + comprobantes.
+- ~~**F9** Gastos mixtos + comprobantes.~~ ✅ (rama `fase/9-gastos-mixtos`).
 - **F10** Widgets (W1–W4 ✅, en `main`, PR #9) + atajos + notificaciones (pendientes).
 - **F11** Recurrentes + metas de ahorro.
 - **F12** Tarjetas de crédito.

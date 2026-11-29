@@ -5,6 +5,17 @@ y [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Añadido
+
+- **Gastos mixtos** (F9): hasta 6 porciones extra con su propia moneda, monto y tasa;
+  el preview y el equivalente congelado suman la porción principal + ítems. El
+  detalle muestra el desglose.
+- **Comprobantes** (F9, modo local): foto desde la galería, compresión a JPEG
+  (≤1600 px), almacenamiento app-scoped, miniatura y borrado junto al gasto.
+  Migración Room v2→v3 (`receipt_path`).
+- La subida remota de comprobantes queda documentada como deuda: el backend acepta
+  multipart, pero su descarga es una ruta web sin token.
+
 ## [1.1.0] — 2026-11-28
 
 Reportes, estado de cuenta y widgets.

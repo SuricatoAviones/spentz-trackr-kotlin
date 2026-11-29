@@ -4,6 +4,8 @@ Use it in local mode: everything stays in SQLite on your phone, and the Bs/USD r
 
 Features:
 • Expenses in USD, Bs and USDT with Bs commission, payment method, source, category, date and note.
+• Mixed expenses with up to 6 extra portions in other currencies, each with its own rate.
+• Local receipt photo per expense (gallery, compressed, removed with the expense).
 • Income with its own categories and frozen exchange rate.
 • Categories with monthly budget, icon and color.
 • BCV and parallel rates, manual override for the day, 30-day history and an "Estimated" badge when offline.

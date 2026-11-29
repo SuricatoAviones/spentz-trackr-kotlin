@@ -278,6 +278,23 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
       protección de fórmulas, `1.234,50`).
 - [x] Strings ES/EN, tests y documentación.
 
+### F9 — Gastos mixtos + comprobantes ✅ _completada (2026-11-28, rama `fase/9-gastos-mixtos`)_
+
+> Verificado localmente: `assembleDebug`, `assembleDebugAndroidTest` (compilado),
+> `test` (82 JVM) `ktlintCheck` y `lint`. En emulador API 37 se creó un gasto mixto
+> (10 USD + 280 Bs a 28 = $20.00), se adjuntó una foto, se reinició la app para
+> comprobar persistencia y se borró el gasto verificando que el archivo desaparece.
+> El backend confirma `receipt` multipart, pero su descarga es una ruta web con
+> sesión: los comprobantes se quedan en local y la subida remota queda como deuda.
+
+- [x] UI de porciones extra (máx. 6) con moneda/monto/tasa, preview total y
+      validación; el borrador las envía al repositorio (local y remoto).
+- [x] Detalle con desglose de porciones, tasa y equivalente congelado.
+- [x] Comprobante local: galería, compresión a JPEG ≤1600 px, miniatura y borrado
+      al quitar el gasto.
+- [x] Migración Room v2→v3 (`receipt_path`) y `ReceiptStore` app-scoped.
+- [x] Strings ES/EN, tests de UI del formulario y documentación.
+
 ### F10a — Widgets Glance W1–W4 ✅ _completada (2026-11-28, en `main`, PR #9)_
 
 > Verificado localmente: `assembleDebug`, `assembleRelease` (R8), `test` (3
@@ -304,7 +321,7 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
 | Fase | Item | Complejidad | Notas |
 |---|---|---|---|
 | **F8** ✅ | Reportes + CSV + estado de cuenta | S/M | `reports/*`; CSV con FileProvider/BOM UTF-8 |
-| **F9** | Gastos mixtos + comprobantes | M | `expense_items` ya existe; verificar multipart de recibos |
+| **F9** ✅ | Gastos mixtos + comprobantes | M | `expense_items` y comprobante local; subida remota pendiente |
 | **F10a** ✅ | Widgets Glance W1–W4 | M | Snapshot DataStore + worker; deep links |
 | **F10b** | Atajos + notificaciones | S/M | Shortcuts, canales y permiso Android 13+ |
 | **F11** | Recurrentes + metas de ahorro | L | `recurring-payments`, `savings-goals`; WorkManager |
@@ -329,4 +346,8 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
       `user_prefs` del dispositivo y la web no los verá.
 - [ ] **Moneda display en `auth/me`**: el shape actual no incluye
       `default_display_currency`; en remoto se cachea localmente tras `PUT`.
+- [ ] **Descarga autenticada de comprobantes**: el backend acepta `receipt`
+      multipart al crear/editar un gasto, pero `receipts[].url` apunta a una ruta
+      web con sesión, no a la API con token. La app guarda los comprobantes solo
+      en modo local hasta que exista una ruta API autenticada de descarga.
 
