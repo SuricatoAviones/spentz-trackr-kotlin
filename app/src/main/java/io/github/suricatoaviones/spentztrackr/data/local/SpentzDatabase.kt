@@ -21,8 +21,8 @@ import io.github.suricatoaviones.spentztrackr.data.local.entity.UserPrefsEntity
 /**
  * BD del modo local — esquema espejo del backend (docs/03, ADR-A05).
  * v2 (Fase 2): expenses, expense_items, incomes y exchange_rates.
- * Hasta v1.0.0 (sin usuarios reales) las migraciones son destructivas; a
- * partir del primer release se escriben migraciones reales.
+ * v3 (F9): `expenses.receipt_path` para el comprobante local.
+ * Desde v1.0.0 las migraciones son reales (ver [MIGRATION_2_3]).
  */
 @Database(
     entities = [
@@ -34,7 +34,7 @@ import io.github.suricatoaviones.spentztrackr.data.local.entity.UserPrefsEntity
         IncomeEntity::class,
         ExchangeRateEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 @TypeConverters(SpentzConverters::class)

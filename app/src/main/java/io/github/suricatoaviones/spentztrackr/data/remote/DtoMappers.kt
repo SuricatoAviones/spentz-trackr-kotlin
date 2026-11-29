@@ -52,6 +52,7 @@ fun ExpenseDto.toDomain(): Expense =
         note = note,
         spentAt = LocalDate.parse(spentAt),
         items = items.map(ExpenseItemDto::toDomain),
+        hasReceipt = hasReceipt,
     )
 
 fun ExpenseItemDto.toDomain(): ExpenseItem =

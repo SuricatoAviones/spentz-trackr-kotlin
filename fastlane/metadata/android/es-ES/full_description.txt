@@ -4,6 +4,8 @@ Spentz Trackr es un registro de gastos e ingresos open source y auto-hospedable,
 
 Funciones:
 • Gastos en USD, Bs y USDT con comisión en Bs, método de pago, origen, categoría, fecha y nota.
+• Gastos mixtos con hasta 6 porciones en otras monedas, cada una con su tasa.
+• Comprobante local por gasto (galería, comprimido y se borra con el gasto).
 • Ingresos con sus propias categorías y tasa congelada.
 • Categorías con presupuesto mensual, icono y color.
 • Tasas BCV y paralelo, override manual del día, histórico de 30 días y badge "Estimada" sin conexión.

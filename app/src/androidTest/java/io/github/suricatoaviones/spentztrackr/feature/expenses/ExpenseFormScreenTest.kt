@@ -8,14 +8,18 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.suricatoaviones.spentztrackr.core.money.CurrencyCode
 import io.github.suricatoaviones.spentztrackr.core.money.Money
 import io.github.suricatoaviones.spentztrackr.core.money.PaymentMethod
 import io.github.suricatoaviones.spentztrackr.core.money.Rate
+import io.github.suricatoaviones.spentztrackr.data.local.ReceiptStore
+import io.github.suricatoaviones.spentztrackr.data.settings.SettingsStore
 import io.github.suricatoaviones.spentztrackr.domain.model.Category
 import io.github.suricatoaviones.spentztrackr.domain.model.CategoryDraft
 import io.github.suricatoaviones.spentztrackr.domain.model.CategoryType
@@ -34,14 +38,19 @@ import io.github.suricatoaviones.spentztrackr.domain.repository.RateRepository
 import io.github.suricatoaviones.spentztrackr.domain.repository.RateSnapshot
 import io.github.suricatoaviones.spentztrackr.domain.service.CommissionCalculator
 import io.github.suricatoaviones.spentztrackr.domain.service.ConversionService
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
 import java.math.BigDecimal
 import java.util.Locale
+import java.util.UUID
 
 /**
  * UI test del happy path del formulario (criterio de salida F3): alta de un
@@ -57,6 +66,13 @@ class ExpenseFormScreenTest {
     val composeRule = createComposeRule()
 
     private val fakeExpenses = FakeExpenseRepository()
+    private val context = ApplicationProvider.getApplicationContext<Application>()
+    private val settingsStore =
+        SettingsStore(
+            PreferenceDataStoreFactory.create(scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)) {
+                File(context.cacheDir, "test-settings-${UUID.randomUUID()}.preferences_pb")
+            },
+        )
 
     private fun buildViewModel(): ExpenseFormViewModel =
         ExpenseFormViewModel(
@@ -88,6 +104,8 @@ class ExpenseFormScreenTest {
                 ),
             conversion = ConversionService(),
             commissionCalculator = CommissionCalculator(),
+            receipts = ReceiptStore(context),
+            appSettings = settingsStore,
             clock = kotlin.time.Clock.System,
         )
 
@@ -138,7 +156,7 @@ class ExpenseFormScreenTest {
         composeRule.onNodeWithTag(ExpenseFormTags.DESCRIPTION).performTextInput("Mercado semanal")
 
         // 6. Guardar: el borrador llega congelable al repositorio.
-        composeRule.onNodeWithTag(ExpenseFormTags.SAVE).performClick()
+        composeRule.onNodeWithTag(ExpenseFormTags.SAVE).performScrollTo().performClick()
         composeRule.waitUntil(timeoutMillis = 10_000) { fakeExpenses.saved.isNotEmpty() }
 
         val draft = fakeExpenses.saved.single()
@@ -159,6 +177,39 @@ class ExpenseFormScreenTest {
         composeRule.onNodeWithTag(ExpenseFormTags.RATE).assertDoesNotExist()
         composeRule.onNodeWithText("Comisión").assertDoesNotExist()
         composeRule.onNodeWithText("Método de pago").assertDoesNotExist()
+    }
+
+    @Test
+    fun gastoMixtoSumaLaPorcionAlPreviewYAlBorrador() {
+        setContentWithViewModel(buildViewModel())
+
+        composeRule.onNodeWithTag(ExpenseFormTags.AMOUNT).performTextInput("10")
+        composeRule.onNodeWithText("Añadir porción").performScrollTo().performClick()
+        composeRule
+            .onNodeWithTag(ExpenseFormTags.ITEM_AMOUNT + "1")
+            .performScrollTo()
+            .performTextInput("5")
+
+        // 10 USD principal + 5 USD de la porción = 15 congelados.
+        composeRule.onNodeWithText("$15.00 · 15.00 USDT").performScrollTo().assertExists()
+
+        composeRule.onNodeWithText("Alimentación").performScrollTo().performClick()
+        composeRule.onNodeWithText("Origen de pago").performScrollTo().performClick()
+        composeRule.onNodeWithText("Efectivo").performClick()
+        composeRule.onNodeWithTag(ExpenseFormTags.DESCRIPTION).performScrollTo().performTextInput("Compra mixta")
+        composeRule.onNodeWithTag(ExpenseFormTags.SAVE).performScrollTo().performClick()
+        composeRule.waitUntil(timeoutMillis = 10_000) { fakeExpenses.saved.isNotEmpty() }
+
+        val draft = fakeExpenses.saved.single()
+        assertEquals(1, draft.items.size)
+        assertEquals(CurrencyCode.USD, draft.items.single().currency)
+        assertEquals(
+            "5.00",
+            draft.items
+                .single()
+                .amount
+                .toCanonicalString(),
+        )
     }
 
     // ---------- Fakes por interfaz (sin Hilt, sin Room, sin red) ----------

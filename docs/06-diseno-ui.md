@@ -76,9 +76,13 @@ uso frecuente):
    **comisión precargada** con la regla `max(mín, %)` y **editable** (campo con botón
    "sin comisión"); **tasa precargada** (BCV/paralelo del día o manual) con badge de
    fuente y edición inline; el equivalente USD/USDT se ve **en vivo**.
-3. **Categoría** (chips horizontales con icono/color) y **origen de pago** (dropdown).
-4. **Fecha** (default hoy, selector Material), **descripción** y **nota** (opcional).
-5. Botón guardar fijo abajo; validaciones en línea (monto > 0, tasa > 0 si Bs).
+3. **Porciones extra** (gasto mixto, máx. 6): moneda, monto y tasa propia si es Bs;
+   se suman al equivalente congelado total.
+4. **Categoría** (chips horizontales con icono/color) y **origen de pago** (dropdown).
+5. **Fecha** (default hoy, selector Material), **descripción** y **nota** (opcional).
+6. **Comprobante** (solo modo local): cámara/galería, compresión y miniatura; se
+   borra con el gasto.
+7. Botón guardar fijo abajo; validaciones en línea (monto > 0, tasa > 0 si Bs).
 
 - La tasa **nunca** bloquea: si no hay red ni tasa local, el campo queda libre para
   escritura manual con aviso "no hay tasa del día".

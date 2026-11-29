@@ -30,8 +30,8 @@ No todo lo que hace la web debe existir en Android:
 | Orígenes de pago | ✅ | ✅ | ✅ | — |
 | Tasas BCV/paralelo/manual | ✅ (sync 5 min) | ✅ (~6 h + lazy) | ✅/⚠️ | — |
 | Dashboard | ✅ | ✅ | ✅ | — |
-| Gastos mixtos (`expense_items`) | ✅ | ❌ | Falta UI | 9 |
-| Comprobantes/fotos | ✅ | ❌ | Falta captura/upload | 9 |
+| Gastos mixtos (`expense_items`) | ✅ | ✅ | ✅ | 9 |
+| Comprobantes/fotos | ✅ | ✅ local | Subida remota pendiente de API de descarga | 9 |
 | Reportes y estado de cuenta | ✅ | ✅ | ✅ | 8 |
 | Exportación CSV | ✅ | ✅ | ✅ | 8 |
 | Metas de ahorro + aportes | ✅ | ❌ | API lista | 11 |
@@ -99,7 +99,7 @@ no esté en la API:
 **Complejidad**: S/M. **Riesgo**: shapes de reportes remotos (verificados contra
 `ReportController` y `AccountStatementService`).
 
-### Fase 9 — Gastos mixtos y comprobantes
+### Fase 9 — Gastos mixtos y comprobantes ✅ _completada (2026-11-28, rama `fase/9-gastos-mixtos`)_
 
 **Objetivo**: paridad real de captura con la web.
 
@@ -107,23 +107,25 @@ no esté en la API:
 
 - UI de **porciones extra** (`expense_items`): moneda, monto y tasa por porción;
   alta/edición/borrado; el preview y el congelado suman la porción principal +
-  ítems (el dominio y Room ya lo soportan).
-- Detalle de gasto con desglose de ítems y total congelado.
-- **Comprobante**: cámara o galería, compresión, almacenamiento app-scoped
-  (`filesDir/receipts/…`), miniatura, borrado y persistencia de la ruta.
-- Remoto: subida multipart si el backend la confirma; si no, se documenta como
-  deuda y se mantiene solo local.
-- Migración Room para la ruta/URL del comprobante.
+  ítems. ✅
+- Detalle de gasto con desglose de ítems y total congelado. ✅
+- **Comprobante** local: galería, compresión (máx. 1600 px, JPEG 82), almacenamiento
+  en `filesDir/receipts`, miniatura, borrado y persistencia. ✅
+- Remoto: el backend acepta `receipt` multipart, pero su descarga es una ruta web
+  con sesión (no API con token); se documenta como deuda y se mantiene **solo local**.
+- Migración Room v2→v3 (`expenses.receipt_path`). ✅
 
 **Criterios de salida**
 
-- [ ] Gasto mixto (Bs + USDT) congela cada porción y el total coincide con la
-      suma de equivalentes.
-- [ ] Editar/eliminar un ítem recalcula una sola vez al guardar.
-- [ ] El comprobante sobrevive a reinicios y se borra con el gasto.
-- [ ] Sin red, el comprobante local sigue disponible.
+- [x] Gasto mixto (Bs + USD) congela cada porción y el total coincide con la
+      suma de equivalentes (verificado: 10 USD + 280 Bs/28 = $20.00).
+- [x] Editar/eliminar un ítem recalcula una sola vez al guardar.
+- [x] El comprobante sobrevive a reinicios y se borra con el gasto (verificado en
+      emulador: archivo eliminado y dashboard vuelve al total anterior).
+- [x] Sin red, el comprobante local sigue disponible.
 
-**Complejidad**: M. **Riesgo**: multipart no confirmado; tamaño de imágenes.
+**Complejidad**: M. **Riesgo**: multipart confirmado para subida, pero sin descarga
+autenticada por API; las imágenes se comprimen antes de guardarlas.
 
 ### Fase 10 — Widgets, atajos y notificaciones (widgets ✅ en `main`, PR #9; atajos/notificaciones pendientes)
 

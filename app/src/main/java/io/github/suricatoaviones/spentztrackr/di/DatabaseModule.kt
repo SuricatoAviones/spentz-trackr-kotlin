@@ -7,6 +7,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import io.github.suricatoaviones.spentztrackr.data.local.MIGRATION_2_3
 import io.github.suricatoaviones.spentztrackr.data.local.SpentzDatabase
 import io.github.suricatoaviones.spentztrackr.data.local.dao.CategoryDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.ExchangeRateDao
@@ -26,9 +27,9 @@ object DatabaseModule {
     ): SpentzDatabase =
         Room
             .databaseBuilder(context, SpentzDatabase::class.java, "spentz.db")
-            // Pre-v1.0.0 (sin usuarios reales) las migraciones son destructivas
-            // (nota en SpentzDatabase); a partir del primer release se
-            // escriben migraciones reales.
+            .addMigrations(MIGRATION_2_3)
+            // Red de seguridad para instalaciones de desarrollo previas al
+            // primer release; las versiones publicadas tienen migración real.
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
 

@@ -1,6 +1,11 @@
 package io.github.suricatoaviones.spentztrackr.feature.expenses
 
+import android.graphics.BitmapFactory
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -9,9 +14,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -30,6 +37,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -43,10 +51,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -59,6 +72,9 @@ import io.github.suricatoaviones.spentztrackr.R
 import io.github.suricatoaviones.spentztrackr.core.money.CurrencyCode
 import io.github.suricatoaviones.spentztrackr.core.money.PaymentMethod
 import io.github.suricatoaviones.spentztrackr.core.util.DateText
+import io.github.suricatoaviones.spentztrackr.core.util.ReceiptFiles
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -133,6 +149,8 @@ private fun FormContent(
 
         FrozenPreview(uiState)
 
+        ItemsSection(uiState, viewModel)
+
         CategoryChips(uiState, viewModel)
 
         SourceDropdown(uiState, viewModel)
@@ -140,6 +158,8 @@ private fun FormContent(
         DateField(uiState, viewModel)
 
         DescriptionFields(uiState, viewModel)
+
+        ReceiptSection(uiState, viewModel)
 
         SaveSection(uiState, viewModel)
     }
@@ -322,6 +342,225 @@ private fun FrozenPreview(uiState: ExpenseFormUiState) {
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ItemsSection(
+    uiState: ExpenseFormUiState,
+    viewModel: ExpenseFormViewModel,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.expense_form_items_title),
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = stringResource(R.string.expense_form_items_count, uiState.items.size),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(
+            text = stringResource(R.string.expense_form_items_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        uiState.items.forEach { item ->
+            ExpenseItemCard(item, viewModel)
+        }
+        OutlinedButton(
+            onClick = viewModel::addItem,
+            enabled = uiState.items.size < 6,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.expense_form_item_add))
+        }
+    }
+}
+
+@Composable
+private fun ExpenseItemCard(
+    item: ExpenseItemForm,
+    viewModel: ExpenseFormViewModel,
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.expense_form_item_title),
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(
+                    onClick = { viewModel.removeItem(item.key) },
+                    modifier = Modifier.testTag(ExpenseFormTags.ITEM_REMOVE),
+                ) {
+                    Text(stringResource(R.string.expense_form_item_remove))
+                }
+            }
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                CurrencyCode.entries.forEachIndexed { index, currency ->
+                    SegmentedButton(
+                        selected = item.currency == currency,
+                        onClick = { viewModel.onItemCurrencyChange(item.key, currency) },
+                        shape = SegmentedButtonDefaults.itemShape(index = index, count = CurrencyCode.entries.size),
+                    ) {
+                        Text(currency.value.uppercase())
+                    }
+                }
+            }
+            OutlinedTextField(
+                value = item.amountText,
+                onValueChange = { viewModel.onItemAmountChange(item.key, it) },
+                label = { Text(stringResource(R.string.expense_form_amount)) },
+                supportingText = {
+                    if (item.amountError) Text(stringResource(R.string.expense_form_item_amount_invalid))
+                },
+                isError = item.amountError,
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .testTag(ExpenseFormTags.ITEM_AMOUNT + item.key),
+            )
+            if (item.currency == CurrencyCode.VES) {
+                OutlinedTextField(
+                    value = item.rateText,
+                    onValueChange = { viewModel.onItemRateChange(item.key, it) },
+                    label = { Text(stringResource(R.string.expense_form_rate)) },
+                    supportingText = {
+                        if (item.rateError) Text(stringResource(R.string.expense_form_item_rate_invalid))
+                    },
+                    isError = item.rateError,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .testTag(ExpenseFormTags.ITEM_RATE + item.key),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReceiptSection(
+    uiState: ExpenseFormUiState,
+    viewModel: ExpenseFormViewModel,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = stringResource(R.string.expense_form_receipt_title),
+            style = MaterialTheme.typography.labelLarge,
+        )
+        if (!uiState.localMode) {
+            Text(
+                text = stringResource(R.string.expense_form_receipt_local_only),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            return@Column
+        }
+
+        val picker =
+            rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+                uri?.let(viewModel::onReceiptPicked)
+            }
+        val launchPicker = {
+            picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
+
+        val receipt = uiState.receiptPath
+        if (receipt != null) {
+            ReceiptImage(
+                name = receipt,
+                contentDescription = stringResource(R.string.expense_form_receipt_title),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(200.dp)
+                        .clip(RoundedCornerShape(12.dp)),
+            )
+            Row {
+                TextButton(onClick = launchPicker) {
+                    Text(stringResource(R.string.expense_form_receipt_change))
+                }
+                TextButton(onClick = viewModel::onReceiptRemoved) {
+                    Text(stringResource(R.string.expense_form_receipt_remove))
+                }
+            }
+        } else {
+            OutlinedButton(
+                onClick = launchPicker,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.expense_form_receipt_add))
+            }
+        }
+        if (uiState.receiptError) {
+            Text(
+                text = stringResource(R.string.expense_form_receipt_error),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+    }
+}
+
+/**
+ * Miniatura del comprobante: decodifica en IO y se limita a 1200 px para no
+ * cargar la imagen completa en memoria.
+ */
+@Composable
+fun ReceiptImage(
+    name: String,
+    modifier: Modifier = Modifier,
+    contentDescription: String? = null,
+) {
+    val context = LocalContext.current
+    val bitmap by
+        produceState<android.graphics.Bitmap?>(initialValue = null, name) {
+            value =
+                withContext(Dispatchers.IO) {
+                    runCatching {
+                        val file = ReceiptFiles.file(context, name)
+                        if (!file.exists()) return@runCatching null
+                        val bounds =
+                            BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                        BitmapFactory.decodeFile(file.absolutePath, bounds)
+                        var sample = 1
+                        while (bounds.outWidth / sample > 1_200 || bounds.outHeight / sample > 1_200) sample *= 2
+                        BitmapFactory.decodeFile(file.absolutePath, BitmapFactory.Options().apply { inSampleSize = sample })
+                    }.getOrNull()
+                }
+        }
+    val image = bitmap
+    if (image != null) {
+        Image(
+            bitmap = image.asImageBitmap(),
+            contentDescription = contentDescription,
+            contentScale = ContentScale.Crop,
+            modifier = modifier,
+        )
+    } else {
+        Box(
+            modifier = modifier.background(MaterialTheme.colorScheme.surfaceVariant),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = stringResource(R.string.expense_detail_receipt_missing),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -559,4 +798,7 @@ object ExpenseFormTags {
     const val RATE = "expense_rate"
     const val DESCRIPTION = "expense_description"
     const val SAVE = "expense_save"
+    const val ITEM_REMOVE = "expense_item_remove"
+    const val ITEM_AMOUNT = "expense_item_amount_"
+    const val ITEM_RATE = "expense_item_rate_"
 }

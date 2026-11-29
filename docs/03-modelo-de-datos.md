@@ -16,7 +16,7 @@ erDiagram
     categories ||--o{ expenses : clasifica
     categories ||--o{ incomes : clasifica
     payment_sources ||--o{ expenses : origina
-    expenses ||--o{ expense_items : "tiene (mixto, post-v1 en UI)"
+    expenses ||--o{ expense_items : "tiene (mixto)"
 
     user_prefs {
         int id PK "siempre 1"
@@ -66,6 +66,7 @@ erDiagram
         text description
         text note "nullable"
         text spent_at "fecha YYYY-MM-DD"
+        text receipt_path "nullable, archivo local (F9)"
         integer created_at
         integer updated_at
     }
@@ -109,8 +110,8 @@ erDiagram
     }
 ```
 
-La tabla **se crea completa en la Fase 2** (incluida `expense_items`) aunque su UI llegue
-después: es más barato crearla vacía que escribir una migración en la fase siguiente.
+La tabla **se crea completa en la Fase 2** (incluida `expense_items`); su UI llegó en
+F9 junto con los comprobantes locales (`receipt_path`, migración Room v2→v3).
 
 ### Índices (espejo del backend)
 
