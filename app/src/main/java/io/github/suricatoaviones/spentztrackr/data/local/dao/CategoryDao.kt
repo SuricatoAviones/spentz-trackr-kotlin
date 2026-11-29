@@ -22,6 +22,9 @@ interface CategoryDao {
     @Query("SELECT COUNT(*) FROM categories")
     suspend fun count(): Int
 
+    @Query("SELECT COUNT(*) FROM categories WHERE type = :type")
+    suspend fun countByType(type: CategoryType): Int
+
     @Query("SELECT * FROM categories WHERE type = :type ORDER BY name")
     fun observeByType(type: CategoryType): Flow<List<CategoryEntity>>
 
@@ -34,4 +37,7 @@ interface CategoryDao {
     /** FK RESTRICT: lanza SQLiteConstraintException si tiene movimientos. */
     @Query("DELETE FROM categories WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    @Query("DELETE FROM categories")
+    suspend fun deleteAll()
 }

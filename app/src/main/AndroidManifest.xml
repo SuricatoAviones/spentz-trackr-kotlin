@@ -4,6 +4,8 @@
 
     <!-- Fase 1: modo remoto habla con la instancia del usuario (docs/05) -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- F10b: avisos locales de presupuesto/tasas (Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".SpentzApplication"
@@ -23,6 +25,10 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- F10b: atajos estáticos del icono (deep links spentz://) -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
 
         <!-- Fase 10: widgets Glance (W1–W4) -->

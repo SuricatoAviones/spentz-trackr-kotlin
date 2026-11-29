@@ -1,5 +1,10 @@
 package io.github.suricatoaviones.spentztrackr.feature.settings
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,11 +12,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -33,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.suricatoaviones.spentztrackr.R
@@ -134,6 +143,20 @@ fun SettingsScreen(
                 onHideWidgetAmounts = viewModel::setHideWidgetAmounts,
             )
 
+            NotificationsCard(
+                enabled = uiState.notificationsEnabled,
+                onEnabledChange = viewModel::setNotificationsEnabled,
+            )
+
+            DataCard(
+                isLocal = uiState.mode != AppMode.REMOTE,
+                resetting = uiState.resetting,
+                resetDone = uiState.resetDone,
+                resetError = uiState.resetError,
+                onReset = viewModel::resetLocalData,
+                onDismissFeedback = viewModel::clearResetFeedback,
+            )
+
             Text(
                 text = stringResource(R.string.settings_reports_title),
                 style = MaterialTheme.typography.titleMedium,
@@ -170,6 +193,161 @@ fun SettingsScreen(
 
             AboutCard()
         }
+    }
+}
+
+@Composable
+private fun NotificationsCard(
+    enabled: Boolean,
+    onEnabledChange: (Boolean) -> Unit,
+) {
+    val context = LocalContext.current
+    var denied by rememberSaveable { mutableStateOf(false) }
+    val permissionLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            denied = !granted
+            if (granted) onEnabledChange(true)
+        }
+
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.settings_notifications_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Row(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.settings_notifications_enable),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_notifications_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = enabled,
+                    onCheckedChange = { checked ->
+                        if (!checked) {
+                            denied = false
+                            onEnabledChange(false)
+                        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+                            PackageManager.PERMISSION_GRANTED
+                        ) {
+                            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        } else {
+                            onEnabledChange(true)
+                        }
+                    },
+                )
+            }
+            if (denied) {
+                Text(
+                    text = stringResource(R.string.settings_notifications_denied),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DataCard(
+    isLocal: Boolean,
+    resetting: Boolean,
+    resetDone: Boolean,
+    resetError: Boolean,
+    onReset: () -> Unit,
+    onDismissFeedback: () -> Unit,
+) {
+    var confirm by rememberSaveable { mutableStateOf(false) }
+
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.settings_data_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = stringResource(R.string.settings_reset_local_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (!isLocal) {
+                Text(
+                    text = stringResource(R.string.settings_reset_remote),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            OutlinedButton(
+                onClick = {
+                    onDismissFeedback()
+                    confirm = true
+                },
+                enabled = isLocal && !resetting,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                if (resetting) {
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                } else {
+                    Text(
+                        text = stringResource(R.string.settings_reset_local),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+            if (resetDone) {
+                Text(
+                    text = stringResource(R.string.settings_reset_done),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            if (resetError) {
+                Text(
+                    text = stringResource(R.string.settings_reset_error),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
+    }
+
+    if (confirm) {
+        AlertDialog(
+            onDismissRequest = { confirm = false },
+            title = { Text(stringResource(R.string.settings_reset_confirm_title)) },
+            text = { Text(stringResource(R.string.settings_reset_confirm_text)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirm = false
+                        onReset()
+                    },
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_reset_confirm),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirm = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
     }
 }
 

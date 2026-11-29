@@ -30,4 +30,7 @@ interface PaymentSourceDao {
     /** FK RESTRICT: lanza SQLiteConstraintException si tiene movimientos. */
     @Query("DELETE FROM payment_sources WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    @Query("DELETE FROM payment_sources")
+    suspend fun deleteAll()
 }

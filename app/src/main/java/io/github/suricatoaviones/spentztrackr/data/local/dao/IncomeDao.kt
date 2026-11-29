@@ -19,6 +19,9 @@ interface IncomeDao {
     @Query("DELETE FROM incomes WHERE id = :id")
     suspend fun deleteById(id: Long)
 
+    @Query("DELETE FROM incomes")
+    suspend fun deleteAll()
+
     @Query("SELECT * FROM incomes WHERE id = :id")
     suspend fun findById(id: Long): IncomeEntity?
 

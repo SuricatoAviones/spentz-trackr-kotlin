@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- F10b: atajos estáticos del icono. Abren la Activity con deep link spentz://. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="new_expense"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_new_expense_short"
+        android:shortcutLongLabel="@string/shortcut_new_expense_long"
+        android:shortcutDisabledMessage="@string/shortcut_disabled">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.github.suricatoaviones.spentztrackr"
+            android:targetClass="io.github.suricatoaviones.spentztrackr.MainActivity"
+            android:data="spentz://expense/new" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="new_income"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_new_income_short"
+        android:shortcutLongLabel="@string/shortcut_new_income_long"
+        android:shortcutDisabledMessage="@string/shortcut_disabled">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.github.suricatoaviones.spentztrackr"
+            android:targetClass="io.github.suricatoaviones.spentztrackr.MainActivity"
+            android:data="spentz://income/new" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="rates"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_rates_short"
+        android:shortcutLongLabel="@string/shortcut_rates_long"
+        android:shortcutDisabledMessage="@string/shortcut_disabled">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.github.suricatoaviones.spentztrackr"
+            android:targetClass="io.github.suricatoaviones.spentztrackr.MainActivity"
+            android:data="spentz://rates" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="home"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_home_short"
+        android:shortcutLongLabel="@string/shortcut_home_long"
+        android:shortcutDisabledMessage="@string/shortcut_disabled">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.github.suricatoaviones.spentztrackr"
+            android:targetClass="io.github.suricatoaviones.spentztrackr.MainActivity"
+            android:data="spentz://home" />
+    </shortcut>
+</shortcuts>

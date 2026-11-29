@@ -5,8 +5,16 @@ import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
 import dagger.hilt.android.HiltAndroidApp
+import io.github.suricatoaviones.spentztrackr.core.notifications.NotificationCenter
+import io.github.suricatoaviones.spentztrackr.data.local.LocalInitializer
 import io.github.suricatoaviones.spentztrackr.data.rates.RatesSyncModule
+import io.github.suricatoaviones.spentztrackr.data.settings.SettingsStore
 import io.github.suricatoaviones.spentztrackr.data.widget.WidgetRefreshScheduler
+import io.github.suricatoaviones.spentztrackr.domain.model.AppMode
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
@@ -28,6 +36,14 @@ class SpentzApplication :
     @Inject
     lateinit var widgetRefresh: WidgetRefreshScheduler
 
+    @Inject
+    lateinit var localInitializer: LocalInitializer
+
+    @Inject
+    lateinit var settings: SettingsStore
+
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     override val workManagerConfiguration: Configuration
         get() =
             Configuration
@@ -40,8 +56,16 @@ class SpentzApplication :
         // Programa el refresco periódico de tasas (~6 h). El worker decide si
         // aplica (solo modo local) y sale sin hacer nada en remoto.
         RatesSyncModule.schedulePeriodicSync(WorkManager.getInstance(this))
+        NotificationCenter.ensureChannels(this)
         // Fase 10: snapshot de widgets cada 30 min (el refresco inmediato lo
         // dispara MainActivity al abrir/cerrar la app).
         widgetRefresh.schedulePeriodic()
+        // F10b: instalaciones locales previas reciben las categorías de ingreso
+        // por defecto (idempotente, no toca datos existentes).
+        appScope.launch {
+            if (runCatching { settings.snapshot().mode }.getOrNull() == AppMode.LOCAL) {
+                runCatching { localInitializer.ensureDefaultCatalogs() }
+            }
+        }
     }
 }

@@ -219,4 +219,8 @@ private class FakeExchangeRateDao(
         rows.map { list -> list.filter { it.rateDate >= fromDate } }
 
     override suspend fun latestUpdateFor(source: RateSource): Long? = rows.value.filter { it.source == source }.maxOfOrNull { it.updatedAt }
+
+    override suspend fun deleteAll() {
+        rows.value = emptyList()
+    }
 }

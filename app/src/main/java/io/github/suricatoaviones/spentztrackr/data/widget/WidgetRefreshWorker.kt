@@ -6,6 +6,8 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import io.github.suricatoaviones.spentztrackr.data.notifications.NotificationEvaluator
+import io.github.suricatoaviones.spentztrackr.data.widget.WidgetSnapshotStore
 import io.github.suricatoaviones.spentztrackr.widget.WidgetUpdater
 
 /**
@@ -20,11 +22,14 @@ class WidgetRefreshWorker
         @Assisted context: Context,
         @Assisted params: WorkerParameters,
         private val snapshots: WidgetSnapshotRepository,
+        private val snapshotStore: WidgetSnapshotStore,
+        private val notifications: NotificationEvaluator,
     ) : CoroutineWorker(context, params) {
         override suspend fun doWork(): Result {
             val refreshed = runCatching { snapshots.refresh() }.getOrDefault(false)
             if (refreshed) {
                 runCatching { WidgetUpdater.updateAll(applicationContext) }
+                runCatching { notifications.evaluate(snapshotStore.current()) }
             }
             return when {
                 refreshed -> Result.success()

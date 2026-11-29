@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.suricatoaviones.spentztrackr.core.money.Money
+import io.github.suricatoaviones.spentztrackr.data.local.LocalDataResetter
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.UserDto
 import io.github.suricatoaviones.spentztrackr.data.session.SessionManager
 import io.github.suricatoaviones.spentztrackr.data.settings.SettingsStore
@@ -38,6 +39,10 @@ data class SettingsUiState(
     val saving: Boolean = false,
     val feedback: SettingsFeedback? = null,
     val hideWidgetAmounts: Boolean = false,
+    val notificationsEnabled: Boolean = false,
+    val resetting: Boolean = false,
+    val resetDone: Boolean = false,
+    val resetError: Boolean = false,
 )
 
 /**
@@ -53,6 +58,7 @@ class SettingsViewModel
         private val preferences: UserPreferencesRepository,
         private val settings: SettingsStore,
         private val widgetRefresh: WidgetRefreshScheduler,
+        private val dataResetter: LocalDataResetter,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(SettingsUiState())
         val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
@@ -70,6 +76,7 @@ class SettingsViewModel
                             serverUrl = settings.serverUrl,
                             serverEmail = settings.serverEmail,
                             hideWidgetAmounts = settings.hideWidgetAmounts,
+                            notificationsEnabled = settings.notificationsEnabled,
                         )
                     }
                     if (settings.mode == AppMode.REMOTE && lastMode != AppMode.REMOTE) {
@@ -134,6 +141,32 @@ class SettingsViewModel
                 runCatching { settings.setHideWidgetAmounts(hidden) }
                 widgetRefresh.refreshNow()
             }
+        }
+
+        fun setNotificationsEnabled(enabled: Boolean) {
+            viewModelScope.launch {
+                runCatching { settings.setNotificationsEnabled(enabled) }
+                if (enabled) widgetRefresh.refreshNow()
+            }
+        }
+
+        fun resetLocalData() {
+            if (_uiState.value.resetting) return
+            _uiState.update { it.copy(resetting = true, resetDone = false, resetError = false) }
+            viewModelScope.launch {
+                val result = runCatching { dataResetter.reset() }
+                _uiState.update {
+                    it.copy(
+                        resetting = false,
+                        resetDone = result.isSuccess,
+                        resetError = result.isFailure,
+                    )
+                }
+            }
+        }
+
+        fun clearResetFeedback() {
+            _uiState.update { it.copy(resetDone = false, resetError = false) }
         }
 
         fun saveBudget(raw: String) {

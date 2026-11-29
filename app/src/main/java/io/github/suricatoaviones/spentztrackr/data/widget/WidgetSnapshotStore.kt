@@ -41,6 +41,10 @@ class WidgetSnapshotStore
 
         suspend fun current(): WidgetSnapshot? = snapshot.first()
 
+        suspend fun clear() {
+            dataStore.edit { it.remove(KEY) }
+        }
+
         suspend fun write(snapshot: WidgetSnapshot) {
             val raw = json.encodeToString(StoredWidgetSnapshot.from(snapshot))
             dataStore.edit { it[KEY] = raw }
