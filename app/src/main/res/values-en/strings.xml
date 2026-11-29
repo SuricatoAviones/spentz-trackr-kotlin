@@ -277,6 +277,7 @@
     <string name="widget_quick_add_income">+ Income</string>
     <string name="widget_quick_add_description">Record an expense or income in one tap.</string>
     <string name="widget_summary_description">Expenses, income and net for the month.</string>
+    <string name="widget_summary_title">Monthly summary</string>
     <string name="widget_budget_description">Monthly budget and what is left.</string>
     <string name="widget_rates_description">BCV and parallel rates for today.</string>
     <string name="widget_expenses">Expenses</string>

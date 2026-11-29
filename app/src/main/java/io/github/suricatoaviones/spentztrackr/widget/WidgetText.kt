@@ -23,7 +23,3 @@ fun updatedLabel(timestamp: Long?): String? {
 /** true si el widget tiene al menos la altura indicada (contenido responsive). */
 @Composable
 fun hasHeight(min: Dp): Boolean = LocalSize.current.height >= min
-
-/** Texto común de estado vacío. */
-@Composable
-fun emptyWidgetText(resId: Int): String = LocalContext.current.getString(resId)

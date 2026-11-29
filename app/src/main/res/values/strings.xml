@@ -277,6 +277,7 @@
     <string name="widget_quick_add_income">+ Ingreso</string>
     <string name="widget_quick_add_description">Registra un gasto o ingreso en un toque.</string>
     <string name="widget_summary_description">Gastos, ingresos y neto del mes.</string>
+    <string name="widget_summary_title">Resumen del mes</string>
     <string name="widget_budget_description">Presupuesto mensual y lo que queda.</string>
     <string name="widget_rates_description">Tasas BCV y paralelo del día.</string>
     <string name="widget_expenses">Gastos</string>
