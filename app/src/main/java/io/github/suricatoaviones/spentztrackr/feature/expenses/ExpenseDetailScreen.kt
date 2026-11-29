@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -31,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -192,6 +195,54 @@ private fun DetailContent(
                     emphasized = true,
                 )
             }
+        }
+
+        if (expense.items.isNotEmpty()) {
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.expense_detail_items),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    expense.items.forEach { item ->
+                        AmountRow(
+                            label =
+                                stringResource(
+                                    R.string.expense_detail_item_line,
+                                    MoneyFormat.withCurrency(item.amount, item.currency),
+                                    MoneyFormat.withCurrency(item.usdAmount, CurrencyCode.USD),
+                                ),
+                            value =
+                                item.exchangeRate
+                                    ?.let { rate ->
+                                        stringResource(R.string.expense_detail_item_rate, rate.toCanonicalString())
+                                    }.orEmpty(),
+                        )
+                    }
+                }
+            }
+        }
+
+        expense.receiptPath?.let { receipt ->
+            ReceiptImage(
+                name = receipt,
+                contentDescription = stringResource(R.string.expense_detail_receipt),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(240.dp)
+                        .clip(RoundedCornerShape(12.dp)),
+            )
+        }
+        if (expense.receiptPath == null && expense.hasReceipt) {
+            Text(
+                text = stringResource(R.string.expense_detail_receipt_remote),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
 
         val meta =

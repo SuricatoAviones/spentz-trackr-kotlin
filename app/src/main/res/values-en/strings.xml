@@ -342,4 +342,26 @@
     <string name="settings_reports_title">Reports</string>
     <string name="settings_open_reports">View reports</string>
     <string name="home_open_reports">Reports</string>
+
+    <!-- Mixed expenses and receipts (Phase 9) -->
+    <string name="expense_form_items_title">Portions in another currency</string>
+    <string name="expense_form_items_hint">They add to the total with their own rate (max 6).</string>
+    <string name="expense_form_items_count">%1$d of 6</string>
+    <string name="expense_form_item_add">Add portion</string>
+    <string name="expense_form_item_remove">Remove</string>
+    <string name="expense_form_item_title">Portion</string>
+    <string name="expense_form_item_amount_invalid">The amount must be greater than 0.</string>
+    <string name="expense_form_item_rate_invalid">The Bs portion needs a valid rate.</string>
+    <string name="expense_form_receipt_title">Receipt</string>
+    <string name="expense_form_receipt_add">Add photo</string>
+    <string name="expense_form_receipt_change">Change photo</string>
+    <string name="expense_form_receipt_remove">Remove photo</string>
+    <string name="expense_form_receipt_local_only">Receipts are stored only on this phone (local mode).</string>
+    <string name="expense_form_receipt_error">The image could not be saved.</string>
+    <string name="expense_detail_items">Portions</string>
+    <string name="expense_detail_item_line">%1$s · %2$s</string>
+    <string name="expense_detail_item_rate">Rate: %1$s</string>
+    <string name="expense_detail_receipt">Receipt</string>
+    <string name="expense_detail_receipt_remote">Receipt attached on the server.</string>
+    <string name="expense_detail_receipt_missing">Image not found.</string>
 </resources>

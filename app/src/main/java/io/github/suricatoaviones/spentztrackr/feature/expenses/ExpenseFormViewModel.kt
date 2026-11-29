@@ -1,5 +1,6 @@
 package io.github.suricatoaviones.spentztrackr.feature.expenses
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -8,10 +9,14 @@ import io.github.suricatoaviones.spentztrackr.core.money.Money
 import io.github.suricatoaviones.spentztrackr.core.money.PaymentMethod
 import io.github.suricatoaviones.spentztrackr.core.money.Rate
 import io.github.suricatoaviones.spentztrackr.core.money.RateProvider
+import io.github.suricatoaviones.spentztrackr.data.local.ReceiptStore
+import io.github.suricatoaviones.spentztrackr.data.settings.SettingsStore
+import io.github.suricatoaviones.spentztrackr.domain.model.AppMode
 import io.github.suricatoaviones.spentztrackr.domain.model.Category
 import io.github.suricatoaviones.spentztrackr.domain.model.CategoryType
 import io.github.suricatoaviones.spentztrackr.domain.model.Expense
 import io.github.suricatoaviones.spentztrackr.domain.model.ExpenseDraft
+import io.github.suricatoaviones.spentztrackr.domain.model.ExpenseItemDraft
 import io.github.suricatoaviones.spentztrackr.domain.model.PaymentSource
 import io.github.suricatoaviones.spentztrackr.domain.repository.CategoryRepository
 import io.github.suricatoaviones.spentztrackr.domain.repository.CommissionSettings
@@ -38,6 +43,16 @@ import javax.inject.Inject
 /** De dónde viene la tasa precargada (badge en el formulario). */
 enum class RateBadge { BCV, PARALELO, MANUAL, ESTIMADA }
 
+/** Porción extra del formulario (moneda + monto + tasa si es Bs). */
+data class ExpenseItemForm(
+    val key: Long,
+    val currency: CurrencyCode = CurrencyCode.USD,
+    val amountText: String = "",
+    val rateText: String = "",
+    val amountError: Boolean = false,
+    val rateError: Boolean = false,
+)
+
 data class ExpenseFormUiState(
     val editingId: Long? = null,
     val loading: Boolean = true,
@@ -60,6 +75,14 @@ data class ExpenseFormUiState(
     val date: LocalDate? = null,
     val description: String = "",
     val note: String = "",
+    /** Porciones extra, máximo 6 (regla del backend). */
+    val items: List<ExpenseItemForm> = emptyList(),
+    /** Comprobante local: nombre en `filesDir/receipts`. */
+    val receiptPath: String? = null,
+    val originalReceiptPath: String? = null,
+    val receiptError: Boolean = false,
+    /** Solo el modo local guarda comprobantes (ver docs/08 F9). */
+    val localMode: Boolean = true,
     // Catálogos
     val categories: List<Category> = emptyList(),
     val sources: List<PaymentSource> = emptyList(),
@@ -72,7 +95,7 @@ data class ExpenseFormUiState(
     val categoryError: Boolean = false,
     val sourceError: Boolean = false,
     val saveError: Boolean = false,
-    /** Vista previa del congelado ("10.50"), en vivo (docs/06). */
+    /** Vista previa del congelado total ("10.50"), en vivo (docs/06). */
     val previewUsd: String? = null,
 ) {
     val isEditing: Boolean get() = editingId != null
@@ -95,12 +118,15 @@ class ExpenseFormViewModel
         private val commissionSettings: CommissionSettingsRepository,
         private val conversion: ConversionService,
         private val commissionCalculator: CommissionCalculator,
+        private val receipts: ReceiptStore,
+        private val appSettings: SettingsStore,
         private val clock: Clock,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(ExpenseFormUiState())
         val uiState: StateFlow<ExpenseFormUiState> = _uiState.asStateFlow()
 
         private var settings: CommissionSettings? = null
+        private var nextItemKey = 1L
 
         /**
          * La tasa puede refrescarse sola (worker o "si > 60 min") mientras el
@@ -138,12 +164,13 @@ class ExpenseFormViewModel
                     val srcs = sourcesRepo.observe().first()
                     val snapshot = runCatching { rates.snapshot() }.getOrNull() ?: RateSnapshot()
                     val commission = runCatching { commissionSettings.settings() }.getOrNull()
+                    val localMode = runCatching { appSettings.snapshot().mode }.getOrNull() != AppMode.REMOTE
                     settings = commission
 
                     if (editingId != null) {
                         val expense = expenses.find(editingId)
                         if (expense != null) {
-                            _uiState.update { it.fromExpense(expense, cats, srcs) }
+                            _uiState.update { it.fromExpense(expense, cats, srcs, localMode) }
                             return@launch
                         }
                     }
@@ -153,6 +180,7 @@ class ExpenseFormViewModel
                                 loading = false,
                                 categories = cats,
                                 sources = srcs,
+                                localMode = localMode,
                                 date = clock.todayIn(TimeZone.currentSystemDefault()),
                                 rateText = snapshot.preferred()?.toCanonicalString().orEmpty(),
                                 rateBadge = snapshot.badge(),
@@ -223,12 +251,127 @@ class ExpenseFormViewModel
 
         fun onNoteChange(value: String) = _uiState.update { it.copy(note = value) }
 
+        // ---------- porciones extra (F9) ----------
+
+        fun addItem() =
+            _uiState.update { state ->
+                if (state.items.size >= MAX_ITEMS) {
+                    state
+                } else {
+                    state.copy(items = state.items + ExpenseItemForm(key = nextItemKey++))
+                }
+            }
+
+        fun removeItem(key: Long) = _uiState.update { state -> recompute(state.copy(items = state.items.filterNot { it.key == key })) }
+
+        fun onItemCurrencyChange(
+            key: Long,
+            currency: CurrencyCode,
+        ) = _uiState.update { state ->
+            recompute(
+                state.copy(
+                    items =
+                        state.items.map { item ->
+                            if (item.key != key) {
+                                item
+                            } else {
+                                item.copy(
+                                    currency = currency,
+                                    rateError = false,
+                                    rateText = if (currency == CurrencyCode.VES) item.rateText else "",
+                                )
+                            }
+                        },
+                ),
+            )
+        }
+
+        fun onItemAmountChange(
+            key: Long,
+            value: String,
+        ) = _uiState.update { state ->
+            recompute(
+                state.copy(
+                    items =
+                        state.items.map { item ->
+                            if (item.key == key) item.copy(amountText = value.filterInput(), amountError = false) else item
+                        },
+                ),
+            )
+        }
+
+        fun onItemRateChange(
+            key: Long,
+            value: String,
+        ) = _uiState.update { state ->
+            recompute(
+                state.copy(
+                    items =
+                        state.items.map { item ->
+                            if (item.key == key) item.copy(rateText = value.filterInput(), rateError = false) else item
+                        },
+                ),
+            )
+        }
+
+        // ---------- comprobante local (F9) ----------
+
+        fun onReceiptPicked(uri: Uri) {
+            viewModelScope.launch {
+                val name = receipts.save(uri)
+                if (name == null) {
+                    _uiState.update { it.copy(receiptError = true) }
+                    return@launch
+                }
+                val state = _uiState.value
+                val previous = state.receiptPath
+                // Si ya había una foto nueva sin guardar, se descarta.
+                if (previous != null && previous != state.originalReceiptPath) receipts.delete(previous)
+                _uiState.update { it.copy(receiptPath = name, receiptError = false) }
+            }
+        }
+
+        fun onReceiptRemoved() {
+            val state = _uiState.value
+            val current = state.receiptPath ?: return
+            if (current != state.originalReceiptPath) {
+                viewModelScope.launch { receipts.delete(current) }
+            }
+            _uiState.update { it.copy(receiptPath = null, receiptError = false) }
+        }
+
         fun save() {
             val state = _uiState.value
             if (state.saving || state.saved) return
 
             val amount = Money.parseOrNull(state.amountText)
             val rate = state.rateText.takeIf { it.isNotBlank() }?.let(Rate::parseOrNull)
+
+            var itemsInvalid = false
+            val itemDrafts = mutableListOf<ExpenseItemDraft>()
+            val itemForms =
+                state.items.map { item ->
+                    val itemAmount = Money.parseOrNull(item.amountText)
+                    val itemRate = item.rateText.takeIf { it.isNotBlank() }?.let(Rate::parseOrNull)
+                    val badAmount = itemAmount == null || itemAmount.value.signum() <= 0
+                    val badRate = item.currency == CurrencyCode.VES && itemRate == null
+                    if (badAmount || badRate) {
+                        itemsInvalid = true
+                    } else {
+                        itemDrafts +=
+                            ExpenseItemDraft(
+                                currency = item.currency,
+                                amount = itemAmount,
+                                exchangeRate = itemRate.takeIf { item.currency == CurrencyCode.VES },
+                            )
+                    }
+                    item.copy(amountError = badAmount, rateError = badRate)
+                }
+            if (itemsInvalid) {
+                _uiState.update { it.copy(items = itemForms) }
+                return
+            }
+            _uiState.update { it.copy(items = itemForms) }
 
             val invalidAmount = amount == null || amount.value.signum() <= 0
             val invalidRate = state.currency == CurrencyCode.VES && rate == null
@@ -261,7 +404,8 @@ class ExpenseFormViewModel
                     description = state.description.trim(),
                     note = state.note.trim().takeIf { text -> text.isNotBlank() },
                     spentAt = state.date ?: clock.todayIn(TimeZone.currentSystemDefault()),
-                    items = emptyList(),
+                    items = itemDrafts,
+                    receiptPath = state.receiptPath,
                 )
 
             _uiState.update { it.copy(saving = true, saveError = false) }
@@ -296,26 +440,50 @@ class ExpenseFormViewModel
         private fun recompute(state: ExpenseFormUiState): ExpenseFormUiState {
             val amount = Money.parseOrNull(state.amountText) ?: return state.copy(previewUsd = null)
             val rate = state.rateText.takeIf { it.isNotBlank() }?.let(Rate::parseOrNull)
-            val frozen =
+            val main =
                 try {
                     conversion.convert(state.currency, amount, state.commission, rate)
                 } catch (expected: ConversionService.MissingRateException) {
                     return state.copy(previewUsd = null)
                 }
-            return state.copy(previewUsd = frozen.usd.toCanonicalString())
+            var total = main.usd
+            for (item in state.items) {
+                val itemAmount = Money.parseOrNull(item.amountText) ?: return state.copy(previewUsd = null)
+                if (itemAmount.value.signum() <= 0) return state.copy(previewUsd = null)
+                val itemRate = item.rateText.takeIf { it.isNotBlank() }?.let(Rate::parseOrNull)
+                val frozen =
+                    try {
+                        conversion.convert(item.currency, itemAmount, commission = null, rate = itemRate)
+                    } catch (expected: ConversionService.MissingRateException) {
+                        return state.copy(previewUsd = null)
+                    }
+                total += frozen.usd
+            }
+            return state.copy(previewUsd = total.toCanonicalString())
         }
 
         private fun ExpenseFormUiState.fromExpense(
             expense: Expense,
             cats: List<Category>,
             srcs: List<PaymentSource>,
-        ): ExpenseFormUiState =
-            recompute(
+            localMode: Boolean,
+        ): ExpenseFormUiState {
+            val itemForms =
+                expense.items.map { item ->
+                    ExpenseItemForm(
+                        key = nextItemKey++,
+                        currency = item.currency,
+                        amountText = item.amount.toCanonicalString(),
+                        rateText = item.exchangeRate?.toCanonicalString().orEmpty(),
+                    )
+                }
+            return recompute(
                 copy(
                     loading = false,
                     editingId = expense.id,
                     categories = cats,
                     sources = srcs,
+                    localMode = localMode,
                     amountText = expense.amount.toCanonicalString(),
                     currency = expense.currency,
                     paymentMethod = expense.paymentMethod,
@@ -335,8 +503,12 @@ class ExpenseFormViewModel
                     date = expense.spentAt,
                     description = expense.description,
                     note = expense.note.orEmpty(),
+                    items = itemForms,
+                    receiptPath = expense.receiptPath,
+                    originalReceiptPath = expense.receiptPath,
                 ),
             )
+        }
 
         private fun RateSnapshot.badge(): RateBadge? =
             when {
@@ -348,6 +520,10 @@ class ExpenseFormViewModel
             }
 
         private fun String.filterInput(): String = filter { c -> c.isDigit() || c == '.' || c == ',' }.replace(',', '.')
+
+        private companion object {
+            const val MAX_ITEMS = 6
+        }
     }
 
 private val ExpenseFormUiState.commission: Money?

@@ -342,4 +342,26 @@
     <string name="settings_reports_title">Reportes</string>
     <string name="settings_open_reports">Ver reportes</string>
     <string name="home_open_reports">Reportes</string>
+
+    <!-- Gastos mixtos y comprobantes (Fase 9) -->
+    <string name="expense_form_items_title">Porciones en otra moneda</string>
+    <string name="expense_form_items_hint">Se suman al total con su propia tasa (máximo 6).</string>
+    <string name="expense_form_items_count">%1$d de 6</string>
+    <string name="expense_form_item_add">Añadir porción</string>
+    <string name="expense_form_item_remove">Quitar</string>
+    <string name="expense_form_item_title">Porción</string>
+    <string name="expense_form_item_amount_invalid">El monto debe ser mayor que 0.</string>
+    <string name="expense_form_item_rate_invalid">La porción en Bs necesita una tasa válida.</string>
+    <string name="expense_form_receipt_title">Comprobante</string>
+    <string name="expense_form_receipt_add">Añadir foto</string>
+    <string name="expense_form_receipt_change">Cambiar foto</string>
+    <string name="expense_form_receipt_remove">Quitar foto</string>
+    <string name="expense_form_receipt_local_only">Los comprobantes se guardan solo en este teléfono (modo local).</string>
+    <string name="expense_form_receipt_error">No se pudo guardar la imagen.</string>
+    <string name="expense_detail_items">Porciones</string>
+    <string name="expense_detail_item_line">%1$s · %2$s</string>
+    <string name="expense_detail_item_rate">Tasa: %1$s</string>
+    <string name="expense_detail_receipt">Comprobante</string>
+    <string name="expense_detail_receipt_remote">Comprobante adjunto en el servidor.</string>
+    <string name="expense_detail_receipt_missing">No se encontró la imagen.</string>
 </resources>
