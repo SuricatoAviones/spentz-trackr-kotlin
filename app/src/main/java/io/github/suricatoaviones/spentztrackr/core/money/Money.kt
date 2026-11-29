@@ -18,6 +18,8 @@ value class Money private constructor(
 
     operator fun minus(other: Money): Money = of(value.subtract(other.value))
 
+    operator fun unaryMinus(): Money = of(value.negate())
+
     operator fun times(factor: BigDecimal): Money = of(value.multiply(factor))
 
     override fun compareTo(other: Money): Int = value.compareTo(other.value)
