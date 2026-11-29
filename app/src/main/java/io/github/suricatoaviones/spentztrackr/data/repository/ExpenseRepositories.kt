@@ -1,6 +1,7 @@
 package io.github.suricatoaviones.spentztrackr.data.repository
 
 import androidx.room.withTransaction
+import io.github.suricatoaviones.spentztrackr.data.local.ReceiptStore
 import io.github.suricatoaviones.spentztrackr.data.local.SpentzDatabase
 import io.github.suricatoaviones.spentztrackr.data.local.entity.ExpenseItemEntity
 import io.github.suricatoaviones.spentztrackr.data.local.toDomain
@@ -37,6 +38,7 @@ class LocalExpenseRepository
     constructor(
         private val database: SpentzDatabase,
         private val conversion: ConversionService,
+        private val receipts: ReceiptStore,
     ) : ExpenseRepository {
         override fun observe(filter: ExpenseFilter): Flow<List<Expense>> =
             database
@@ -68,15 +70,29 @@ class LocalExpenseRepository
             val now = System.currentTimeMillis()
             // Como el backend: editar recalcula el congelado con la tasa editada.
             val frozen = conversion.convertExpense(draft)
+            val previousReceipt =
+                database
+                    .expenseDao()
+                    .findWithItems(id)
+                    ?.expense
+                    ?.receiptPath
             database.withTransaction {
                 database.expenseDao().update(draft.toEntity(frozen, now, id))
                 database.expenseDao().deleteItemsByExpense(id)
                 insertItems(draft, id, now)
             }
+            if (previousReceipt != draft.receiptPath) receipts.delete(previousReceipt)
         }
 
         override suspend fun delete(id: Long) {
+            val receipt =
+                database
+                    .expenseDao()
+                    .findWithItems(id)
+                    ?.expense
+                    ?.receiptPath
             database.expenseDao().deleteById(id)
+            receipts.delete(receipt)
         }
 
         private suspend fun insertItems(

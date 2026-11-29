@@ -61,6 +61,8 @@ data class ExpenseEntity(
     val note: String? = null,
     /** ISO "YYYY-MM-DD": ordena cronológicamente en SQL y es el formato del backend. */
     @ColumnInfo(name = "spent_at") val spentAt: String,
+    /** Archivo de comprobante en `filesDir/receipts` (modo local). */
+    @ColumnInfo(name = "receipt_path") val receiptPath: String? = null,
     @ColumnInfo(name = "created_at") val createdAt: Long,
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
 )

@@ -32,6 +32,10 @@ data class Expense(
     val note: String?,
     val spentAt: LocalDate,
     val items: List<ExpenseItem> = emptyList(),
+    /** Nombre del archivo en `filesDir/receipts` (solo modo local). */
+    val receiptPath: String? = null,
+    /** Remoto: el backend tiene al menos un comprobante adjunto. */
+    val hasReceipt: Boolean = false,
 )
 
 /**
@@ -52,6 +56,8 @@ data class ExpenseDraft(
     val note: String? = null,
     val spentAt: LocalDate,
     val items: List<ExpenseItemDraft> = emptyList(),
+    /** Nombre del archivo en `filesDir/receipts`; solo lo usa el modo local. */
+    val receiptPath: String? = null,
 )
 
 /** Porción adicional de un gasto mixto en otra moneda (ADR-003 backend). */

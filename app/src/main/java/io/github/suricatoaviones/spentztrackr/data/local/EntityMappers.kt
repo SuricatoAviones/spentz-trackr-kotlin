@@ -51,6 +51,8 @@ fun ExpenseWithItems.toDomain(): Expense =
         description = expense.description,
         note = expense.note,
         spentAt = LocalDate.parse(expense.spentAt),
+        receiptPath = expense.receiptPath,
+        hasReceipt = expense.receiptPath != null,
         items =
             items.map { entity ->
                 ExpenseItem(
@@ -85,6 +87,7 @@ fun ExpenseDraft.toEntity(
         description = description,
         note = note,
         spentAt = spentAt.toString(),
+        receiptPath = receiptPath,
         createdAt = now,
         updatedAt = now,
     )
