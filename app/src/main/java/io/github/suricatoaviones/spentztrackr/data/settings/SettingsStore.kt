@@ -79,6 +79,13 @@ class SettingsStore
 
         suspend fun recordRateAlert(day: String) = edit { it[RATE_ALERT_DAY] = day }
 
+        suspend fun clearNotificationState() =
+            edit {
+                it.remove(BUDGET_ALERT_MONTH)
+                it.remove(BUDGET_ALERT_LEVEL)
+                it.remove(RATE_ALERT_DAY)
+            }
+
         private suspend fun edit(transform: (MutablePreferences) -> Unit) {
             dataStore.edit(transform)
         }

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.withTransaction
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.suricatoaviones.spentztrackr.core.util.ReceiptFiles
+import io.github.suricatoaviones.spentztrackr.data.settings.SettingsStore
 import io.github.suricatoaviones.spentztrackr.data.widget.WidgetRefreshScheduler
 import io.github.suricatoaviones.spentztrackr.data.widget.WidgetSnapshotStore
 import kotlinx.coroutines.Dispatchers
@@ -26,6 +27,7 @@ class LocalDataResetter
         private val initializer: LocalInitializer,
         private val widgetSnapshots: WidgetSnapshotStore,
         private val widgetRefresh: WidgetRefreshScheduler,
+        private val settings: SettingsStore,
     ) {
         suspend fun reset() {
             database.withTransaction {
@@ -40,6 +42,7 @@ class LocalDataResetter
                 ReceiptFiles.directory(context).listFiles()?.forEach { it.delete() }
             }
             widgetSnapshots.clear()
+            settings.clearNotificationState()
             initializer.ensureDefaultCatalogs()
             widgetRefresh.refreshNow()
         }

@@ -41,6 +41,10 @@ class NotificationEvaluator
                     if (BudgetAlertPolicy.shouldNotify(level, previous)) {
                         NotificationCenter.notifyBudget(context, level, snapshot.expensesUsd, snapshot.globalBudget)
                         settings.recordBudgetAlert(monthKey, level)
+                    } else if (level < previous) {
+                        // Subió el presupuesto (o bajó el gasto): sincroniza el
+                        // estado para que un nuevo cruce vuelva a avisar.
+                        settings.recordBudgetAlert(monthKey, level)
                     }
                 }
             }
