@@ -23,4 +23,14 @@ object DataStoreModule {
         PreferenceDataStoreFactory.create {
             context.preferencesDataStoreFile("spentz_settings")
         }
+
+    @Provides
+    @Singleton
+    @WidgetDataStore
+    fun provideWidgetDataStore(
+        @ApplicationContext context: Context,
+    ): DataStore<Preferences> =
+        PreferenceDataStoreFactory.create {
+            context.preferencesDataStoreFile("spentz_widget_snapshot")
+        }
 }

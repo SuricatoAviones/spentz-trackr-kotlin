@@ -15,3 +15,8 @@ annotation class LocalSource
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class RemoteSource
+
+/** DataStore propio del snapshot de widgets (F10): no contamina Ajustes. */
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class WidgetDataStore
