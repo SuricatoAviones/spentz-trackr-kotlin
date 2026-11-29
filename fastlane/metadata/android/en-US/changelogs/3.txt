@@ -1,0 +1,1 @@
+Mixed expenses: add up to 6 portions in other currencies, each with its own rate, and the frozen total adds them up. Local receipts: gallery photo, compressed and removed with the expense. Detail shows the portion breakdown.

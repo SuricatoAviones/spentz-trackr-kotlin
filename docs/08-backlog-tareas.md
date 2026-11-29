@@ -278,7 +278,7 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
       protección de fórmulas, `1.234,50`).
 - [x] Strings ES/EN, tests y documentación.
 
-### F9 — Gastos mixtos + comprobantes ✅ _completada (2026-11-28, rama `fase/9-gastos-mixtos`)_
+### F9 — Gastos mixtos + comprobantes ✅ _completada (2026-11-28, en `main`, PR #10)_
 
 > Verificado localmente: `assembleDebug`, `assembleDebugAndroidTest` (compilado),
 > `test` (82 JVM) `ktlintCheck` y `lint`. En emulador API 37 se creó un gasto mixto

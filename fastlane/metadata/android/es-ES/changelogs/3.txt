@@ -1,0 +1,1 @@
+Gastos mixtos: añade hasta 6 porciones en otras monedas, cada una con su tasa, y el total congelado las suma. Comprobantes en modo local: foto desde la galería, comprimida y borrada junto al gasto. Detalle con desglose de porciones.

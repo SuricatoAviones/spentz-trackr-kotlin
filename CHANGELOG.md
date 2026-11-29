@@ -5,6 +5,10 @@ y [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-11-28
+
+Gastos mixtos y comprobantes.
+
 ### Añadido
 
 - **Gastos mixtos** (F9): hasta 6 porciones extra con su propia moneda, monto y tasa;

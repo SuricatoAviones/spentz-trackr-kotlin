@@ -105,16 +105,18 @@ El bytecode target es Java 17 (compatible con CI y cualquier JDK 17+).
   en `main` (PR #8). `ReportRepository` local/remoto/delegador, informe anual,
   estado de cuenta con neto acumulado, pantalla Reportes y export CSV
   (BOM UTF-8 + `FileProvider`).
-- **Post-v1 F9 — Gastos mixtos + comprobantes**: ✅ completada (2026-11-28) en la
-  rama `fase/9-gastos-mixtos` (PR a `main`). Porciones extra con tasa propia,
-  comprobante local comprimido con migración Room v2→v3 y detalle con desglose.
-  Subida remota pendiente de una ruta API autenticada de descarga.
+- **Post-v1 F9 — Gastos mixtos + comprobantes**: ✅ completada (2026-11-28) y en
+  `main` (PR #10). Porciones extra con tasa propia, comprobante local comprimido
+  con migración Room v2→v3 y detalle con desglose. Subida remota pendiente de una
+  ruta API autenticada de descarga.
 - **Post-v1 F10a — Widgets Glance W1–W4**: ✅ completada (2026-11-28) y en `main`
   (PR #9). Snapshot en DataStore + `WidgetRefreshWorker`, registro rápido,
   resumen, presupuesto y tasas; deep links y toggle de privacidad. Pendiente
   F10b: atajos y notificaciones.
 - **Release v1.1.0**: tag y GitHub Release con APK firmado + checksum
   (Reportes + Widgets).
+- **Release v1.2.0**: tag y GitHub Release con APK firmado + checksum
+  (Gastos mixtos + comprobantes).
 - **Siguiente**: F10b (atajos/notificaciones) y F11 (recurrentes/metas);
   hoja de ruta en [`docs/11-hoja-de-ruta-post-v1.md`](docs/11-hoja-de-ruta-post-v1.md),
   diseño de widgets en [`docs/12-widgets.md`](docs/12-widgets.md) y tablero en

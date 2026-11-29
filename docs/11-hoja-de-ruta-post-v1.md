@@ -99,7 +99,7 @@ no esté en la API:
 **Complejidad**: S/M. **Riesgo**: shapes de reportes remotos (verificados contra
 `ReportController` y `AccountStatementService`).
 
-### Fase 9 — Gastos mixtos y comprobantes ✅ _completada (2026-11-28, rama `fase/9-gastos-mixtos`)_
+### Fase 9 — Gastos mixtos y comprobantes ✅ _completada (2026-11-28, en `main`, PR #10)_
 
 **Objetivo**: paridad real de captura con la web.
 
