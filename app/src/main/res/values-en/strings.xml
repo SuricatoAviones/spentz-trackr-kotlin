@@ -270,6 +270,37 @@
     <string name="settings_logout_remote">Sign out from the server</string>
     <string name="settings_mode_switch_notice">Each mode\'s data is independent: switching modes copies or deletes nothing.</string>
     <string name="settings_about">Spentz Trackr — open source Android client (MIT). Phase 1: onboarding and modes.</string>
+
+    <!-- Widgets (Phase 10) -->
+    <string name="widget_quick_add_title">Quick add</string>
+    <string name="widget_quick_add_expense">+ Expense</string>
+    <string name="widget_quick_add_income">+ Income</string>
+    <string name="widget_quick_add_description">Record an expense or income in one tap.</string>
+    <string name="widget_summary_description">Expenses, income and net for the month.</string>
+    <string name="widget_summary_title">Monthly summary</string>
+    <string name="widget_budget_description">Monthly budget and what is left.</string>
+    <string name="widget_rates_description">BCV and parallel rates for today.</string>
+    <string name="widget_expenses">Expenses</string>
+    <string name="widget_incomes">Income</string>
+    <string name="widget_net">Net: %1$s</string>
+    <string name="widget_summary_empty">Open the app to sync the summary.</string>
+    <string name="widget_budget_title">Budget</string>
+    <string name="widget_budget_missing">Set a budget in Settings.</string>
+    <string name="widget_budget_spent">%1$s of %2$s</string>
+    <string name="widget_budget_remaining">%1$s left</string>
+    <string name="widget_budget_exceeded">Over by %1$s</string>
+    <string name="widget_rates_title">Rates</string>
+    <string name="widget_rates_bcv">BCV</string>
+    <string name="widget_rates_parallel">Parallel</string>
+    <string name="widget_rates_empty">Open the app to sync rates.</string>
+    <string name="widget_rates_estimated">Estimated</string>
+    <string name="widget_updated_now">Updated just now</string>
+    <string name="widget_updated_minutes">Updated %1$d min ago</string>
+    <string name="widget_updated_hours">Updated %1$d h ago</string>
+    <string name="widget_updated_days">Updated %1$d d ago</string>
+    <string name="settings_widgets_title">Widgets</string>
+    <string name="settings_hide_widget_amounts">Hide amounts on widgets</string>
+    <string name="settings_hide_widget_amounts_hint">Widgets show •••• instead of numbers.</string>
     <!-- Reports (Phase 8) -->
     <string name="reports_title">Reports</string>
     <string name="reports_tab_annual">Annual</string>

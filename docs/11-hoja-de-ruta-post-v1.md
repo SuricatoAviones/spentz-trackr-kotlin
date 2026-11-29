@@ -39,7 +39,7 @@ No todo lo que hace la web debe existir en Android:
 | Tarjetas de crédito | ✅ | ❌ | API lista; leer ADR-012 | 12 |
 | IA BYOK (chat, escaneo, importación) | ✅ | ❌ | API `ai/*` lista | 13 |
 | Notificaciones de presupuesto/vencimientos | Parcial | ❌ | Falta WorkManager + canales | 10/11 |
-| Widgets | — | ❌ | Diseño en `12` | 10 |
+| Widgets | — | ✅ W1–W4 | W5–W7 pendientes | 10 |
 | Atajos de app / share target | — | ❌ | Quick wins | 10 |
 | Sync offline-first remoto | — | ❌ | Solo online | 14 |
 | Backup/export/import local | Parcial | ❌ | Falta export completo | 14 |
@@ -125,33 +125,32 @@ no esté en la API:
 
 **Complejidad**: M. **Riesgo**: multipart no confirmado; tamaño de imágenes.
 
-### Fase 10 — Widgets, atajos y notificaciones
+### Fase 10 — Widgets, atajos y notificaciones (widgets ✅, atajos/notificaciones pendientes)
 
 **Objetivo**: que registrar y consultar no requiera abrir la app.
 
 **Alcance**
 
-- Widgets Glance según [`12-widgets.md`](12-widgets.md):
-  - **W1 Registro rápido** (2×1/4×1): “+ Gasto” / “+ Ingreso”.
-  - **W2 Resumen del mes** (4×2): gastos, ingresos, neto y presupuesto.
-  - **W3 Presupuesto** (2×2/4×2): barra global + restante.
-  - **W4 Tasas** (2×1): BCV/paralelo + “actualizado hace X”.
+- Widgets Glance según [`12-widgets.md`](12-widgets.md): ✅ **W1–W4 implementados**
+  (registro rápido, resumen del mes, presupuesto y tasas) con snapshot en
+  DataStore, deep links `spentz://…` y ajuste “ocultar montos en widgets”.
 - **Atajos de app** al mantener pulsado el icono: Nuevo gasto, Nuevo ingreso,
-  Tasas, Inicio.
-- **Notificaciones** (Android 13+ con permiso):
-  - presupuesto global/categoría al cruzar el 80 % y el 100 %,
-  - tasa desactualizada (> 24 h) en modo local,
-  - pagos recurrentes próximos (cuando exista la fase 11).
-- Deep links `spentz://…` y manejo en `MainActivity`/`NavHost`.
-- Ajuste “ocultar montos en widgets”.
+  Tasas, Inicio. ⏳ pendiente.
+- **Notificaciones** (Android 13+ con permiso): presupuesto 80 %/100 %, tasa
+  desactualizada y pagos recurrentes (tras F11). ⏳ pendiente.
+- Deep links `spentz://…` y manejo en `MainActivity`/`NavHost`. ✅
+- Ajuste “ocultar montos en widgets”. ✅
 
 **Criterios de salida**
 
-- [ ] Los widgets se actualizan tras crear/editar/borrar un movimiento y tras
-      sincronizar tasas.
-- [ ] Los widgets respetan tema claro/oscuro y el ajuste de privacidad.
-- [ ] Tocar un widget abre la pantalla correcta.
-- [ ] Las notificaciones no se duplican y se pueden desactivar por canal.
+- [x] Los widgets se actualizan al abrir/cerrar la app, cada 30 min y al cambiar
+      preferencias (no hacen red en `provideGlance`; el snapshot lo refresca un
+      worker con el dashboard del modo activo).
+- [x] Los widgets respetan tema claro/oscuro y el ajuste de privacidad.
+- [x] Tocar un widget abre la pantalla correcta (probado en emulador con W1, W2
+      y W4).
+- [ ] Las notificaciones no se duplican y se pueden desactivar por canal
+      (pendiente de la entrega de notificaciones).
 
 **Complejidad**: M. **Riesgo**: limitaciones de actualización de App Widgets.
 

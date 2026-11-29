@@ -17,6 +17,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -47,6 +48,8 @@ import io.github.suricatoaviones.spentztrackr.feature.incomes.IncomesScreen
 import io.github.suricatoaviones.spentztrackr.feature.rates.RatesScreen
 import io.github.suricatoaviones.spentztrackr.feature.reports.ReportsScreen
 import io.github.suricatoaviones.spentztrackr.feature.settings.SettingsScreen
+import io.github.suricatoaviones.spentztrackr.widget.DeepLinkRouter
+import io.github.suricatoaviones.spentztrackr.widget.WidgetDeepLinks
 
 /**
  * App principal tras el onboarding. La pestaña Ingresos solo aparece si el
@@ -61,6 +64,21 @@ fun MainNavHost(
     val currentDestination = backStackEntry?.destination
     val preferences by viewModel.preferences.collectAsStateWithLifecycle()
     val trackingType = preferences?.trackingType ?: TrackingType.BOTH
+    val pendingDeepLink by DeepLinkRouter.pending.collectAsStateWithLifecycle()
+
+    // Fase 10: deep links de widgets. Si llegan antes del onboarding, esperan
+    // aquí hasta que el grafo principal está compuesto.
+    LaunchedEffect(pendingDeepLink) {
+        val link = pendingDeepLink ?: return@LaunchedEffect
+        WidgetDeepLinks.destination(link)?.let { destination ->
+            if (destination.isTab) {
+                navController.navigateToTab(destination.route)
+            } else {
+                navController.navigate(destination.route) { launchSingleTop = true }
+            }
+        }
+        DeepLinkRouter.consume()
+    }
 
     val tabs =
         buildList {

@@ -6,6 +6,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.suricatoaviones.spentztrackr.core.money.Money
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.UserDto
 import io.github.suricatoaviones.spentztrackr.data.session.SessionManager
+import io.github.suricatoaviones.spentztrackr.data.settings.SettingsStore
+import io.github.suricatoaviones.spentztrackr.data.widget.WidgetRefreshScheduler
 import io.github.suricatoaviones.spentztrackr.domain.model.AppLanguage
 import io.github.suricatoaviones.spentztrackr.domain.model.AppMode
 import io.github.suricatoaviones.spentztrackr.domain.model.AppTheme
@@ -35,6 +37,7 @@ data class SettingsUiState(
     val preferences: UserPreferences = UserPreferences(),
     val saving: Boolean = false,
     val feedback: SettingsFeedback? = null,
+    val hideWidgetAmounts: Boolean = false,
 )
 
 /**
@@ -48,6 +51,8 @@ class SettingsViewModel
     constructor(
         private val session: SessionManager,
         private val preferences: UserPreferencesRepository,
+        private val settings: SettingsStore,
+        private val widgetRefresh: WidgetRefreshScheduler,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(SettingsUiState())
         val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
@@ -64,6 +69,7 @@ class SettingsViewModel
                             mode = settings.mode,
                             serverUrl = settings.serverUrl,
                             serverEmail = settings.serverEmail,
+                            hideWidgetAmounts = settings.hideWidgetAmounts,
                         )
                     }
                     if (settings.mode == AppMode.REMOTE && lastMode != AppMode.REMOTE) {
@@ -123,6 +129,13 @@ class SettingsViewModel
 
         fun setLanguage(language: AppLanguage) = persist { preferences.setLanguage(language) }
 
+        fun setHideWidgetAmounts(hidden: Boolean) {
+            viewModelScope.launch {
+                runCatching { settings.setHideWidgetAmounts(hidden) }
+                widgetRefresh.refreshNow()
+            }
+        }
+
         fun saveBudget(raw: String) {
             val trimmed = raw.trim().replace(',', '.')
             val budget = if (trimmed.isEmpty()) null else Money.parseOrNull(trimmed)
@@ -161,6 +174,7 @@ class SettingsViewModel
                         feedback = if (result.isSuccess) SettingsFeedback.SAVED else SettingsFeedback.SAVE_ERROR,
                     )
                 }
+                if (result.isSuccess) widgetRefresh.refreshNow()
             }
         }
     }

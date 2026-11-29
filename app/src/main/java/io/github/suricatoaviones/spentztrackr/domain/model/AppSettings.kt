@@ -14,4 +14,6 @@ data class AppSettings(
     val serverEmail: String? = null,
     val theme: AppTheme = AppTheme.SYSTEM,
     val language: AppLanguage = AppLanguage.SYSTEM,
+    /** Privacidad de widgets (F10): oculta montos en el launcher. */
+    val hideWidgetAmounts: Boolean = false,
 )

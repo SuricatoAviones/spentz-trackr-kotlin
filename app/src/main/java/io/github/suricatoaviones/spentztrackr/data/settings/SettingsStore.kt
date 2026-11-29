@@ -53,6 +53,8 @@ class SettingsStore
 
         suspend fun setLanguage(language: AppLanguage) = edit { it[LANGUAGE] = language.value }
 
+        suspend fun setHideWidgetAmounts(hidden: Boolean) = edit { it[HIDE_WIDGET_AMOUNTS] = hidden }
+
         private suspend fun edit(transform: (MutablePreferences) -> Unit) {
             dataStore.edit(transform)
         }
@@ -65,6 +67,7 @@ class SettingsStore
                 serverEmail = prefs[SERVER_EMAIL],
                 theme = AppTheme.fromValue(prefs[THEME]),
                 language = AppLanguage.fromValue(prefs[LANGUAGE]),
+                hideWidgetAmounts = prefs[HIDE_WIDGET_AMOUNTS] ?: false,
             )
 
         private companion object {
@@ -74,5 +77,6 @@ class SettingsStore
             val SERVER_EMAIL = stringPreferencesKey("server_email")
             val THEME = stringPreferencesKey("theme")
             val LANGUAGE = stringPreferencesKey("app_language")
+            val HIDE_WIDGET_AMOUNTS = booleanPreferencesKey("hide_widget_amounts")
         }
     }

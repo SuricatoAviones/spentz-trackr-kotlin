@@ -3,7 +3,10 @@
 Diseño canónico de los widgets de Spentz Trackr Android. Forma parte de la
 **Fase 10** de [`11-hoja-de-ruta-post-v1.md`](11-hoja-de-ruta-post-v1.md).
 
-Estado: **propuesta de diseño**, sin implementar. La v1.0.0 no incluye widgets.
+Estado: **W1–W4 implementados** (2026-11-28, rama `fase/10-widgets`); W5–W7
+quedan pendientes. Cambios respecto al diseño inicial: el snapshot vive en un
+DataStore propio (`spentz_widget_snapshot`) y lo refresca un worker; los widgets
+no tocan Room ni la red.
 
 ## Objetivos
 
@@ -99,22 +102,27 @@ Estado: **propuesta de diseño**, sin implementar. La v1.0.0 no incluye widgets.
 
 ```
 app/src/main/java/.../
+├── data/widget/
+│   ├── WidgetSnapshotStore.kt       # DataStore propio + serialización
+│   ├── WidgetSnapshotRepository.kt  # refresco desde Dashboard/Rates
+│   ├── WidgetRefreshWorker.kt       # HiltWorker (30 min + on-demand)
+│   └── WidgetRefreshScheduler.kt    # trabajo único/periódico
 ├── widget/
 │   ├── WidgetEntryPoint.kt          # acceso Hilt desde Glance
-│   ├── WidgetUpdater.kt             # updateAll / update(ids)
-│   ├── WidgetSnapshotRepository.kt  # caché local/remota
-│   ├── WidgetDeepLinks.kt           # spentz://…
+│   ├── WidgetUpdater.kt             # updateAll
+│   ├── WidgetDeepLinks.kt           # spentz://… + DeepLinkRouter
+│   ├── WidgetFormat.kt              # montos ocultos / moneda display / tasas
+│   ├── SpentzWidgetTheme.kt         # roles M3 de la app
 │   ├── quickadd/QuickAddWidget.kt
 │   ├── summary/SummaryWidget.kt
 │   ├── budget/BudgetWidget.kt
-│   ├── rates/RatesWidget.kt
-│   ├── recent/RecentWidget.kt
-│   └── category/CategoryWidget.kt
+│   └── rates/RatesWidget.kt
 └── res/
     ├── xml/quick_add_widget_info.xml
     ├── xml/summary_widget_info.xml
-    ├── …
-    └── drawable/widget_preview_*.xml
+    ├── xml/budget_widget_info.xml
+    ├── xml/rates_widget_info.xml
+    └── layout/widget_preview_*.xml
 ```
 
 ### Componentes
@@ -287,21 +295,47 @@ spentz://settings/appearance
 
 | Entrega | Contenido | Criterio |
 |---|---|---|
-| **W1** | Registro rápido + deep links + `WidgetUpdater` | Crear gasto/ingreso desde widget abre el formulario correcto |
-| **W2** | Resumen del mes + caché local | Totales coinciden con Dashboard |
-| **W3** | Presupuesto + privacidad | Barra y “ocultar montos” funcionan |
-| **W4** | Tasas + refresco | BCV/paralelo reales y “hace X” |
+| **W1** ✅ | Registro rápido + deep links + `WidgetUpdater` | Crear gasto/ingreso desde widget abre el formulario correcto |
+| **W2** ✅ | Resumen del mes + caché local | Totales coinciden con Dashboard |
+| **W3** ✅ | Presupuesto + privacidad | Barra y “ocultar montos” funcionan |
+| **W4** ✅ | Tasas + “hace X” | BCV/paralelo del snapshot y badge de estimada |
 | **W5** | Últimos movimientos | Abre detalle correcto |
 | **W6** | Categoría configurable | Configuración persiste |
 | **W7** | Metas/vencimientos | Tras F11 |
 
-## Decisiones abiertas
+## Implementación (W1–W4)
 
-- ¿Los widgets se ofrecen también en modo remoto con caché, o solo en local en
-  la primera entrega?
-- ¿W4 refresca desde el widget o solo abre Tasas? (coste/throttle)
-- ¿Snapshots en Room (`widget_cache`) o DataStore JSON? Room facilita consultas
-  y limpieza; DataStore evita migración.
-- ¿Un widget combinado “Resumen + presupuesto” o dos separados? Empezar
-  separados y medir uso.
-- ¿Configuración de W6 dentro del widget (`ConfigurationActivity`) o en Ajustes?
+- **Snapshot**: `WidgetSnapshot` (dominio) serializado como texto canónico en un
+  DataStore propio (`spentz_widget_snapshot`). `WidgetSnapshotRepository` toma el
+  dashboard del mes y las tasas del modo activo; si una fuente falla conserva el
+  último valor bueno.
+- **Refresco**: `WidgetRefreshWorker` (Hilt) se encola al abrir/cerrar la app,
+  cada 30 min (`ExistingPeriodicWorkPolicy.KEEP`) y al guardar preferencias.
+  `provideGlance` solo lee DataStore: cero red, cero Room.
+- **Deep links**: `spentz://expense/new`, `spentz://income/new`, `spentz://home`,
+  `spentz://rates`, `spentz://settings` y detalles. `MainActivity` publica el
+  link en `DeepLinkRouter`; `MainNavHost` lo consume cuando el grafo existe
+  (también tras onboarding).
+- **Privacidad**: toggle en Ajustes → Apariencia, guardado en `AppSettings`;
+  todos los montos pasan a `••••`.
+- **Tema**: `GlanceTheme` con los mismos roles M3 que la app (claro/oscuro del
+  sistema).
+
+### Decisiones tomadas
+
+- **Caché**: DataStore serializado (no tabla Room): evita migración y mantiene
+  los widgets desacoplados de la base local, útil también en modo remoto.
+- **W4**: no sincroniza desde el widget; tocar abre Tasas. El refresco de tasas
+  sigue siendo tarea de la app/worker (menos casos raros de throttle).
+- **W3**: se implementó solo el presupuesto global; la variante por categoría
+  (W6) queda para cuando exista configuración de widgets.
+- **Sin `ConfigurationActivity`**: W6 necesita elegir categoría; se hará con la
+  pantalla de configuración de Glance cuando se implemente.
+
+## Pendientes
+
+- **W5** últimos movimientos, **W6** categoría configurable y **W7** metas
+  (tras F11). W6 necesitará `ConfigurationActivity` o pantalla de configuración.
+- Atajos de app (long-press del icono) y notificaciones de presupuesto.
+- Medir el uso de “Resumen + presupuesto” separados antes de plantear un widget
+  combinado.

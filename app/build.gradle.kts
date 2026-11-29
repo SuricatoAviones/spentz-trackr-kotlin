@@ -104,6 +104,10 @@ dependencies {
     // WorkManager (sincronización de tasas — Fase 5)
     implementation(libs.androidx.work.runtime.ktx)
 
+    // Widgets Glance (Fase 10)
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.glance.material3)
+
     // Red (modo remoto — Fase 1)
     implementation(libs.retrofit)
     implementation(libs.retrofit.kotlinx.serialization)

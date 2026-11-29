@@ -17,12 +17,62 @@
 
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Fase 10: widgets Glance (W1–W4) -->
+        <receiver
+            android:name=".widget.quickadd.QuickAddWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_quick_add_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quick_add_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.summary.SummaryWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_summary_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/summary_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.budget.BudgetWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_budget_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/budget_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.rates.RatesWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_rates_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/rates_widget_info" />
+        </receiver>
 
         <!-- Fase 8: CSV del estado de cuenta compartido desde caché. -->
         <provider
