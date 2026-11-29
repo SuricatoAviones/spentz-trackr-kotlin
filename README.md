@@ -52,8 +52,8 @@ El modo se puede cambiar después en **Ajustes**; cambiar de modo no copia ni bo
 
 ## Estado
 
-✅ **v1.2.0 — Gastos mixtos y comprobantes** en `main` (PR #10). Release publicada:
-[v1.2.0](https://github.com/SuricatoAviones/spentz-trackr-kotlin/releases/tag/v1.2.0)
+✅ **v1.3.0 — Atajos, notificaciones y datos** en `main` (PR #11). Release publicada:
+[v1.3.0](https://github.com/SuricatoAviones/spentz-trackr-kotlin/releases/tag/v1.3.0)
 con APK firmado y checksum SHA-256. Plan en
 [`docs/07-plan-de-fases.md`](docs/07-plan-de-fases.md), tablero en
 [`docs/08-backlog-tareas.md`](docs/08-backlog-tareas.md) y flujo de trabajo en
@@ -164,7 +164,7 @@ web sigue en fases post-v1:
 - ~~**F8** Reportes + CSV + estado de cuenta.~~ ✅ (en `main`, PR #8).
 - ~~**F9** Gastos mixtos + comprobantes.~~ ✅ (en `main`, PR #10).
 - ~~**F10a** Widgets W1–W4.~~ ✅ (en `main`, PR #9).
-- ~~**F10b** Atajos + notificaciones.~~ ✅ (rama `fase/10b-atajos-notificaciones`).
+- ~~**F10b** Atajos + notificaciones.~~ ✅ (en `main`, PR #11).
 - **F11** Recurrentes + metas de ahorro.
 - **F12** Tarjetas de crédito.
 - **F13** IA BYOK.

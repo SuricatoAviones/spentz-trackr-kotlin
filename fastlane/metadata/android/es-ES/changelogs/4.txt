@@ -1,0 +1,1 @@
+Atajos del icono para nuevo gasto, ingreso, tasas e inicio. Avisos locales de presupuesto (80 % y 100 %) y de tasa desactualizada, con canales separados. Categorías de ingreso por defecto y opción para reiniciar los datos locales desde Ajustes.

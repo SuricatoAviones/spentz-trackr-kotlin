@@ -112,14 +112,16 @@ El bytecode target es Java 17 (compatible con CI y cualquier JDK 17+).
 - **Post-v1 F10a — Widgets Glance W1–W4**: ✅ completada (2026-11-28) y en `main`
   (PR #9). Snapshot en DataStore + `WidgetRefreshWorker`, registro rápido,
   resumen, presupuesto y tasas; deep links y toggle de privacidad.
-- **Post-v1 F10b — Atajos, notificaciones y datos**: ✅ completada (2026-11-28)
-  en la rama `fase/10b-atajos-notificaciones`. Shortcuts estáticos, avisos de
-  presupuesto (80 %/100 %) y tasa desactualizada con canales separados, categorías
-  de ingreso por defecto con backfill y “Reiniciar datos locales” en Ajustes.
+- **Post-v1 F10b — Atajos, notificaciones y datos**: ✅ completada (2026-11-28) y
+  en `main` (PR #11). Shortcuts estáticos, avisos de presupuesto (80 %/100 %) y
+  tasa desactualizada con canales separados, categorías de ingreso por defecto
+  con backfill y “Reiniciar datos locales” en Ajustes.
 - **Release v1.1.0**: tag y GitHub Release con APK firmado + checksum
   (Reportes + Widgets).
 - **Release v1.2.0**: tag y GitHub Release con APK firmado + checksum
   (Gastos mixtos + comprobantes).
+- **Release v1.3.0**: tag y GitHub Release con APK firmado + checksum
+  (Atajos, notificaciones y datos).
 - **Siguiente**: F11 (recurrentes y metas de ahorro);
   hoja de ruta en [`docs/11-hoja-de-ruta-post-v1.md`](docs/11-hoja-de-ruta-post-v1.md),
   diseño de widgets en [`docs/12-widgets.md`](docs/12-widgets.md) y tablero en

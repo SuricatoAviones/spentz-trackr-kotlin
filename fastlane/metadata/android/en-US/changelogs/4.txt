@@ -1,0 +1,1 @@
+App shortcuts for new expense, income, rates and home. Local budget (80 % and 100 %) and stale-rate alerts with separate channels. Default income categories and a reset local data option in Settings.

@@ -127,7 +127,7 @@ no esté en la API:
 **Complejidad**: M. **Riesgo**: multipart confirmado para subida, pero sin descarga
 autenticada por API; las imágenes se comprimen antes de guardarlas.
 
-### Fase 10 — Widgets, atajos y notificaciones ✅ _completada (2026-11-28; widgets en `main` PR #9, F10b en `fase/10b-atajos-notificaciones`)_
+### Fase 10 — Widgets, atajos y notificaciones ✅ _completada (2026-11-28; widgets en `main` PR #9, F10b en `main` PR #11)_
 
 **Objetivo**: que registrar y consultar no requiera abrir la app.
 

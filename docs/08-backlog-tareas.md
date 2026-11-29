@@ -318,7 +318,7 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
 - [x] Ajuste “Ocultar montos en widgets” en Ajustes → Apariencia.
 - [x] `appwidget-provider` + previews + receivers en el manifest; strings ES/EN.
 
-### F10b — Atajos, notificaciones y datos ✅ _completada (2026-11-28, rama `fase/10b-atajos-notificaciones`)_
+### F10b — Atajos, notificaciones y datos ✅ _completada (2026-11-28, en `main`, PR #11)_
 
 > Verificado localmente: `assembleDebug`, `test` (85 JVM), `ktlintCheck` y `lint`.
 > En emulador API 37: atajos estáticos registrados (`dumpsys shortcut`), aviso de

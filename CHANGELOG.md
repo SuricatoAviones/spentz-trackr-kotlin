@@ -5,6 +5,10 @@ y [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-11-28
+
+Atajos, notificaciones y gestión de datos locales.
+
 ### Añadido
 
 - **Atajos de app** (F10b): Nuevo gasto, Nuevo ingreso, Tasas e Inicio al mantener
