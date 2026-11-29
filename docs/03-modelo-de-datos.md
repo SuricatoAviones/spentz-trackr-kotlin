@@ -112,6 +112,8 @@ erDiagram
 
 La tabla **se crea completa en la Fase 2** (incluida `expense_items`); su UI llegó en
 F9 junto con los comprobantes locales (`receipt_path`, migración Room v2→v3).
+F10b añade categorías de ingreso por defecto (solo cliente) y un backfill
+idempotente para instalaciones locales existentes.
 
 ### Índices (espejo del backend)
 

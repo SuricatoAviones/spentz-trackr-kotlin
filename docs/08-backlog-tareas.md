@@ -318,12 +318,35 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
 - [x] Ajuste “Ocultar montos en widgets” en Ajustes → Apariencia.
 - [x] `appwidget-provider` + previews + receivers en el manifest; strings ES/EN.
 
+### F10b — Atajos, notificaciones y datos ✅ _completada (2026-11-28, rama `fase/10b-atajos-notificaciones`)_
+
+> Verificado localmente: `assembleDebug`, `test` (85 JVM), `ktlintCheck` y `lint`.
+> En emulador API 37: atajos estáticos registrados (`dumpsys shortcut`), aviso de
+> presupuesto “Budget exceeded” en el canal `budget_alerts` al cruzar el 100 %,
+> categorías de ingreso backfilleadas en una instalación existente y “Reiniciar
+> datos locales” dejando el dashboard vacío y los catálogos por defecto.
+
+- [x] `res/xml/shortcuts.xml`: Nuevo gasto, Nuevo ingreso, Tasas e Inicio con los
+      deep links `spentz://` existentes.
+- [x] Notificaciones locales con canales separados (`budget_alerts`,
+      `rate_alerts`) y permiso `POST_NOTIFICATIONS`.
+- [x] Presupuesto: aviso al 80 % y 100 %, una vez por umbral y mes
+      (`BudgetAlertPolicy` + estado en DataStore).
+- [x] Tasa desactualizada: aviso si lleva > 24 h sin actualizarse en modo local,
+      una vez por día.
+- [x] Ajuste “Avisos de presupuesto y tasas” en Ajustes → Notificaciones.
+- [x] **Categorías de ingreso por defecto** (Salario, Freelance, Ventas,
+      Inversiones, Regalos, Otros ingresos) y backfill idempotente al arrancar.
+- [x] **Reiniciar datos locales** en Ajustes → Datos: borra movimientos,
+      catálogos, tasas y comprobantes; re-siembra defaults y conserva
+      preferencias. Solo modo local, con confirmación.
+
 | Fase | Item | Complejidad | Notas |
 |---|---|---|---|
 | **F8** ✅ | Reportes + CSV + estado de cuenta | S/M | `reports/*`; CSV con FileProvider/BOM UTF-8 |
 | **F9** ✅ | Gastos mixtos + comprobantes | M | `expense_items` y comprobante local; subida remota pendiente |
 | **F10a** ✅ | Widgets Glance W1–W4 | M | Snapshot DataStore + worker; deep links |
-| **F10b** | Atajos + notificaciones | S/M | Shortcuts, canales y permiso Android 13+ |
+| **F10b** ✅ | Atajos + notificaciones | S/M | Shortcuts estáticos, canales y permiso Android 13+ |
 | **F11** | Recurrentes + metas de ahorro | L | `recurring-payments`, `savings-goals`; WorkManager |
 | **F12** | Tarjetas de crédito | L | Leer ADR-012 y doc 12 del backend |
 | **F13** | IA BYOK | L | `ai/*`; clave cifrada y confirmación humana |
