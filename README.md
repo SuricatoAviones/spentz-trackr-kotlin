@@ -33,6 +33,8 @@ El modo se puede cambiar después en **Ajustes**; cambiar de modo no copia ni bo
   **Estimada** cuando no hay red (la app nunca se bloquea por la tasa).
 - **Dashboard** con totales del mes, presupuesto global y por categoría, mini-gráfico por
   categoría y últimos movimientos.
+- **Widgets** (post-v1): registro rápido, resumen del mes, presupuesto y tasas en
+  el launcher, con montos ocultables y deep links a la pantalla correcta.
 - **Ajustes completos**: moneda de visualización, tipo de seguimiento, presupuesto,
   comisiones, tema (claro/oscuro/sistema), idioma (ES/EN/sistema), perfil remoto y
   Acerca de.
@@ -152,7 +154,7 @@ ajustes). La paridad con la app web está planificada en fases post-v1:
 
 - **F8** Reportes + CSV + estado de cuenta.
 - **F9** Gastos mixtos + comprobantes.
-- **F10** Widgets + atajos + notificaciones.
+- **F10** Widgets (W1–W4 ✅) + atajos + notificaciones (pendientes).
 - **F11** Recurrentes + metas de ahorro.
 - **F12** Tarjetas de crédito.
 - **F13** IA BYOK.

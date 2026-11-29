@@ -5,6 +5,13 @@ y [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Añadido
+
+- **Widgets Glance** (F10a): registro rápido (W1), resumen del mes (W2),
+  presupuesto (W3) y tasas BCV/paralelo (W4), con deep links `spentz://…`,
+  snapshot en DataStore refrescado por WorkManager y ajuste “ocultar montos en
+  widgets”.
+
 ### Documentación
 
 - Hoja de ruta post-v1 con matriz de paridad web/Android, fases F8–F14,

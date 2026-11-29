@@ -104,3 +104,7 @@ El bytecode target es Java 17 (compatible con CI y cualquier JDK 17+).
 - **Siguiente**: post-v1 — hoja de ruta y paridad en
   [`docs/11-hoja-de-ruta-post-v1.md`](docs/11-hoja-de-ruta-post-v1.md); diseño de
   widgets en [`docs/12-widgets.md`](docs/12-widgets.md) y tablero en `docs/08`.
+- **Post-v1 F10a — Widgets Glance W1–W4**: ✅ completada (2026-11-28) en la rama
+  `fase/10-widgets` (PR a `main`). Snapshot en DataStore + `WidgetRefreshWorker`,
+  registro rápido, resumen, presupuesto y tasas; deep links y toggle de
+  privacidad. Pendiente F10b: atajos y notificaciones.

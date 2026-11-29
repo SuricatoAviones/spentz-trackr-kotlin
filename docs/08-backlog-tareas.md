@@ -254,11 +254,35 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
 > [`11-hoja-de-ruta-post-v1.md`](11-hoja-de-ruta-post-v1.md).
 > Diseño de widgets: [`12-widgets.md`](12-widgets.md).
 
+### F10a — Widgets Glance W1–W4 ✅ _completada (2026-11-28, rama `fase/10-widgets`)_
+
+> Verificado localmente: `assembleDebug`, `assembleRelease` (R8), `test` (3
+> suites nuevas de widgets), `ktlintCheck` y `lint`. En emulador API 37 se
+> añadieron W1, W2 y W4 al launcher, se comprobó el deep link de “+ Gasto”, el
+> snapshot real del dashboard, el toggle de privacidad (`••••`) y el refresco del
+> worker. Decisión: snapshot en DataStore propio + `WidgetRefreshWorker`; los
+> widgets nunca hacen red.
+
+- [x] `WidgetSnapshot` + `WidgetSnapshotStore` (DataStore aparte, montos como
+      texto canónico) y `WidgetSnapshotRepository` (dashboard + tasas del modo
+      activo, conserva el último valor bueno si falla una fuente).
+- [x] `WidgetRefreshWorker`/`WidgetRefreshScheduler` (arranque, cierre, cada
+      30 min y al guardar preferencias) + `WidgetUpdater`.
+- [x] **W1 Registro rápido** con deep links `spentz://expense/new` y
+      `spentz://income/new`.
+- [x] **W2 Resumen del mes** (gastos, ingresos, neto, moneda display).
+- [x] **W3 Presupuesto** (barra global, restante/excedido, color por umbral).
+- [x] **W4 Tasas** (BCV/paralelo, “hace X”, badge Estimada).
+- [x] Deep links en `MainActivity` + `DeepLinkRouter` + `MainNavHost`.
+- [x] Ajuste “Ocultar montos en widgets” en Ajustes → Apariencia.
+- [x] `appwidget-provider` + previews + receivers en el manifest; strings ES/EN.
+
 | Fase | Item | Complejidad | Notas |
 |---|---|---|---|
 | **F8** | Reportes + CSV + estado de cuenta | S/M | `reports/*`; CSV con FileProvider/BOM UTF-8 |
 | **F9** | Gastos mixtos + comprobantes | M | `expense_items` ya existe; verificar multipart de recibos |
-| **F10** | Widgets + atajos + notificaciones | M | Glance W1–W4; canales de notificación |
+| **F10a** ✅ | Widgets Glance W1–W4 | M | Snapshot DataStore + worker; deep links |
+| **F10b** | Atajos + notificaciones | S/M | Shortcuts, canales y permiso Android 13+ |
 | **F11** | Recurrentes + metas de ahorro | L | `recurring-payments`, `savings-goals`; WorkManager |
 | **F12** | Tarjetas de crédito | L | Leer ADR-012 y doc 12 del backend |
 | **F13** | IA BYOK | L | `ai/*`; clave cifrada y confirmación humana |
