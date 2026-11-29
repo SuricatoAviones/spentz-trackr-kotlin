@@ -1,0 +1,1 @@
+Reportes: informe anual de 12 meses, desglose por categoría y origen, estado de cuenta con neto acumulado y comparativa. Exporta el estado de cuenta a CSV para compartirlo. Widgets en el launcher: registro rápido, resumen del mes, presupuesto y tasas.

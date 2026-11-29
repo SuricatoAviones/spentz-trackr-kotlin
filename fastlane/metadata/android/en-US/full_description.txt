@@ -8,6 +8,8 @@ Features:
 • Categories with monthly budget, icon and color.
 • BCV and parallel rates, manual override for the day, 30-day history and an "Estimated" badge when offline.
 • Dashboard with monthly totals, budget progress, spending by category and recent activity.
+• Reports: annual 12-month report, category/source breakdown and a statement with running net and CSV export.
+• Launcher widgets: quick add, monthly summary, budget and BCV/parallel rates.
 • Full settings: display currency, tracking type, budget, commissions, light/dark theme, Spanish/English language and remote profile.
 • No telemetry, analytics, ads or proprietary blobs. MIT licensed. F-Droid friendly.
 

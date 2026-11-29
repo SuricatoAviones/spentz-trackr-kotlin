@@ -1,0 +1,1 @@
+Reports: annual 12-month report, breakdown by category and source, statement with running net and period comparison. Export the statement to CSV and share it. Launcher widgets: quick add, monthly summary, budget and rates.

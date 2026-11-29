@@ -66,7 +66,7 @@ no esté en la API:
 
 ## Fases propuestas
 
-### Fase 8 — Reportes, estado de cuenta y CSV ✅ _completada (2026-11-28, rama `fase/8-reportes-csv`)_
+### Fase 8 — Reportes, estado de cuenta y CSV ✅ _completada (2026-11-28, en `main`, PR #8)_
 
 **Objetivo**: que el usuario pueda responder “¿cómo voy?” y sacar sus datos.
 
@@ -125,7 +125,7 @@ no esté en la API:
 
 **Complejidad**: M. **Riesgo**: multipart no confirmado; tamaño de imágenes.
 
-### Fase 10 — Widgets, atajos y notificaciones (widgets ✅, atajos/notificaciones pendientes)
+### Fase 10 — Widgets, atajos y notificaciones (widgets ✅ en `main`, PR #9; atajos/notificaciones pendientes)
 
 **Objetivo**: que registrar y consultar no requiera abrir la app.
 

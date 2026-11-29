@@ -45,9 +45,8 @@ El modo se puede cambiar después en **Ajustes**; cambiar de modo no copia ni bo
 
 ## Estado
 
-✅ **v1.0.0 — Fase 7 (pulido y release) completada** en la rama `fase/7-pulido`
-(PR #7 mergeado en `main`). Release publicada:
-[v1.0.0](https://github.com/SuricatoAviones/spentz-trackr-kotlin/releases/tag/v1.0.0)
+✅ **v1.1.0 — Reportes y widgets** en `main` (PR #8 y #9). Release publicada:
+[v1.1.0](https://github.com/SuricatoAviones/spentz-trackr-kotlin/releases/tag/v1.1.0)
 con APK firmado y checksum SHA-256. Plan en
 [`docs/07-plan-de-fases.md`](docs/07-plan-de-fases.md), tablero en
 [`docs/08-backlog-tareas.md`](docs/08-backlog-tareas.md) y flujo de trabajo en
@@ -151,12 +150,13 @@ Detalle en [`docs/02-arquitectura.md`](docs/02-arquitectura.md).
 
 ## Roadmap
 
-La v1.0.0 cubre el núcleo (gastos, ingresos, catálogos, tasas, dashboard y
-ajustes). La paridad con la app web está planificada en fases post-v1:
+La v1.1.0 añade reportes/estado de cuenta y widgets al núcleo de la v1.0.0
+(gastos, ingresos, catálogos, tasas, dashboard y ajustes). La paridad con la app
+web sigue en fases post-v1:
 
-- ~~**F8** Reportes + CSV + estado de cuenta.~~ ✅ (post-v1, rama `fase/8-reportes-csv`).
+- ~~**F8** Reportes + CSV + estado de cuenta.~~ ✅ (en `main`, PR #8).
 - **F9** Gastos mixtos + comprobantes.
-- **F10** Widgets (W1–W4 ✅) + atajos + notificaciones (pendientes).
+- **F10** Widgets (W1–W4 ✅, en `main`, PR #9) + atajos + notificaciones (pendientes).
 - **F11** Recurrentes + metas de ahorro.
 - **F12** Tarjetas de crédito.
 - **F13** IA BYOK.

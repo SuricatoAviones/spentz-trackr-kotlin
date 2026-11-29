@@ -8,6 +8,8 @@ Funciones:
 • Categorías con presupuesto mensual, icono y color.
 • Tasas BCV y paralelo, override manual del día, histórico de 30 días y badge "Estimada" sin conexión.
 • Dashboard con totales del mes, progreso del presupuesto, gasto por categoría y últimos movimientos.
+• Reportes: informe anual de 12 meses, desglose por categoría/origen y estado de cuenta con neto acumulado y export CSV.
+• Widgets en el launcher: registro rápido, resumen del mes, presupuesto y tasas BCV/paralelo.
 • Ajustes completos: moneda de visualización, tipo de seguimiento, presupuesto, comisiones, tema claro/oscuro, idioma español/inglés y perfil remoto.
 • Sin telemetría, analítica, publicidad ni blobs propietarios. Licencia MIT. Compatible con F-Droid.
 

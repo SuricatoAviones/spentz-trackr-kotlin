@@ -254,7 +254,7 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
 > [`11-hoja-de-ruta-post-v1.md`](11-hoja-de-ruta-post-v1.md).
 > Diseño de widgets: [`12-widgets.md`](12-widgets.md).
 
-### F8 — Reportes + CSV + estado de cuenta ✅ _completada (2026-11-28, rama `fase/8-reportes-csv`)_
+### F8 — Reportes + CSV + estado de cuenta ✅ _completada (2026-11-28, en `main`, PR #8)_
 
 > Verificado localmente: `assembleDebug`, `test` (72→74 tests: agregación anual y
 > de estado de cuenta, CSV y mapeo de `/reports` + `/reports/statement`),
@@ -278,7 +278,7 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
       protección de fórmulas, `1.234,50`).
 - [x] Strings ES/EN, tests y documentación.
 
-### F10a — Widgets Glance W1–W4 ✅ _completada (2026-11-28, rama `fase/10-widgets`)_
+### F10a — Widgets Glance W1–W4 ✅ _completada (2026-11-28, en `main`, PR #9)_
 
 > Verificado localmente: `assembleDebug`, `assembleRelease` (R8), `test` (3
 > suites nuevas de widgets), `ktlintCheck` y `lint`. En emulador API 37 se

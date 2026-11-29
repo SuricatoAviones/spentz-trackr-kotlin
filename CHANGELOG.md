@@ -5,6 +5,10 @@ y [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-11-28
+
+Reportes, estado de cuenta y widgets.
+
 ### Añadido
 
 - **Reportes** (F8): informe anual con 12 meses, variación y desglose por
