@@ -46,6 +46,19 @@ object Routes {
     // Reportes (desde Inicio y Ajustes, Fase 8)
     const val REPORTS = "reports"
 
+    // Planificación (Fase 11)
+    const val RECURRING = "recurring"
+    const val RECURRING_FORM = "recurring-form?editing={editing}"
+    const val SAVINGS = "savings"
+    const val SAVINGS_FORM = "savings-form?editing={editing}"
+    const val SAVINGS_DETAIL = "savings-detail/{id}"
+
+    fun recurringForm(editing: Long? = null): String = if (editing == null) "recurring-form" else "recurring-form?editing=$editing"
+
+    fun savingsForm(editing: Long? = null): String = if (editing == null) "savings-form" else "savings-form?editing=$editing"
+
+    fun savingsDetail(id: Long): String = "savings-detail/$id"
+
     // Onboarding (Fase 1)
     const val WELCOME = "welcome"
     const val MODE_SELECTION = "mode-selection"

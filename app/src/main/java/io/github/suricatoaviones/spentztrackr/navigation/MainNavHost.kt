@@ -45,6 +45,11 @@ import io.github.suricatoaviones.spentztrackr.feature.home.HomeScreen
 import io.github.suricatoaviones.spentztrackr.feature.incomes.IncomeDetailScreen
 import io.github.suricatoaviones.spentztrackr.feature.incomes.IncomeFormScreen
 import io.github.suricatoaviones.spentztrackr.feature.incomes.IncomesScreen
+import io.github.suricatoaviones.spentztrackr.feature.plan.RecurringFormScreen
+import io.github.suricatoaviones.spentztrackr.feature.plan.RecurringScreen
+import io.github.suricatoaviones.spentztrackr.feature.plan.SavingsDetailScreen
+import io.github.suricatoaviones.spentztrackr.feature.plan.SavingsFormScreen
+import io.github.suricatoaviones.spentztrackr.feature.plan.SavingsScreen
 import io.github.suricatoaviones.spentztrackr.feature.rates.RatesScreen
 import io.github.suricatoaviones.spentztrackr.feature.reports.ReportsScreen
 import io.github.suricatoaviones.spentztrackr.feature.settings.SettingsScreen
@@ -151,6 +156,8 @@ fun MainNavHost(
                     onOpenSources = { navController.navigate(Routes.SOURCES) },
                     onOpenRates = { navController.navigate(Routes.RATES) },
                     onOpenReports = { navController.navigate(Routes.REPORTS) },
+                    onOpenRecurring = { navController.navigate(Routes.RECURRING) },
+                    onOpenSavings = { navController.navigate(Routes.SAVINGS) },
                 )
             }
 
@@ -264,6 +271,75 @@ fun MainNavHost(
 
             composable(Routes.REPORTS) {
                 ReportsScreen(onBack = { navController.popBackStack() })
+            }
+
+            composable(Routes.RECURRING) {
+                RecurringScreen(
+                    onBack = { navController.popBackStack() },
+                    onNew = { navController.navigate(Routes.recurringForm()) },
+                    onEdit = { id -> navController.navigate(Routes.recurringForm(id)) },
+                )
+            }
+
+            composable(
+                route = Routes.RECURRING_FORM,
+                arguments =
+                    listOf(
+                        navArgument(Routes.ARG_EDITING) {
+                            type = NavType.StringType
+                            defaultValue = ""
+                        },
+                    ),
+            ) { entry ->
+                RecurringFormScreen(
+                    editingId =
+                        entry.arguments
+                            ?.getString(Routes.ARG_EDITING)
+                            .orEmpty()
+                            .toLongOrNull(),
+                    onBack = { navController.popBackStack() },
+                    onSaved = { navController.popBackStack() },
+                )
+            }
+
+            composable(Routes.SAVINGS) {
+                SavingsScreen(
+                    onBack = { navController.popBackStack() },
+                    onNew = { navController.navigate(Routes.savingsForm()) },
+                    onOpen = { id -> navController.navigate(Routes.savingsDetail(id)) },
+                )
+            }
+
+            composable(
+                route = Routes.SAVINGS_FORM,
+                arguments =
+                    listOf(
+                        navArgument(Routes.ARG_EDITING) {
+                            type = NavType.StringType
+                            defaultValue = ""
+                        },
+                    ),
+            ) { entry ->
+                SavingsFormScreen(
+                    editingId =
+                        entry.arguments
+                            ?.getString(Routes.ARG_EDITING)
+                            .orEmpty()
+                            .toLongOrNull(),
+                    onBack = { navController.popBackStack() },
+                    onSaved = { navController.popBackStack() },
+                )
+            }
+
+            composable(
+                route = Routes.SAVINGS_DETAIL,
+                arguments = listOf(navArgument(Routes.ARG_EXPENSE_ID) { type = NavType.LongType }),
+            ) { entry ->
+                SavingsDetailScreen(
+                    goalId = entry.arguments?.getLong(Routes.ARG_EXPENSE_ID) ?: return@composable,
+                    onBack = { navController.popBackStack() },
+                    onEdit = { id -> navController.navigate(Routes.savingsForm(id)) },
+                )
             }
 
             serverLoginDestination(navController)

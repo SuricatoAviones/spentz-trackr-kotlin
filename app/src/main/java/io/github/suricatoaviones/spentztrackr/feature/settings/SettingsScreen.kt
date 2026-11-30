@@ -62,6 +62,8 @@ fun SettingsScreen(
     onOpenSources: () -> Unit,
     onOpenRates: () -> Unit,
     onOpenReports: () -> Unit,
+    onOpenRecurring: () -> Unit,
+    onOpenSavings: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -166,6 +168,23 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(stringResource(R.string.settings_open_reports))
+            }
+
+            Text(
+                text = stringResource(R.string.settings_planning_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            OutlinedButton(
+                onClick = onOpenRecurring,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.settings_open_recurring))
+            }
+            OutlinedButton(
+                onClick = onOpenSavings,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.settings_open_savings))
             }
 
             Text(

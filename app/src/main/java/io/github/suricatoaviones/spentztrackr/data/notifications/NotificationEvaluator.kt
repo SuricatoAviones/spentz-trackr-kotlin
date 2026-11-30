@@ -6,6 +6,7 @@ import io.github.suricatoaviones.spentztrackr.core.notifications.NotificationCen
 import io.github.suricatoaviones.spentztrackr.data.settings.SettingsStore
 import io.github.suricatoaviones.spentztrackr.domain.model.AppMode
 import io.github.suricatoaviones.spentztrackr.domain.model.WidgetSnapshot
+import io.github.suricatoaviones.spentztrackr.domain.repository.RecurringPaymentRepository
 import io.github.suricatoaviones.spentztrackr.domain.service.BudgetAlertPolicy
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
@@ -24,6 +25,7 @@ class NotificationEvaluator
     constructor(
         @ApplicationContext private val context: Context,
         private val settings: SettingsStore,
+        private val recurring: RecurringPaymentRepository,
         private val clock: Clock,
     ) {
         suspend fun evaluate(snapshot: WidgetSnapshot?) {
@@ -56,6 +58,15 @@ class NotificationEvaluator
                 if (stale && state.rateAlertDay != todayKey) {
                     NotificationCenter.notifyRatesStale(context)
                     settings.recordRateAlert(todayKey)
+                }
+            }
+
+            if (app.mode == AppMode.LOCAL) {
+                val todayKey = today.toString()
+                val due = runCatching { recurring.due() }.getOrDefault(emptyList())
+                if (due.isNotEmpty() && state.recurringAlertDay != todayKey) {
+                    NotificationCenter.notifyRecurringDue(context, due.size)
+                    settings.recordRecurringAlert(todayKey)
                 }
             }
         }
