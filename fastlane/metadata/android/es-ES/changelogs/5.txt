@@ -1,0 +1,1 @@
+Pagos recurrentes con recordatorios, pausa y "marcar pagado" sin crear movimiento; metas de ahorro con aportes y cumplimiento automático. Tarjetas de crédito con cortes, abonos, saldo proyectado, disponible y aviso de movimientos en otra moneda.

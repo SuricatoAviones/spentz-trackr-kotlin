@@ -1,0 +1,1 @@
+Recurring payments with reminders, pause and "mark paid" without creating a movement; savings goals with contributions and automatic completion. Credit cards with statements, payments, projected balance, available credit and foreign-currency warnings.
