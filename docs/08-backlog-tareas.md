@@ -341,13 +341,35 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
       catálogos, tasas y comprobantes; re-siembra defaults y conserva
       preferencias. Solo modo local, con confirmación.
 
+### F11 — Recurrentes y metas de ahorro ✅ _completada (2026-11-30, rama `fase/11-recurrentes-metas`)_
+
+> Verificado localmente: `assembleDebug`, `assembleRelease`, `test` (tests de
+> `Frequency.advance`, progreso/cumplimiento de metas y mapeo de shapes),
+> `ktlintCheck` y `lint`. En emulador API 37: migración Room v3→v4, recurrente
+> mensual con vencimiento, “marcar pagado” que adelanta la fecha **sin crear
+> movimiento**, meta de 500 USD cumplida con aportes y vuelta a pendiente al
+> borrar uno, y recordatorio diario de vencidos. El backend confirma que `pay`
+> no crea gasto: es un recordatorio.
+
+- [x] Dominio: `RecurringPayment`/`RecurringFrequency` (avance tipo Carbon,
+      incluido el desborde de mes) y `SavingsGoal`/`SavingsContribution` con
+      progreso, porcentaje y cumplimiento automático.
+- [x] Room v4: `recurring_payments`, `savings_goals`, `savings_contributions`
+      + migración real 3→4 y mappers.
+- [x] Repositorios local/remoto/delegador para ambas superficies y DTOs/endpoints
+      (`recurring-payments`, `pay`, `savings-goals`, `contributions`).
+- [x] Pantallas: lista/formulario de recurrentes (pausa, pagado, borrado),
+      lista/formulario/detalle de metas con aportes.
+- [x] Recordatorio local de vencidos (canal `recurring_alerts`, una vez por día).
+- [x] Strings ES/EN, tests y documentación.
+
 | Fase | Item | Complejidad | Notas |
 |---|---|---|---|
 | **F8** ✅ | Reportes + CSV + estado de cuenta | S/M | `reports/*`; CSV con FileProvider/BOM UTF-8 |
 | **F9** ✅ | Gastos mixtos + comprobantes | M | `expense_items` y comprobante local; subida remota pendiente |
 | **F10a** ✅ | Widgets Glance W1–W4 | M | Snapshot DataStore + worker; deep links |
 | **F10b** ✅ | Atajos + notificaciones | S/M | Shortcuts estáticos, canales y permiso Android 13+ |
-| **F11** | Recurrentes + metas de ahorro | L | `recurring-payments`, `savings-goals`; WorkManager |
+| **F11** ✅ | Recurrentes + metas de ahorro | L | Recordatorios, aportes y cumplimiento automático |
 | **F12** | Tarjetas de crédito | L | Leer ADR-012 y doc 12 del backend |
 | **F13** | IA BYOK | L | `ai/*`; clave cifrada y confirmación humana |
 | **F14** | Backup/export/import + sync offline-first | M/XL | Backup primero; sync es proyecto propio |

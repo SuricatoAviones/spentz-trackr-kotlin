@@ -34,8 +34,8 @@ No todo lo que hace la web debe existir en Android:
 | Comprobantes/fotos | ✅ | ✅ local | Subida remota pendiente de API de descarga | 9 |
 | Reportes y estado de cuenta | ✅ | ✅ | ✅ | 8 |
 | Exportación CSV | ✅ | ✅ | ✅ | 8 |
-| Metas de ahorro + aportes | ✅ | ❌ | API lista | 11 |
-| Pagos recurrentes + `pay` | ✅ | ❌ | API lista | 11 |
+| Metas de ahorro + aportes | ✅ | ✅ | ✅ | 11 |
+| Pagos recurrentes + `pay` | ✅ | ✅ recordatorio | `pay` adelanta fecha; no crea gasto | 11 |
 | Tarjetas de crédito | ✅ | ❌ | API lista; leer ADR-012 | 12 |
 | IA BYOK (chat, escaneo, importación) | ✅ | ❌ | API `ai/*` lista | 13 |
 | Notificaciones de presupuesto/vencimientos | Parcial | ✅ presupuesto/tasas | Vencimientos tras F11 | 10/11 |
@@ -159,28 +159,35 @@ autenticada por API; las imágenes se comprimen antes de guardarlas.
 
 **Complejidad**: M. **Riesgo**: limitaciones de actualización de App Widgets.
 
-### Fase 11 — Pagos recurrentes y metas de ahorro
+### Fase 11 — Pagos recurrentes y metas de ahorro ✅ _completada (2026-11-30, rama `fase/11-recurrentes-metas`)_
 
 **Objetivo**: automatizar lo que se repite y ahorrar con un objetivo.
 
 **Alcance**
 
-- **Recurrentes**: CRUD, próxima fecha, monto/moneda/categoría/origen,
-  “marcar pagado” (crea el gasto/ingreso correspondiente y avanza la fecha),
-  historial de pagos y recordatorios.
-- **Metas**: CRUD, monto objetivo, fecha, moneda, aportes y retiros, progreso y
-  estado (activa/completada). Espejo de `savings-goals`.
-- Tablas Room nuevas + migración; dominio y repositorios local/remoto.
-- Notificaciones de vencimiento con WorkManager.
+- **Recurrentes**: CRUD, próxima fecha, monto/moneda/tasa/categoría, pausa,
+  “marcar pagado” e historial mínimo (`last_paid_at`). **Marcar pagado no crea un
+  movimiento**: guarda la fecha y adelanta el vencimiento con la regla de Carbon
+  (`+N meses` desborda si el día no existe); el gasto/ingreso se registra aparte,
+  como en el backend (`MarkRecurringPaymentPaidAction`). ✅
+- **Metas**: CRUD, objetivo congelado en USD, fecha límite, icono/color, aportes y
+  retiros, progreso, cumplimiento automático y borrado en cascada. ✅
+- Tablas Room nuevas + migración v3→v4; dominio y repositorios local/remoto. ✅
+- **Recordatorios** de vencidos con WorkManager/notificaciones locales (una vez
+  por día). ✅
 
 **Criterios de salida**
 
-- [ ] Marcar pagado crea el movimiento con la tasa congelada y no duplica.
-- [ ] La meta muestra progreso correcto tras aportar/retirar.
-- [ ] Las notificaciones de vencidos respetan zona horaria y no spamean.
-- [ ] Remoto y local comparten contrato de repositorio.
+- [x] Marcar pagado **no duplica** ni crea movimientos: solo adelanta el
+      vencimiento (verificado en emulador).
+- [x] La meta muestra progreso correcto tras aportar/retirar y se marca cumplida
+      sola al llegar al objetivo (con camino de vuelta).
+- [x] El recordatorio de vencidos respeta la fecha local y no se repite el mismo
+      día.
+- [x] Remoto y local comparten contrato de repositorio.
 
-**Complejidad**: L. **Riesgo**: reglas del backend para `pay` y aportes.
+**Complejidad**: L. **Riesgo**: reglas del backend para `pay` y aportes (leídas
+del código; `pay` no crea gasto).
 
 ### Fase 12 — Tarjetas de crédito
 

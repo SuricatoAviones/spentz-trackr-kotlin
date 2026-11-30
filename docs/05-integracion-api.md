@@ -27,6 +27,8 @@ DTOs en la Fase 2.
 | Reporte anual | `/api/v1/reports?year=` | GET | Meses, variación y desgloses |
 | Estado de cuenta | `/api/v1/reports/statement?from=&to=` | GET | Movimientos con neto acumulado |
 | Reporte mensual | `/api/v1/reports/monthly-summary` | GET | Reservado para widgets |
+| Recurrentes | `/api/v1/recurring-payments`, `/{id}`, `/{id}/pay` | CRUD + POST | `pay` solo adelanta la fecha; no crea movimiento |
+| Metas | `/api/v1/savings-goals`, `/{id}`, `/{id}/contributions` | CRUD + POST/DELETE | Aportes congelados en USD; cumplimiento automático |
 
 > **Comprobantes (F9)**: el backend acepta `receipt` al crear/editar un gasto y el
 > presenter devuelve `has_receipt` + `receipts[].url`, pero esa URL es una ruta **web**

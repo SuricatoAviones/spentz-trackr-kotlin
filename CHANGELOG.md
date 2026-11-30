@@ -5,6 +5,17 @@ y [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Añadido
+
+- **Pagos recurrentes** (F11): CRUD con frecuencia, monto/moneda/tasa, categoría,
+  pausa, “marcar pagado” (adelanta el vencimiento sin crear movimiento) y
+  recordatorio diario de vencidos.
+- **Metas de ahorro** (F11): CRUD con objetivo congelado en USD, fecha límite,
+  aportes/retiros y cumplimiento automático con progreso.
+- Migración Room v3→v4 (`recurring_payments`, `savings_goals`,
+  `savings_contributions`), repositorios local/remoto y pantallas accesibles desde
+  Ajustes → Planificación.
+
 ## [1.3.0] — 2026-11-28
 
 Atajos, notificaciones y gestión de datos locales.

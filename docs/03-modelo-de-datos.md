@@ -17,6 +17,9 @@ erDiagram
     categories ||--o{ incomes : clasifica
     payment_sources ||--o{ expenses : origina
     expenses ||--o{ expense_items : "tiene (mixto)"
+    categories ||--o{ recurring_payments : "categoría opcional"
+    savings_goals ||--o{ savings_contributions : aportes
+    incomes ||--o{ savings_contributions : "origen opcional"
 
     user_prefs {
         int id PK "siempre 1"
@@ -108,12 +111,63 @@ erDiagram
         integer created_at
         integer updated_at
     }
+
+    recurring_payments {
+        integer id PK
+        integer category_id FK "nullable, SET NULL"
+        text name
+        text amount
+        text currency
+        text exchange_rate "nullable, solo ves"
+        text usd_amount "congelado"
+        text usdt_amount "congelado"
+        text frequency "daily | weekly | monthly | quarterly | yearly"
+        text next_due_date "YYYY-MM-DD"
+        text last_paid_at "nullable"
+        text icon
+        text color
+        boolean active
+        text note "nullable"
+        integer created_at
+        integer updated_at
+    }
+
+    savings_goals {
+        integer id PK
+        text name
+        text target_amount
+        text currency
+        text exchange_rate "nullable, solo ves"
+        text target_usd_amount "congelado"
+        text icon
+        text color
+        text deadline "nullable, YYYY-MM-DD"
+        text note "nullable"
+        integer created_at
+        integer updated_at
+    }
+
+    savings_contributions {
+        integer id PK
+        integer savings_goal_id FK "cascade"
+        integer income_id FK "nullable, SET NULL"
+        text amount
+        text currency
+        text exchange_rate "nullable, solo ves"
+        text usd_amount "congelado"
+        text usdt_amount "congelado"
+        text contributed_at "YYYY-MM-DD"
+        text note "nullable"
+        integer created_at
+        integer updated_at
+    }
 ```
 
 La tabla **se crea completa en la Fase 2** (incluida `expense_items`); su UI llegó en
 F9 junto con los comprobantes locales (`receipt_path`, migración Room v2→v3).
 F10b añade categorías de ingreso por defecto (solo cliente) y un backfill
-idempotente para instalaciones locales existentes.
+idempotente para instalaciones locales existentes. F11 añade las tablas de
+recurrentes y metas de ahorro (migración v3→v4).
 
 ### Índices (espejo del backend)
 

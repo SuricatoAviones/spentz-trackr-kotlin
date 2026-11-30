@@ -114,6 +114,20 @@ mensual para categorías, tipo gasto/ingreso al crear). Borrar con gasto/ingreso
 - **Exportar CSV**: escribe en caché y abre la hoja de compartir vía
   `FileProvider`; BOM UTF-8, RFC 4180 y protección contra fórmulas.
 
+### Recurrentes (`Ajustes → Planificación → Pagos recurrentes`)
+- Lista ordenada por vencidos, con badge, monto, frecuencia y próximo vencimiento.
+- Formulario: nombre, monto/moneda/tasa, frecuencia (diaria…anual), fecha, categoría
+  opcional, icono/color, activo y nota; el equivalente USD se congela al guardar.
+- Acciones: **marcar pagado** (solo adelanta la fecha; no crea un gasto), pausar/
+  reactivar y eliminar con confirmación.
+- Recordatorio local diario si hay vencidos.
+
+### Metas de ahorro (`Ajustes → Planificación → Metas de ahorro`)
+- Lista con progreso, porcentaje y estado cumplido.
+- Formulario: nombre, objetivo/moneda/tasa, fecha límite opcional, icono/color y nota.
+- Detalle con aportes: alta/baja de aportes (monto/moneda/tasa/fecha/nota), progreso
+  y cumplimiento automático al llegar al objetivo.
+
 ### Ajustes
 - Perfil/estado: remoto → servidor + email ("Sesión: user@x · https://…") con logout;
   local → "Modo local — datos en este teléfono".
