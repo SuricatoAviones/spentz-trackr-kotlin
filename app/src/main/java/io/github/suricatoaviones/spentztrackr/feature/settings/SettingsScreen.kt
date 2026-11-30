@@ -64,6 +64,7 @@ fun SettingsScreen(
     onOpenReports: () -> Unit,
     onOpenRecurring: () -> Unit,
     onOpenSavings: () -> Unit,
+    onOpenCards: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -185,6 +186,12 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(stringResource(R.string.settings_open_savings))
+            }
+            OutlinedButton(
+                onClick = onOpenCards,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.settings_open_cards))
             }
 
             Text(

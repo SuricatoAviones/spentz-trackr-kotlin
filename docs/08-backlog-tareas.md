@@ -363,6 +363,30 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
 - [x] Recordatorio local de vencidos (canal `recurring_alerts`, una vez por día).
 - [x] Strings ES/EN, tests y documentación.
 
+### F12 — Tarjetas de crédito ✅ _completada (2026-11-30, rama `fase/12-tarjetas-credito`)_
+
+> Verificado localmente: `assembleDebug`, `assembleRelease`, `test` (ciclo/fechas
+> y saldo híbrido), `ktlintCheck` y `lint`. En emulador API 37: migración Room
+> v4→v5, tarjeta en Bs con corte/vencimiento,
+> corte de 300 Bs con tasa 40 (USD 7,50), abono de 100 Bs que baja el saldo a
+> 200 Bs, abono de 300 Bs que marca el corte pagado y deja el saldo en 0, gasto
+> en USD contra el origen que aparece como consumo y movimiento extranjero, y
+> edición de la tarjeta reflejada al volver al detalle.
+
+- [x] Dominio: `CreditCard`, `CreditCardStatement`, `CreditCardPayment` y
+      `CreditCardCycle` (recorte de día 31, corte siguiente estrictamente
+      posterior, vencimiento y saldo híbrido con consumos/abonos).
+- [x] Room v5: `credit_cards`, `credit_card_statements`, `credit_card_payments`
+      + migración real 4→5 y mappers; reinicio local borra las tres tablas.
+- [x] Repositorios local/remoto/delegador, DTOs y endpoints `credit-cards`,
+      `statements` y `payments`; el origen de pago se crea/renombra con la tarjeta.
+- [x] Pantallas: lista con saldo/disponible/uso y badge Estimada, formulario,
+      detalle con ciclo, desglose, consumos recientes, cortes y abonos; alta y
+      borrado de cortes/abonos.
+- [x] Reglas del backend: abono no crea gasto, corte pagado al cubrirse, tasa
+      obligatoria en Bs y fechas no futuras.
+- [x] Strings ES/EN, tests (`CreditCardCycleTest`) y documentación.
+
 | Fase | Item | Complejidad | Notas |
 |---|---|---|---|
 | **F8** ✅ | Reportes + CSV + estado de cuenta | S/M | `reports/*`; CSV con FileProvider/BOM UTF-8 |
@@ -370,7 +394,7 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
 | **F10a** ✅ | Widgets Glance W1–W4 | M | Snapshot DataStore + worker; deep links |
 | **F10b** ✅ | Atajos + notificaciones | S/M | Shortcuts estáticos, canales y permiso Android 13+ |
 | **F11** ✅ | Recurrentes + metas de ahorro | L | Recordatorios, aportes y cumplimiento automático |
-| **F12** | Tarjetas de crédito | L | Leer ADR-012 y doc 12 del backend |
+| **F12** ✅ | Tarjetas de crédito | L | Origen propio, cortes/abonos y saldo híbrido |
 | **F13** | IA BYOK | L | `ai/*`; clave cifrada y confirmación humana |
 | **F14** | Backup/export/import + sync offline-first | M/XL | Backup primero; sync es proyecto propio |
 | Quick win | Atajos de app, share target, biométrico | S | Ver `11` |

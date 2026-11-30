@@ -15,6 +15,13 @@ y [SemVer](https://semver.org/lang/es/).
 - Migración Room v3→v4 (`recurring_payments`, `savings_goals`,
   `savings_contributions`), repositorios local/remoto y pantallas accesibles desde
   Ajustes → Planificación.
+- **Tarjetas de crédito** (F12): CRUD con banco, marca, límite, días de corte/pago,
+  moneda y tasa; la tarjeta posee un origen de pago para que sus consumos sean
+  gastos normales. Detalle con ciclo, saldo proyectado, disponible, consumos,
+  cortes y abonos; el abono no crea gasto y marca el corte pagado al cubrirlo.
+- Migración Room v4→v5 (`credit_cards`, `credit_card_statements`,
+  `credit_card_payments`), repositorios local/remoto y pantallas accesibles desde
+  Ajustes → Planificación → Tarjetas de crédito.
 
 ## [1.3.0] — 2026-11-28
 

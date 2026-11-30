@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.Checkroom
+import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.CurrencyBitcoin
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Favorite
@@ -89,6 +90,7 @@ object CatalogIcons {
             "tag",
             "banknote",
             "wallet",
+            "credit-card",
             "smartphone",
             "landmark",
             "bitcoin",
@@ -118,6 +120,7 @@ object CatalogIcons {
             "tag" -> Icons.Filled.Label
             "banknote" -> Icons.Filled.Payments
             "wallet" -> Icons.Filled.AccountBalanceWallet
+            "credit-card" -> Icons.Filled.CreditCard
             "smartphone" -> Icons.Filled.Smartphone
             "landmark" -> Icons.Filled.AccountBalance
             "bitcoin" -> Icons.Filled.CurrencyBitcoin

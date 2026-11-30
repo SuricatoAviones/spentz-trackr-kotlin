@@ -36,7 +36,7 @@ No todo lo que hace la web debe existir en Android:
 | Exportación CSV | ✅ | ✅ | ✅ | 8 |
 | Metas de ahorro + aportes | ✅ | ✅ | ✅ | 11 |
 | Pagos recurrentes + `pay` | ✅ | ✅ recordatorio | `pay` adelanta fecha; no crea gasto | 11 |
-| Tarjetas de crédito | ✅ | ❌ | API lista; leer ADR-012 | 12 |
+| Tarjetas de crédito | ✅ | ✅ | Origen propio, cortes/abonos; ADR-012 | 12 |
 | IA BYOK (chat, escaneo, importación) | ✅ | ❌ | API `ai/*` lista | 13 |
 | Notificaciones de presupuesto/vencimientos | Parcial | ✅ presupuesto/tasas | Vencimientos tras F11 | 10/11 |
 | Widgets | — | ✅ W1–W4 | W5–W7 pendientes | 10 |
@@ -60,7 +60,7 @@ no esté en la API:
 | Reportes | `GET /reports`, `/reports/monthly-summary`, `/reports/statement` | Verificar shapes contra OpenAPI antes de mapear |
 | Metas de ahorro | `savings-goals` + contributions | Verificar reglas de aporte/retiro y moneda |
 | Pagos recurrentes | `recurring-payments` + `pay` | Confirmar qué crea `pay` (gasto/ingreso) y cómo avanza la fecha |
-| Tarjetas de crédito | `credit-cards` + statements/payments | Leer `docs/12-tarjetas-de-credito.md` del backend y ADR-012 |
+| Tarjetas de crédito | `credit-cards` + statements/payments | Verificado 2026-11-30: shapes del Presenter y reglas de ciclo/abono |
 | IA | `ai/settings`, `chat`, `receipts/scan`, `statement/analyze`, `statements/scan/import` | Verificar payloads, límites y manejo de claves |
 | 2FA/passkeys | Web | Solo si se quiere login API con 2FA; hoy la app usa email/contraseña + Sanctum |
 
@@ -189,7 +189,7 @@ autenticada por API; las imágenes se comprimen antes de guardarlas.
 **Complejidad**: L. **Riesgo**: reglas del backend para `pay` y aportes (leídas
 del código; `pay` no crea gasto).
 
-### Fase 12 — Tarjetas de crédito
+### Fase 12 — Tarjetas de crédito ✅ _completada (2026-11-30, rama `fase/12-tarjetas-credito`)_
 
 **Objetivo**: cubrir el modelo de tarjetas con cortes y abonos.
 
@@ -204,11 +204,18 @@ del código; `pay` no crea gasto).
   `statements`, `payments`.
 - Reportes: incluir tarjetas en el estado de cuenta si el backend lo hace.
 
+> Implementado: la tarjeta posee un `PaymentSource` (los consumos son gastos
+> normales), Room v5 y repositorios local/remoto/delegador. El saldo proyectado
+> es `max(0, último corte + consumos nativos − abonos nativos)`; los movimientos
+> extranjeros no suman al nativo y se avisan. El abono no crea gasto y marca el
+> corte pagado al cubrirlo. Reportes no cambian: los consumos ya entran como
+> gastos y los abonos no son movimientos.
+
 **Criterios de salida**
 
-- [ ] Un corte y un abono actualizan el saldo correctamente.
-- [ ] Una tarjeta en Bs congela la tasa al registrar el corte/abono.
-- [ ] El historial cuadra con la web.
+- [x] Un corte y un abono actualizan el saldo correctamente.
+- [x] Una tarjeta en Bs congela la tasa al registrar el corte/abono.
+- [x] El historial cuadra con la web (shapes y reglas verificados contra el backend).
 
 **Complejidad**: L. **Riesgo**: modelo de saldo híbrido; leer ADR antes de codear.
 

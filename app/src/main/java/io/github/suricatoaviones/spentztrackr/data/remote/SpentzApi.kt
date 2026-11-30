@@ -3,8 +3,12 @@ package io.github.suricatoaviones.spentztrackr.data.remote
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.AnnualReportDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.ApiEnvelope
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.AuthTokenData
+import io.github.suricatoaviones.spentztrackr.data.remote.dto.CardPaymentRequestDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.CategoriesListDataDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.CategoryRequestDto
+import io.github.suricatoaviones.spentztrackr.data.remote.dto.CreditCardDataDto
+import io.github.suricatoaviones.spentztrackr.data.remote.dto.CreditCardRequestDto
+import io.github.suricatoaviones.spentztrackr.data.remote.dto.CreditCardsDataDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.DashboardDataDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.ExpenseRequestDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.ExpensesListDataDto
@@ -27,6 +31,7 @@ import io.github.suricatoaviones.spentztrackr.data.remote.dto.SavingsGoalsDataDt
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.SourceRequestDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.SourcesListDataDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.StatementDto
+import io.github.suricatoaviones.spentztrackr.data.remote.dto.StatementRequestDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.UserDto
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -275,5 +280,57 @@ interface SpentzApi {
     suspend fun deleteSavingsContribution(
         @Path("goalId") goalId: Long,
         @Path("contributionId") contributionId: Long,
+    ): ApiEnvelope<IdDto>
+
+    // ---------- Tarjetas de crédito (F12) ----------
+
+    @GET("credit-cards")
+    suspend fun listCreditCards(
+        @Query("active") active: Boolean? = null,
+    ): ApiEnvelope<CreditCardsDataDto>
+
+    @GET("credit-cards/{id}")
+    suspend fun getCreditCard(
+        @Path("id") id: Long,
+    ): ApiEnvelope<CreditCardDataDto>
+
+    @POST("credit-cards")
+    suspend fun createCreditCard(
+        @Body request: CreditCardRequestDto,
+    ): ApiEnvelope<IdDto>
+
+    @PUT("credit-cards/{id}")
+    suspend fun updateCreditCard(
+        @Path("id") id: Long,
+        @Body request: CreditCardRequestDto,
+    ): ApiEnvelope<CreditCardDataDto>
+
+    @DELETE("credit-cards/{id}")
+    suspend fun deleteCreditCard(
+        @Path("id") id: Long,
+    ): ApiEnvelope<IdDto>
+
+    @POST("credit-cards/{id}/statements")
+    suspend fun createCreditCardStatement(
+        @Path("id") id: Long,
+        @Body request: StatementRequestDto,
+    ): ApiEnvelope<IdDto>
+
+    @DELETE("credit-cards/{id}/statements/{statementId}")
+    suspend fun deleteCreditCardStatement(
+        @Path("id") id: Long,
+        @Path("statementId") statementId: Long,
+    ): ApiEnvelope<IdDto>
+
+    @POST("credit-cards/{id}/payments")
+    suspend fun createCreditCardPayment(
+        @Path("id") id: Long,
+        @Body request: CardPaymentRequestDto,
+    ): ApiEnvelope<IdDto>
+
+    @DELETE("credit-cards/{id}/payments/{paymentId}")
+    suspend fun deleteCreditCardPayment(
+        @Path("id") id: Long,
+        @Path("paymentId") paymentId: Long,
     ): ApiEnvelope<IdDto>
 }

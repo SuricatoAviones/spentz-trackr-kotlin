@@ -59,6 +59,15 @@ object Routes {
 
     fun savingsDetail(id: Long): String = "savings-detail/$id"
 
+    // Tarjetas de crédito (Fase 12)
+    const val CARDS = "cards"
+    const val CARD_FORM = "card-form?editing={editing}"
+    const val CARD_DETAIL = "card-detail/{id}"
+
+    fun cardForm(editing: Long? = null): String = if (editing == null) "card-form" else "card-form?editing=$editing"
+
+    fun cardDetail(id: Long): String = "card-detail/$id"
+
     // Onboarding (Fase 1)
     const val WELCOME = "welcome"
     const val MODE_SELECTION = "mode-selection"

@@ -34,6 +34,24 @@ interface ExpenseDao {
     @Query("DELETE FROM expenses")
     suspend fun deleteAll()
 
+    @Query("SELECT * FROM expenses WHERE payment_source_id = :sourceId ORDER BY spent_at DESC, id DESC LIMIT :limit")
+    suspend fun recentForSource(
+        sourceId: Long,
+        limit: Int,
+    ): List<ExpenseEntity>
+
+    @Query("SELECT * FROM expenses WHERE payment_source_id = :sourceId AND spent_at > :since")
+    suspend fun chargesSince(
+        sourceId: Long,
+        since: String,
+    ): List<ExpenseEntity>
+
+    @Query("SELECT COUNT(*) FROM expenses WHERE payment_source_id = :sourceId")
+    suspend fun countBySource(sourceId: Long): Int
+
+    @Query("SELECT * FROM expenses WHERE payment_source_id IS NOT NULL")
+    fun observeForCards(): Flow<List<ExpenseEntity>>
+
     @Transaction
     @Query("SELECT * FROM expenses WHERE id = :id")
     suspend fun findWithItems(id: Long): ExpenseWithItems?

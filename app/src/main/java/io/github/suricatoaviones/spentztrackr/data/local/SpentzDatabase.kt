@@ -4,6 +4,7 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import io.github.suricatoaviones.spentztrackr.data.local.dao.CategoryDao
+import io.github.suricatoaviones.spentztrackr.data.local.dao.CreditCardDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.ExchangeRateDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.ExpenseDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.IncomeDao
@@ -13,6 +14,9 @@ import io.github.suricatoaviones.spentztrackr.data.local.dao.ReportDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.SavingsGoalDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.UserPrefsDao
 import io.github.suricatoaviones.spentztrackr.data.local.entity.CategoryEntity
+import io.github.suricatoaviones.spentztrackr.data.local.entity.CreditCardEntity
+import io.github.suricatoaviones.spentztrackr.data.local.entity.CreditCardPaymentEntity
+import io.github.suricatoaviones.spentztrackr.data.local.entity.CreditCardStatementEntity
 import io.github.suricatoaviones.spentztrackr.data.local.entity.ExchangeRateEntity
 import io.github.suricatoaviones.spentztrackr.data.local.entity.ExpenseEntity
 import io.github.suricatoaviones.spentztrackr.data.local.entity.ExpenseItemEntity
@@ -28,7 +32,9 @@ import io.github.suricatoaviones.spentztrackr.data.local.entity.UserPrefsEntity
  * v2 (Fase 2): expenses, expense_items, incomes y exchange_rates.
  * v3 (F9): `expenses.receipt_path` para el comprobante local.
  * v4 (F11): `recurring_payments`, `savings_goals` y `savings_contributions`.
- * Desde v1.0.0 las migraciones son reales (ver [MIGRATION_2_3] y [MIGRATION_3_4]).
+ * v5 (F12): `credit_cards`, `credit_card_statements` y `credit_card_payments`.
+ * Desde v1.0.0 las migraciones son reales (ver [MIGRATION_2_3], [MIGRATION_3_4]
+ * y [MIGRATION_4_5]).
  */
 @Database(
     entities = [
@@ -42,8 +48,11 @@ import io.github.suricatoaviones.spentztrackr.data.local.entity.UserPrefsEntity
         RecurringPaymentEntity::class,
         SavingsGoalEntity::class,
         SavingsContributionEntity::class,
+        CreditCardEntity::class,
+        CreditCardStatementEntity::class,
+        CreditCardPaymentEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = false,
 )
 @TypeConverters(SpentzConverters::class)
@@ -65,4 +74,6 @@ abstract class SpentzDatabase : RoomDatabase() {
     abstract fun recurringPaymentDao(): RecurringPaymentDao
 
     abstract fun savingsGoalDao(): SavingsGoalDao
+
+    abstract fun creditCardDao(): CreditCardDao
 }

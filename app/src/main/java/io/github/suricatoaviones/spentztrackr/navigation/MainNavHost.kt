@@ -35,6 +35,9 @@ import androidx.navigation.navArgument
 import io.github.suricatoaviones.spentztrackr.R
 import io.github.suricatoaviones.spentztrackr.domain.model.CategoryType
 import io.github.suricatoaviones.spentztrackr.domain.model.TrackingType
+import io.github.suricatoaviones.spentztrackr.feature.cards.CardDetailScreen
+import io.github.suricatoaviones.spentztrackr.feature.cards.CardFormScreen
+import io.github.suricatoaviones.spentztrackr.feature.cards.CardsScreen
 import io.github.suricatoaviones.spentztrackr.feature.catalog.CategoriesScreen
 import io.github.suricatoaviones.spentztrackr.feature.catalog.CategoryFormScreen
 import io.github.suricatoaviones.spentztrackr.feature.catalog.SourcesScreen
@@ -158,6 +161,7 @@ fun MainNavHost(
                     onOpenReports = { navController.navigate(Routes.REPORTS) },
                     onOpenRecurring = { navController.navigate(Routes.RECURRING) },
                     onOpenSavings = { navController.navigate(Routes.SAVINGS) },
+                    onOpenCards = { navController.navigate(Routes.CARDS) },
                 )
             }
 
@@ -339,6 +343,46 @@ fun MainNavHost(
                     goalId = entry.arguments?.getLong(Routes.ARG_EXPENSE_ID) ?: return@composable,
                     onBack = { navController.popBackStack() },
                     onEdit = { id -> navController.navigate(Routes.savingsForm(id)) },
+                )
+            }
+
+            composable(Routes.CARDS) {
+                CardsScreen(
+                    onBack = { navController.popBackStack() },
+                    onNew = { navController.navigate(Routes.cardForm()) },
+                    onOpen = { id -> navController.navigate(Routes.cardDetail(id)) },
+                )
+            }
+
+            composable(
+                route = Routes.CARD_FORM,
+                arguments =
+                    listOf(
+                        navArgument(Routes.ARG_EDITING) {
+                            type = NavType.StringType
+                            defaultValue = ""
+                        },
+                    ),
+            ) { entry ->
+                CardFormScreen(
+                    editingId =
+                        entry.arguments
+                            ?.getString(Routes.ARG_EDITING)
+                            .orEmpty()
+                            .toLongOrNull(),
+                    onBack = { navController.popBackStack() },
+                    onSaved = { navController.popBackStack() },
+                )
+            }
+
+            composable(
+                route = Routes.CARD_DETAIL,
+                arguments = listOf(navArgument(Routes.ARG_EXPENSE_ID) { type = NavType.LongType }),
+            ) { entry ->
+                CardDetailScreen(
+                    cardId = entry.arguments?.getLong(Routes.ARG_EXPENSE_ID) ?: return@composable,
+                    onBack = { navController.popBackStack() },
+                    onEdit = { id -> navController.navigate(Routes.cardForm(id)) },
                 )
             }
 

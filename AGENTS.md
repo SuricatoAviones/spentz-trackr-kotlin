@@ -116,17 +116,21 @@ El bytecode target es Java 17 (compatible con CI y cualquier JDK 17+).
   en `main` (PR #11). Shortcuts estáticos, avisos de presupuesto (80 %/100 %) y
   tasa desactualizada con canales separados, categorías de ingreso por defecto
   con backfill y “Reiniciar datos locales” en Ajustes.
-- **Post-v1 F11 — Recurrentes y metas**: ✅ completada (2026-11-30) en la rama
-  `fase/11-recurrentes-metas`. Recordatorios con avance tipo Carbon (marcar
-  pagado no crea movimiento), metas con aportes y cumplimiento automático,
-  Room v4 y recordatorio local de vencidos.
+- **Post-v1 F11 — Recurrentes y metas**: ✅ completada (2026-11-30) y en `main`
+  (PR #12). Recordatorios con avance tipo Carbon (marcar pagado no crea movimiento),
+  metas con aportes y cumplimiento automático, Room v4 y recordatorio local de
+  vencidos.
+- **Post-v1 F12 — Tarjetas de crédito**: ✅ completada (2026-11-30) en la rama
+  `fase/12-tarjetas-credito`. Tarjeta con origen de pago propio (consumos = gastos
+  normales), cortes y abonos, saldo proyectado híbrido, Room v5 y pantallas de
+  lista/formulario/detalle.
 - **Release v1.1.0**: tag y GitHub Release con APK firmado + checksum
   (Reportes + Widgets).
 - **Release v1.2.0**: tag y GitHub Release con APK firmado + checksum
   (Gastos mixtos + comprobantes).
 - **Release v1.3.0**: tag y GitHub Release con APK firmado + checksum
   (Atajos, notificaciones y datos).
-- **Siguiente**: F12 (tarjetas de crédito);
+- **Siguiente**: F13 (IA BYOK);
   hoja de ruta en [`docs/11-hoja-de-ruta-post-v1.md`](docs/11-hoja-de-ruta-post-v1.md),
   diseño de widgets en [`docs/12-widgets.md`](docs/12-widgets.md) y tablero en
   `docs/08`.

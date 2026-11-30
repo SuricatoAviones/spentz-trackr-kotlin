@@ -20,6 +20,10 @@ erDiagram
     categories ||--o{ recurring_payments : "categoría opcional"
     savings_goals ||--o{ savings_contributions : aportes
     incomes ||--o{ savings_contributions : "origen opcional"
+    payment_sources ||--o| credit_cards : "origen propio"
+    credit_cards ||--o{ credit_card_statements : cortes
+    credit_cards ||--o{ credit_card_payments : abonos
+    credit_card_statements ||--o{ credit_card_payments : "abono opcional"
 
     user_prefs {
         int id PK "siempre 1"
@@ -161,19 +165,78 @@ erDiagram
         integer created_at
         integer updated_at
     }
+
+    credit_cards {
+        integer id PK
+        integer payment_source_id FK "único, nullable, SET NULL"
+        text bank
+        text name
+        text last_four "nullable, 4 dígitos"
+        text brand "visa | mastercard | amex | other"
+        text currency "usd | ves | usdt"
+        text credit_limit
+        integer cut_day "1..31, recortado al último día real"
+        integer due_day "1..31"
+        text annual_interest_rate "nullable, informativo"
+        text minimum_payment_rate "nullable, informativo"
+        text icon
+        text color
+        boolean active
+        text note "nullable"
+        integer created_at
+        integer updated_at
+    }
+
+    credit_card_statements {
+        integer id PK
+        integer credit_card_id FK "cascade"
+        text cut_date "YYYY-MM-DD, único por tarjeta"
+        text due_date "YYYY-MM-DD"
+        text closing_balance "lo que dice el banco"
+        text minimum_payment "nullable"
+        text currency "la de la tarjeta"
+        text exchange_rate "nullable, solo ves"
+        text usd_amount "congelado"
+        text usdt_amount "congelado"
+        text paid_at "nullable, lo marca el abono completo"
+        text note "nullable"
+        integer created_at
+        integer updated_at
+    }
+
+    credit_card_payments {
+        integer id PK
+        integer credit_card_id FK "cascade"
+        integer credit_card_statement_id FK "nullable, SET NULL"
+        text amount
+        text currency "la de la tarjeta"
+        text exchange_rate "nullable, solo ves"
+        text usd_amount "congelado"
+        text usdt_amount "congelado"
+        text paid_at "YYYY-MM-DD"
+        text note "nullable"
+        integer created_at
+        integer updated_at
+    }
 ```
 
 La tabla **se crea completa en la Fase 2** (incluida `expense_items`); su UI llegó en
 F9 junto con los comprobantes locales (`receipt_path`, migración Room v2→v3).
 F10b añade categorías de ingreso por defecto (solo cliente) y un backfill
 idempotente para instalaciones locales existentes. F11 añade las tablas de
-recurrentes y metas de ahorro (migración v3→v4).
+recurrentes y metas de ahorro (migración v3→v4). F12 añade tarjetas de
+crédito, sus cortes y sus abonos (migración v4→v5); los consumos siguen siendo
+gastos normales contra el origen que posee la tarjeta.
 
 ### Índices (espejo del backend)
 
 - `expenses`: `(spent_at)`, `(category_id)`, `(currency)`, `(spent_at, category_id)`
 - `incomes`: `(received_at)`, `(category_id)`, `(currency)`
 - `exchange_rates`: **único** `(source, provider, rate_date)`
+- `credit_cards`: **único** `(payment_source_id)`, `(active)`
+- `credit_card_statements`: **único** `(credit_card_id, cut_date)`,
+  `(credit_card_id, due_date)`
+- `credit_card_payments`: `(credit_card_id, paid_at)`, `(credit_card_statement_id)`
 - FKs con `onDelete = RESTRICT` para `categories`/`payment_sources` (no se borra una
   categoría con gastos; igual que el backend) y `CASCADE` para `expense_items`.
 
@@ -201,6 +264,23 @@ Análogo sin comisión, sin método y sin ítems. `received_at` es la fecha.
   la `api` más reciente del día → si no, la última conocida marcada como *estimada*.
   Espejo de `ExchangeRateService::rateForUser` del backend.
 
+### `credit_cards`, `credit_card_statements` y `credit_card_payments`
+- La tarjeta **posee** un `payment_source` (único): sus consumos son `expenses`
+  normales contra ese origen; no hay tabla paralela de movimientos.
+- El saldo es **híbrido**: `projected_used = max(0, último corte + consumos
+  nativos − abonos nativos)`. El último corte es la verdad del banco; entre
+  cortes la cifra es una proyección y viaja con `is_estimate`.
+- Los movimientos en otra moneda **no** suman al saldo nativo (se cuentan en
+  `foreign_movements`); sí suman al `usd.projected_used` con su equivalente
+  congelado. El backend hace exactamente lo mismo.
+- Cortes y abonos heredan la moneda de la tarjeta. En Bs exigen
+  `exchange_rate > 0` y congelan `usd_amount`/`usdt_amount` al escribir.
+- Un abono **no crea un gasto**: pagar la tarjeta mueve dinero a la deuda. Un
+  corte se marca `paid_at` cuando los abonos asociados cubren su
+  `closing_balance` con tolerancia de 0.001 (espejo del backend).
+- Fechas: `cut_date`/`paid_at` no pueden ser futuras; `due_date >= cut_date`;
+  un solo corte por `(tarjeta, cut_date)`.
+
 ### `user_prefs` (espejo de las columnas de `users` del backend)
 - `default_display_currency` ∈ {usd, usdt} — moneda principal del dashboard.
 - `tracking_type` ∈ {expenses, income, both} — qué pestañas se muestran.
@@ -220,6 +300,7 @@ Modo, URL del servidor, token, onboarding completado, tema e idioma de la UI van
 | `Income` | `IncomeEntity` | DTO `/api/v1/incomes` |
 | `Category` | `CategoryEntity` | DTO `/api/v1/categories` |
 | `PaymentSource` | `PaymentSourceEntity` | DTO `/api/v1/sources` |
+| `CreditCard` | `CreditCardEntity` | DTO `/api/v1/credit-cards` (Presenter con ciclo/saldo) |
 | `ExchangeRate` | `ExchangeRateEntity` | DTO `/api/v1/rates` |
 | `AppSettings` | `user_prefs` + DataStore | `GET /api/v1/auth/me` + `PUT /api/v1/user/profile` |
 | Dashboard | agregaciones SQL locales | `GET /api/v1/dashboard` (ya calculado) |
