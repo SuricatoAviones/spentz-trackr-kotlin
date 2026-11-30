@@ -6,6 +6,7 @@ import io.github.suricatoaviones.spentztrackr.core.money.PaymentMethod
 import io.github.suricatoaviones.spentztrackr.core.money.RateProvider
 import io.github.suricatoaviones.spentztrackr.domain.model.CategoryType
 import io.github.suricatoaviones.spentztrackr.domain.model.RateSource
+import io.github.suricatoaviones.spentztrackr.domain.model.RecurringFrequency
 
 /**
  * Converters Room ↔ SQLite (ADR-A03): enums como su valor string, fechas
@@ -42,4 +43,10 @@ class SpentzConverters {
 
     @TypeConverter
     fun textToCategoryType(value: String?): CategoryType? = CategoryType.fromValue(value)
+
+    @TypeConverter
+    fun frequencyToText(frequency: RecurringFrequency?): String? = frequency?.value
+
+    @TypeConverter
+    fun textToFrequency(value: String?): RecurringFrequency? = RecurringFrequency.fromValue(value)
 }

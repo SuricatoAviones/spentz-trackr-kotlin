@@ -8,12 +8,15 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.suricatoaviones.spentztrackr.data.local.MIGRATION_2_3
+import io.github.suricatoaviones.spentztrackr.data.local.MIGRATION_3_4
 import io.github.suricatoaviones.spentztrackr.data.local.SpentzDatabase
 import io.github.suricatoaviones.spentztrackr.data.local.dao.CategoryDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.ExchangeRateDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.ExpenseDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.IncomeDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.PaymentSourceDao
+import io.github.suricatoaviones.spentztrackr.data.local.dao.RecurringPaymentDao
+import io.github.suricatoaviones.spentztrackr.data.local.dao.SavingsGoalDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.UserPrefsDao
 import javax.inject.Singleton
 
@@ -27,7 +30,7 @@ object DatabaseModule {
     ): SpentzDatabase =
         Room
             .databaseBuilder(context, SpentzDatabase::class.java, "spentz.db")
-            .addMigrations(MIGRATION_2_3)
+            .addMigrations(MIGRATION_2_3, MIGRATION_3_4)
             // Red de seguridad para instalaciones de desarrollo previas al
             // primer release; las versiones publicadas tienen migración real.
             .fallbackToDestructiveMigration(dropAllTables = true)
@@ -50,4 +53,10 @@ object DatabaseModule {
 
     @Provides
     fun provideExchangeRateDao(database: SpentzDatabase): ExchangeRateDao = database.exchangeRateDao()
+
+    @Provides
+    fun provideRecurringPaymentDao(database: SpentzDatabase): RecurringPaymentDao = database.recurringPaymentDao()
+
+    @Provides
+    fun provideSavingsGoalDao(database: SpentzDatabase): SavingsGoalDao = database.savingsGoalDao()
 }
