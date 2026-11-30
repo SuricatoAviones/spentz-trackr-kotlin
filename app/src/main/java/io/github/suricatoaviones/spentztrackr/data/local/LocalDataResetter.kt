@@ -31,6 +31,7 @@ class LocalDataResetter
     ) {
         suspend fun reset() {
             database.withTransaction {
+                database.creditCardDao().deleteAll()
                 database.expenseDao().deleteAllItems()
                 database.expenseDao().deleteAll()
                 database.incomeDao().deleteAll()

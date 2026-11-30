@@ -9,8 +9,10 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.suricatoaviones.spentztrackr.data.local.MIGRATION_2_3
 import io.github.suricatoaviones.spentztrackr.data.local.MIGRATION_3_4
+import io.github.suricatoaviones.spentztrackr.data.local.MIGRATION_4_5
 import io.github.suricatoaviones.spentztrackr.data.local.SpentzDatabase
 import io.github.suricatoaviones.spentztrackr.data.local.dao.CategoryDao
+import io.github.suricatoaviones.spentztrackr.data.local.dao.CreditCardDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.ExchangeRateDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.ExpenseDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.IncomeDao
@@ -30,7 +32,7 @@ object DatabaseModule {
     ): SpentzDatabase =
         Room
             .databaseBuilder(context, SpentzDatabase::class.java, "spentz.db")
-            .addMigrations(MIGRATION_2_3, MIGRATION_3_4)
+            .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
             // Red de seguridad para instalaciones de desarrollo previas al
             // primer release; las versiones publicadas tienen migración real.
             .fallbackToDestructiveMigration(dropAllTables = true)
@@ -59,4 +61,7 @@ object DatabaseModule {
 
     @Provides
     fun provideSavingsGoalDao(database: SpentzDatabase): SavingsGoalDao = database.savingsGoalDao()
+
+    @Provides
+    fun provideCreditCardDao(database: SpentzDatabase): CreditCardDao = database.creditCardDao()
 }

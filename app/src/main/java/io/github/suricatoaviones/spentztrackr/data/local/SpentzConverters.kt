@@ -4,6 +4,7 @@ import androidx.room.TypeConverter
 import io.github.suricatoaviones.spentztrackr.core.money.CurrencyCode
 import io.github.suricatoaviones.spentztrackr.core.money.PaymentMethod
 import io.github.suricatoaviones.spentztrackr.core.money.RateProvider
+import io.github.suricatoaviones.spentztrackr.domain.model.CardBrand
 import io.github.suricatoaviones.spentztrackr.domain.model.CategoryType
 import io.github.suricatoaviones.spentztrackr.domain.model.RateSource
 import io.github.suricatoaviones.spentztrackr.domain.model.RecurringFrequency
@@ -49,4 +50,10 @@ class SpentzConverters {
 
     @TypeConverter
     fun textToFrequency(value: String?): RecurringFrequency? = RecurringFrequency.fromValue(value)
+
+    @TypeConverter
+    fun cardBrandToText(brand: CardBrand?): String? = brand?.value
+
+    @TypeConverter
+    fun textToCardBrand(value: String?): CardBrand = CardBrand.fromValue(value)
 }

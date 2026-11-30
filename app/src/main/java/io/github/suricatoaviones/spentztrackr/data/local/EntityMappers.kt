@@ -3,6 +3,9 @@ package io.github.suricatoaviones.spentztrackr.data.local
 import io.github.suricatoaviones.spentztrackr.core.money.Money
 import io.github.suricatoaviones.spentztrackr.core.money.Rate
 import io.github.suricatoaviones.spentztrackr.data.local.entity.CategoryEntity
+import io.github.suricatoaviones.spentztrackr.data.local.entity.CreditCardPaymentEntity
+import io.github.suricatoaviones.spentztrackr.data.local.entity.CreditCardStatementEntity
+import io.github.suricatoaviones.spentztrackr.data.local.entity.CreditCardWithRelations
 import io.github.suricatoaviones.spentztrackr.data.local.entity.ExpenseEntity
 import io.github.suricatoaviones.spentztrackr.data.local.entity.ExpenseWithItems
 import io.github.suricatoaviones.spentztrackr.data.local.entity.IncomeEntity
@@ -12,6 +15,10 @@ import io.github.suricatoaviones.spentztrackr.data.local.entity.SavingsContribut
 import io.github.suricatoaviones.spentztrackr.data.local.entity.SavingsGoalWithContributions
 import io.github.suricatoaviones.spentztrackr.domain.model.Category
 import io.github.suricatoaviones.spentztrackr.domain.model.CategoryDraft
+import io.github.suricatoaviones.spentztrackr.domain.model.CreditCard
+import io.github.suricatoaviones.spentztrackr.domain.model.CreditCardDraft
+import io.github.suricatoaviones.spentztrackr.domain.model.CreditCardPayment
+import io.github.suricatoaviones.spentztrackr.domain.model.CreditCardStatement
 import io.github.suricatoaviones.spentztrackr.domain.model.Expense
 import io.github.suricatoaviones.spentztrackr.domain.model.ExpenseDraft
 import io.github.suricatoaviones.spentztrackr.domain.model.ExpenseItem
@@ -304,3 +311,82 @@ fun SavingsContributionDraft.toEntity(
         createdAt = now,
         updatedAt = now,
     )
+
+fun CreditCardWithRelations.toDomain(): CreditCard =
+    CreditCard(
+        id = card.id,
+        paymentSourceId = card.paymentSourceId,
+        bank = card.bank,
+        name = card.name,
+        lastFour = card.lastFour,
+        brand = card.brand,
+        currency = card.currency,
+        creditLimit = card.creditLimit.toMoney(),
+        cutDay = card.cutDay,
+        dueDay = card.dueDay,
+        annualInterestRate = card.annualInterestRate?.toBigDecimalOrNull(),
+        minimumPaymentRate = card.minimumPaymentRate?.toBigDecimalOrNull(),
+        icon = card.icon,
+        color = card.color,
+        active = card.active,
+        note = card.note,
+        statements = statements.sortedByDescending { it.cutDate }.map { it.toDomain() },
+        payments = payments.sortedByDescending { it.paidAt }.map { it.toDomain() },
+    )
+
+fun CreditCardStatementEntity.toDomain(): CreditCardStatement =
+    CreditCardStatement(
+        id = id,
+        cutDate = LocalDate.parse(cutDate),
+        dueDate = LocalDate.parse(dueDate),
+        closingBalance = closingBalance.toMoney(),
+        minimumPayment = minimumPayment.toMoneyOrNull(),
+        currency = currency,
+        exchangeRate = exchangeRate.toRateOrNull(),
+        usdAmount = usdAmount.toMoney(),
+        usdtAmount = usdtAmount.toMoney(),
+        paidAt = paidAt?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
+        note = note,
+    )
+
+fun CreditCardPaymentEntity.toDomain(): CreditCardPayment =
+    CreditCardPayment(
+        id = id,
+        amount = amount.toMoney(),
+        currency = currency,
+        exchangeRate = exchangeRate.toRateOrNull(),
+        usdAmount = usdAmount.toMoney(),
+        usdtAmount = usdtAmount.toMoney(),
+        paidAt = LocalDate.parse(paidAt),
+        statementId = statementId,
+        note = note,
+    )
+
+fun CreditCardDraft.toEntity(
+    now: Long,
+    paymentSourceId: Long?,
+    id: Long = 0L,
+    createdAt: Long = now,
+): io.github.suricatoaviones.spentztrackr.data.local.entity.CreditCardEntity {
+    val card = this
+    return io.github.suricatoaviones.spentztrackr.data.local.entity.CreditCardEntity(
+        id = id,
+        paymentSourceId = paymentSourceId,
+        bank = card.bank.trim(),
+        name = card.name.trim(),
+        lastFour = card.lastFour?.trim()?.takeIf { it.isNotBlank() },
+        brand = card.brand,
+        currency = card.currency,
+        creditLimit = card.creditLimit.toText(),
+        cutDay = card.cutDay,
+        dueDay = card.dueDay,
+        annualInterestRate = card.annualInterestRate?.toPlainString(),
+        minimumPaymentRate = card.minimumPaymentRate?.toPlainString(),
+        icon = card.icon,
+        color = card.color,
+        active = card.active,
+        note = card.note,
+        createdAt = createdAt,
+        updatedAt = now,
+    )
+}
