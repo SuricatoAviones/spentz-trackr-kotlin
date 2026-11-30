@@ -5,6 +5,10 @@ y [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.4.0] — 2026-11-30
+
+Pagos recurrentes, metas de ahorro y tarjetas de crédito.
+
 ### Añadido
 
 - **Pagos recurrentes** (F11): CRUD con frecuencia, monto/moneda/tasa, categoría,

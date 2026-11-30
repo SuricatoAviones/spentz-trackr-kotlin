@@ -341,7 +341,7 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
       catálogos, tasas y comprobantes; re-siembra defaults y conserva
       preferencias. Solo modo local, con confirmación.
 
-### F11 — Recurrentes y metas de ahorro ✅ _completada (2026-11-30, rama `fase/11-recurrentes-metas`)_
+### F11 — Recurrentes y metas de ahorro ✅ _completada (2026-11-30, en `main`, PR #12)_
 
 > Verificado localmente: `assembleDebug`, `assembleRelease`, `test` (tests de
 > `Frequency.advance`, progreso/cumplimiento de metas y mapeo de shapes),
@@ -363,7 +363,7 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
 - [x] Recordatorio local de vencidos (canal `recurring_alerts`, una vez por día).
 - [x] Strings ES/EN, tests y documentación.
 
-### F12 — Tarjetas de crédito ✅ _completada (2026-11-30, rama `fase/12-tarjetas-credito`)_
+### F12 — Tarjetas de crédito ✅ _completada (2026-11-30, en `main`, PR #13)_
 
 > Verificado localmente: `assembleDebug`, `assembleRelease`, `test` (ciclo/fechas
 > y saldo híbrido), `ktlintCheck` y `lint`. En emulador API 37: migración Room

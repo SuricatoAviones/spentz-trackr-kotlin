@@ -120,9 +120,9 @@ El bytecode target es Java 17 (compatible con CI y cualquier JDK 17+).
   (PR #12). Recordatorios con avance tipo Carbon (marcar pagado no crea movimiento),
   metas con aportes y cumplimiento automático, Room v4 y recordatorio local de
   vencidos.
-- **Post-v1 F12 — Tarjetas de crédito**: ✅ completada (2026-11-30) en la rama
-  `fase/12-tarjetas-credito`. Tarjeta con origen de pago propio (consumos = gastos
-  normales), cortes y abonos, saldo proyectado híbrido, Room v5 y pantallas de
+- **Post-v1 F12 — Tarjetas de crédito**: ✅ completada (2026-11-30) y en `main`
+  (PR #13). Tarjeta con origen de pago propio (consumos = gastos normales), cortes
+  y abonos, saldo proyectado híbrido, Room v5 y pantallas de
   lista/formulario/detalle.
 - **Release v1.1.0**: tag y GitHub Release con APK firmado + checksum
   (Reportes + Widgets).
@@ -130,6 +130,8 @@ El bytecode target es Java 17 (compatible con CI y cualquier JDK 17+).
   (Gastos mixtos + comprobantes).
 - **Release v1.3.0**: tag y GitHub Release con APK firmado + checksum
   (Atajos, notificaciones y datos).
+- **Release v1.4.0**: tag y GitHub Release con APK firmado + checksum
+  (Recurrentes, metas de ahorro y tarjetas de crédito).
 - **Siguiente**: F13 (IA BYOK);
   hoja de ruta en [`docs/11-hoja-de-ruta-post-v1.md`](docs/11-hoja-de-ruta-post-v1.md),
   diseño de widgets en [`docs/12-widgets.md`](docs/12-widgets.md) y tablero en

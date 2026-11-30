@@ -159,7 +159,7 @@ autenticada por API; las imágenes se comprimen antes de guardarlas.
 
 **Complejidad**: M. **Riesgo**: limitaciones de actualización de App Widgets.
 
-### Fase 11 — Pagos recurrentes y metas de ahorro ✅ _completada (2026-11-30, rama `fase/11-recurrentes-metas`)_
+### Fase 11 — Pagos recurrentes y metas de ahorro ✅ _completada (2026-11-30, en `main`, PR #12)_
 
 **Objetivo**: automatizar lo que se repite y ahorrar con un objetivo.
 
@@ -189,7 +189,7 @@ autenticada por API; las imágenes se comprimen antes de guardarlas.
 **Complejidad**: L. **Riesgo**: reglas del backend para `pay` y aportes (leídas
 del código; `pay` no crea gasto).
 
-### Fase 12 — Tarjetas de crédito ✅ _completada (2026-11-30, rama `fase/12-tarjetas-credito`)_
+### Fase 12 — Tarjetas de crédito ✅ _completada (2026-11-30, en `main`, PR #13)_
 
 **Objetivo**: cubrir el modelo de tarjetas con cortes y abonos.
 
