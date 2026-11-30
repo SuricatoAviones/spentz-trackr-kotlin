@@ -29,6 +29,9 @@ DTOs en la Fase 2.
 | Reporte mensual | `/api/v1/reports/monthly-summary` | GET | Reservado para widgets |
 | Recurrentes | `/api/v1/recurring-payments`, `/{id}`, `/{id}/pay` | CRUD + POST | `pay` solo adelanta la fecha; no crea movimiento |
 | Metas | `/api/v1/savings-goals`, `/{id}`, `/{id}/contributions` | CRUD + POST/DELETE | Aportes congelados en USD; cumplimiento automático |
+| Tarjetas | `/api/v1/credit-cards`, `/{id}` | CRUD | Lista con `cycle` + `balance` proyectado; detalle con cortes, abonos y consumos |
+| Cortes | `/api/v1/credit-cards/{id}/statements`, `/{statementId}` | POST/DELETE | Congelan USD; un corte por fecha y tarjeta |
+| Abonos | `/api/v1/credit-cards/{id}/payments`, `/{paymentId}` | POST/DELETE | No crean gasto; marcan el corte pagado al cubrirlo |
 
 > **Comprobantes (F9)**: el backend acepta `receipt` al crear/editar un gasto y el
 > presenter devuelve `has_receipt` + `receipts[].url`, pero esa URL es una ruta **web**

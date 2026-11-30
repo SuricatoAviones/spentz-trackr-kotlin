@@ -42,6 +42,9 @@ El modo se puede cambiar después en **Ajustes**; cambiar de modo no copia ni bo
 - **Metas de ahorro** con progreso y aportes.
 - **Pagos recurrentes** con recordatorios, pausa y “marcar pagado” (sin crear el
   movimiento).
+- **Tarjetas de crédito** con cortes, abonos, saldo proyectado, disponible y aviso
+  de movimientos en otra moneda; los consumos son gastos normales contra el origen
+  que posee la tarjeta.
 - **Atajos y avisos** (post-v1): atajos del icono (gasto, ingreso, tasas) y
   notificaciones locales de presupuesto y tasa desactualizada, con canales
   separados.
@@ -168,8 +171,8 @@ web sigue en fases post-v1:
 - ~~**F9** Gastos mixtos + comprobantes.~~ ✅ (en `main`, PR #10).
 - ~~**F10a** Widgets W1–W4.~~ ✅ (en `main`, PR #9).
 - ~~**F10b** Atajos + notificaciones.~~ ✅ (en `main`, PR #11).
-- ~~**F11** Recurrentes + metas de ahorro.~~ ✅ (rama `fase/11-recurrentes-metas`).
-- **F12** Tarjetas de crédito.
+- ~~**F11** Recurrentes + metas de ahorro.~~ ✅ (en `main`, PR #12).
+- ~~**F12** Tarjetas de crédito.~~ ✅ (rama `fase/12-tarjetas-credito`).
 - **F13** IA BYOK.
 - **F14** Backup/export/import + sync offline-first.
 

@@ -128,6 +128,17 @@ mensual para categorías, tipo gasto/ingreso al crear). Borrar con gasto/ingreso
 - Detalle con aportes: alta/baja de aportes (monto/moneda/tasa/fecha/nota), progreso
   y cumplimiento automático al llegar al objetivo.
 
+### Tarjetas de crédito (`Ajustes → Planificación → Tarjetas de crédito`)
+- Lista con banco/nombre, próximo corte, saldo proyectado, disponible, % de uso y
+  badge **Estimada** cuando hay movimientos desde el último corte.
+- Formulario: banco, nombre, últimos 4 dígitos, marca, moneda, límite, día de corte
+  y de pago, interés/mínimo informativos, icono/color, activo y nota.
+- Detalle: ciclo vigente, desglose (corte + consumos − abonos), consumos recientes,
+  cortes y abonos. Alta de corte (fecha, saldo, mínimo, tasa en Bs, nota) y de abono
+  (monto, fecha, corte opcional, tasa en Bs, nota); borrado con confirmación.
+- Reglas visibles: los consumos son gastos normales contra el origen de la tarjeta;
+  los abonos no son gastos y el corte se marca pagado al cubrirlo.
+
 ### Ajustes
 - Perfil/estado: remoto → servidor + email ("Sesión: user@x · https://…") con logout;
   local → "Modo local — datos en este teléfono".
