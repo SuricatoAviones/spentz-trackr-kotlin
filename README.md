@@ -39,6 +39,9 @@ El modo se puede cambiar después en **Ajustes**; cambiar de modo no copia ni bo
   estado de cuenta con neto acumulado y export CSV para compartir.
 - **Widgets** (post-v1): registro rápido, resumen del mes, presupuesto y tasas en
   el launcher, con montos ocultables y deep links a la pantalla correcta.
+- **Metas de ahorro** con progreso y aportes.
+- **Pagos recurrentes** con recordatorios, pausa y “marcar pagado” (sin crear el
+  movimiento).
 - **Atajos y avisos** (post-v1): atajos del icono (gasto, ingreso, tasas) y
   notificaciones locales de presupuesto y tasa desactualizada, con canales
   separados.
@@ -165,7 +168,7 @@ web sigue en fases post-v1:
 - ~~**F9** Gastos mixtos + comprobantes.~~ ✅ (en `main`, PR #10).
 - ~~**F10a** Widgets W1–W4.~~ ✅ (en `main`, PR #9).
 - ~~**F10b** Atajos + notificaciones.~~ ✅ (en `main`, PR #11).
-- **F11** Recurrentes + metas de ahorro.
+- ~~**F11** Recurrentes + metas de ahorro.~~ ✅ (rama `fase/11-recurrentes-metas`).
 - **F12** Tarjetas de crédito.
 - **F13** IA BYOK.
 - **F14** Backup/export/import + sync offline-first.

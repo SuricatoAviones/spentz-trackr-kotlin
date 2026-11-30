@@ -65,6 +65,7 @@ class SettingsStore
                         budgetMonth = prefs[BUDGET_ALERT_MONTH],
                         budgetLevel = prefs[BUDGET_ALERT_LEVEL] ?: 0,
                         rateAlertDay = prefs[RATE_ALERT_DAY],
+                        recurringAlertDay = prefs[RECURRING_ALERT_DAY],
                     )
                 }
             }.getOrDefault(NotificationState())
@@ -79,11 +80,14 @@ class SettingsStore
 
         suspend fun recordRateAlert(day: String) = edit { it[RATE_ALERT_DAY] = day }
 
+        suspend fun recordRecurringAlert(day: String) = edit { it[RECURRING_ALERT_DAY] = day }
+
         suspend fun clearNotificationState() =
             edit {
                 it.remove(BUDGET_ALERT_MONTH)
                 it.remove(BUDGET_ALERT_LEVEL)
                 it.remove(RATE_ALERT_DAY)
+                it.remove(RECURRING_ALERT_DAY)
             }
 
         private suspend fun edit(transform: (MutablePreferences) -> Unit) {
@@ -114,6 +118,7 @@ class SettingsStore
             val BUDGET_ALERT_MONTH = stringPreferencesKey("budget_alert_month")
             val BUDGET_ALERT_LEVEL = intPreferencesKey("budget_alert_level")
             val RATE_ALERT_DAY = stringPreferencesKey("rate_alert_day")
+            val RECURRING_ALERT_DAY = stringPreferencesKey("recurring_alert_day")
         }
     }
 
@@ -122,4 +127,5 @@ data class NotificationState(
     val budgetMonth: String? = null,
     val budgetLevel: Int = 0,
     val rateAlertDay: String? = null,
+    val recurringAlertDay: String? = null,
 )

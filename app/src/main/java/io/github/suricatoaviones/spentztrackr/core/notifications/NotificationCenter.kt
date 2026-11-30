@@ -26,9 +26,11 @@ import io.github.suricatoaviones.spentztrackr.widget.WidgetDeepLinks
 object NotificationCenter {
     const val CHANNEL_BUDGET = "budget_alerts"
     const val CHANNEL_RATES = "rate_alerts"
+    const val CHANNEL_RECURRING = "recurring_alerts"
 
     private const val ID_BUDGET = 1001
     private const val ID_RATES = 1002
+    private const val ID_RECURRING = 1003
 
     fun ensureChannels(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -49,6 +51,15 @@ object NotificationCenter {
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
                 description = context.getString(R.string.notification_channel_rates_description)
+            },
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_RECURRING,
+                context.getString(R.string.notification_channel_recurring_name),
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply {
+                description = context.getString(R.string.notification_channel_recurring_description)
             },
         )
     }
@@ -110,6 +121,25 @@ object NotificationCenter {
                 .setContentIntent(pending(context, WidgetDeepLinks.RATES, 8))
                 .build()
         NotificationManagerCompat.from(context).notify(ID_RATES, notification)
+    }
+
+    @SuppressLint("MissingPermission")
+    fun notifyRecurringDue(
+        context: Context,
+        count: Int,
+    ) {
+        if (!canNotify(context)) return
+        val notification =
+            NotificationCompat
+                .Builder(context, CHANNEL_RECURRING)
+                .setSmallIcon(R.drawable.ic_stat_spentz)
+                .setContentTitle(context.getString(R.string.notification_recurring_title))
+                .setContentText(context.getString(R.string.notification_recurring_text, count))
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setAutoCancel(true)
+                .setContentIntent(pending(context, WidgetDeepLinks.RECURRING, 9))
+                .build()
+        NotificationManagerCompat.from(context).notify(ID_RECURRING, notification)
     }
 
     private fun pending(

@@ -14,6 +14,8 @@ Funciones:
 • Widgets en el launcher: registro rápido, resumen del mes, presupuesto y tasas BCV/paralelo.
 • Atajos de app y avisos locales de presupuesto/tasas con canales separados.
 • Categorías de ingreso por defecto y acción “Reiniciar datos locales” en Ajustes.
+• Recordatorios de pagos recurrentes con pausa y “marcar pagado” (sin crear movimiento).
+• Metas de ahorro con aportes, progreso y cumplimiento automático.
 • Ajustes completos: moneda de visualización, tipo de seguimiento, presupuesto, comisiones, tema claro/oscuro, idioma español/inglés y perfil remoto.
 • Sin telemetría, analítica, publicidad ni blobs propietarios. Licencia MIT. Compatible con F-Droid.
 

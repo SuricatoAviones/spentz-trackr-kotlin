@@ -16,7 +16,14 @@ import io.github.suricatoaviones.spentztrackr.data.remote.dto.ManualRateDataDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.ManualRateRequestDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.ProfileRequestDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.RatesDataDto
+import io.github.suricatoaviones.spentztrackr.data.remote.dto.RecurringPaymentDataDto
+import io.github.suricatoaviones.spentztrackr.data.remote.dto.RecurringPaymentRequestDto
+import io.github.suricatoaviones.spentztrackr.data.remote.dto.RecurringPaymentsDataDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.RegisterRequest
+import io.github.suricatoaviones.spentztrackr.data.remote.dto.SavingsContributionRequestDto
+import io.github.suricatoaviones.spentztrackr.data.remote.dto.SavingsGoalDataDto
+import io.github.suricatoaviones.spentztrackr.data.remote.dto.SavingsGoalRequestDto
+import io.github.suricatoaviones.spentztrackr.data.remote.dto.SavingsGoalsDataDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.SourceRequestDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.SourcesListDataDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.StatementDto
@@ -195,4 +202,78 @@ interface SpentzApi {
 
     @POST("rates/sync")
     suspend fun syncRates(): ApiEnvelope<String?>
+
+    // ---------- Recurrentes (F11) ----------
+
+    @GET("recurring-payments")
+    suspend fun listRecurringPayments(
+        @Query("active") active: Boolean? = null,
+        @Query("due") due: Boolean? = null,
+    ): ApiEnvelope<RecurringPaymentsDataDto>
+
+    @GET("recurring-payments/{id}")
+    suspend fun getRecurringPayment(
+        @Path("id") id: Long,
+    ): ApiEnvelope<RecurringPaymentDataDto>
+
+    @POST("recurring-payments")
+    suspend fun createRecurringPayment(
+        @Body request: RecurringPaymentRequestDto,
+    ): ApiEnvelope<IdDto>
+
+    @PUT("recurring-payments/{id}")
+    suspend fun updateRecurringPayment(
+        @Path("id") id: Long,
+        @Body request: RecurringPaymentRequestDto,
+    ): ApiEnvelope<RecurringPaymentDataDto>
+
+    @DELETE("recurring-payments/{id}")
+    suspend fun deleteRecurringPayment(
+        @Path("id") id: Long,
+    ): ApiEnvelope<IdDto>
+
+    @POST("recurring-payments/{id}/pay")
+    suspend fun payRecurringPayment(
+        @Path("id") id: Long,
+    ): ApiEnvelope<RecurringPaymentDataDto>
+
+    // ---------- Metas de ahorro (F11) ----------
+
+    @GET("savings-goals")
+    suspend fun listSavingsGoals(
+        @Query("achieved") achieved: Boolean? = null,
+    ): ApiEnvelope<SavingsGoalsDataDto>
+
+    @GET("savings-goals/{id}")
+    suspend fun getSavingsGoal(
+        @Path("id") id: Long,
+    ): ApiEnvelope<SavingsGoalDataDto>
+
+    @POST("savings-goals")
+    suspend fun createSavingsGoal(
+        @Body request: SavingsGoalRequestDto,
+    ): ApiEnvelope<IdDto>
+
+    @PUT("savings-goals/{id}")
+    suspend fun updateSavingsGoal(
+        @Path("id") id: Long,
+        @Body request: SavingsGoalRequestDto,
+    ): ApiEnvelope<SavingsGoalDataDto>
+
+    @DELETE("savings-goals/{id}")
+    suspend fun deleteSavingsGoal(
+        @Path("id") id: Long,
+    ): ApiEnvelope<IdDto>
+
+    @POST("savings-goals/{id}/contributions")
+    suspend fun createSavingsContribution(
+        @Path("id") id: Long,
+        @Body request: SavingsContributionRequestDto,
+    ): ApiEnvelope<IdDto>
+
+    @DELETE("savings-goals/{goalId}/contributions/{contributionId}")
+    suspend fun deleteSavingsContribution(
+        @Path("goalId") goalId: Long,
+        @Path("contributionId") contributionId: Long,
+    ): ApiEnvelope<IdDto>
 }

@@ -14,6 +14,8 @@ Features:
 • Launcher widgets: quick add, monthly summary, budget and BCV/parallel rates.
 • App shortcuts and local budget/rate alerts with separate channels.
 • Default income categories and a “Reset local data” action in Settings.
+• Recurring payment reminders with pause and “mark paid” (no movement created).
+• Savings goals with contributions, progress and automatic completion.
 • Full settings: display currency, tracking type, budget, commissions, light/dark theme, Spanish/English language and remote profile.
 • No telemetry, analytics, ads or proprietary blobs. MIT licensed. F-Droid friendly.
 

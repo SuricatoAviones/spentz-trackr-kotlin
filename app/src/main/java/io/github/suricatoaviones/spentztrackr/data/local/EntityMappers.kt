@@ -7,6 +7,9 @@ import io.github.suricatoaviones.spentztrackr.data.local.entity.ExpenseEntity
 import io.github.suricatoaviones.spentztrackr.data.local.entity.ExpenseWithItems
 import io.github.suricatoaviones.spentztrackr.data.local.entity.IncomeEntity
 import io.github.suricatoaviones.spentztrackr.data.local.entity.PaymentSourceEntity
+import io.github.suricatoaviones.spentztrackr.data.local.entity.RecurringPaymentEntity
+import io.github.suricatoaviones.spentztrackr.data.local.entity.SavingsContributionEntity
+import io.github.suricatoaviones.spentztrackr.data.local.entity.SavingsGoalWithContributions
 import io.github.suricatoaviones.spentztrackr.domain.model.Category
 import io.github.suricatoaviones.spentztrackr.domain.model.CategoryDraft
 import io.github.suricatoaviones.spentztrackr.domain.model.Expense
@@ -16,6 +19,12 @@ import io.github.suricatoaviones.spentztrackr.domain.model.Income
 import io.github.suricatoaviones.spentztrackr.domain.model.IncomeDraft
 import io.github.suricatoaviones.spentztrackr.domain.model.PaymentSource
 import io.github.suricatoaviones.spentztrackr.domain.model.PaymentSourceDraft
+import io.github.suricatoaviones.spentztrackr.domain.model.RecurringPayment
+import io.github.suricatoaviones.spentztrackr.domain.model.RecurringPaymentDraft
+import io.github.suricatoaviones.spentztrackr.domain.model.SavingsContribution
+import io.github.suricatoaviones.spentztrackr.domain.model.SavingsContributionDraft
+import io.github.suricatoaviones.spentztrackr.domain.model.SavingsGoal
+import io.github.suricatoaviones.spentztrackr.domain.model.SavingsGoalDraft
 import io.github.suricatoaviones.spentztrackr.domain.service.ConversionService
 import kotlinx.datetime.LocalDate
 
@@ -176,6 +185,122 @@ fun PaymentSourceDraft.toEntity(
         icon = icon,
         color = color,
         isSystem = isSystem,
+        createdAt = now,
+        updatedAt = now,
+    )
+
+fun RecurringPaymentEntity.toDomain(): RecurringPayment =
+    RecurringPayment(
+        id = id,
+        name = name,
+        amount = amount.toMoney(),
+        currency = currency,
+        exchangeRate = exchangeRate.toRateOrNull(),
+        usdAmount = usdAmount.toMoney(),
+        usdtAmount = usdtAmount.toMoney(),
+        frequency = frequency,
+        nextDueDate = nextDueDate.let { runCatching { LocalDate.parse(it) }.getOrNull() },
+        lastPaidAt = lastPaidAt?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
+        categoryId = categoryId,
+        icon = icon,
+        color = color,
+        active = active,
+        note = note,
+    )
+
+fun RecurringPaymentDraft.toEntity(
+    frozen: ConversionService.FrozenAmounts,
+    now: Long,
+    id: Long = 0L,
+): RecurringPaymentEntity =
+    RecurringPaymentEntity(
+        id = id,
+        categoryId = categoryId,
+        name = name,
+        amount = amount.toText(),
+        currency = currency,
+        exchangeRate = exchangeRate.toTextOrNull(),
+        usdAmount = frozen.usd.toText(),
+        usdtAmount = frozen.usdt.toText(),
+        frequency = frequency,
+        nextDueDate = nextDueDate.toString(),
+        lastPaidAt = null,
+        icon = icon,
+        color = color,
+        active = active,
+        note = note,
+        createdAt = now,
+        updatedAt = now,
+    )
+
+fun SavingsGoalWithContributions.toDomain(): SavingsGoal {
+    val goal = goal
+    val contributions = contributions.sortedByDescending { it.contributedAt }.map { it.toDomain() }
+    return SavingsGoal(
+        id = goal.id,
+        name = goal.name,
+        targetAmount = goal.targetAmount.toMoney(),
+        currency = goal.currency,
+        exchangeRate = goal.exchangeRate.toRateOrNull(),
+        targetUsdAmount = goal.targetUsdAmount.toMoney(),
+        icon = goal.icon,
+        color = goal.color,
+        deadline = goal.deadline?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
+        note = goal.note,
+        contributions = contributions,
+    )
+}
+
+fun SavingsContributionEntity.toDomain(): SavingsContribution =
+    SavingsContribution(
+        id = id,
+        amount = amount.toMoney(),
+        currency = currency,
+        exchangeRate = exchangeRate.toRateOrNull(),
+        usdAmount = usdAmount.toMoney(),
+        usdtAmount = usdtAmount.toMoney(),
+        incomeId = incomeId,
+        contributedAt = LocalDate.parse(contributedAt),
+        note = note,
+    )
+
+fun SavingsGoalDraft.toEntity(
+    frozenTarget: ConversionService.FrozenAmounts,
+    now: Long,
+    id: Long = 0L,
+): io.github.suricatoaviones.spentztrackr.data.local.entity.SavingsGoalEntity {
+    val goal = this
+    return io.github.suricatoaviones.spentztrackr.data.local.entity.SavingsGoalEntity(
+        id = id,
+        name = goal.name,
+        targetAmount = goal.targetAmount.toText(),
+        currency = goal.currency,
+        exchangeRate = goal.exchangeRate.toTextOrNull(),
+        targetUsdAmount = frozenTarget.usd.toText(),
+        icon = goal.icon,
+        color = goal.color,
+        deadline = goal.deadline?.toString(),
+        note = goal.note,
+        createdAt = now,
+        updatedAt = now,
+    )
+}
+
+fun SavingsContributionDraft.toEntity(
+    goalId: Long,
+    frozen: ConversionService.FrozenAmounts,
+    now: Long,
+): SavingsContributionEntity =
+    SavingsContributionEntity(
+        savingsGoalId = goalId,
+        incomeId = incomeId,
+        amount = amount.toText(),
+        currency = currency,
+        exchangeRate = exchangeRate.toTextOrNull(),
+        usdAmount = frozen.usd.toText(),
+        usdtAmount = frozen.usdt.toText(),
+        contributedAt = contributedAt.toString(),
+        note = note,
         createdAt = now,
         updatedAt = now,
     )

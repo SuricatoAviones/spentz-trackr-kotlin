@@ -19,6 +19,8 @@ object WidgetDeepLinks {
     const val INCOME_NEW = "spentz://income/new"
     const val RATES = "spentz://rates"
     const val SETTINGS = "spentz://settings"
+    const val RECURRING = "spentz://recurring"
+    const val SAVINGS = "spentz://savings"
 
     fun intent(
         context: Context,
@@ -38,6 +40,8 @@ object WidgetDeepLinks {
             deepLink == INCOME_NEW -> WidgetDestination(Routes.incomeForm())
             deepLink == RATES -> WidgetDestination(Routes.RATES)
             deepLink == SETTINGS -> WidgetDestination(Routes.SETTINGS, isTab = true)
+            deepLink == RECURRING -> WidgetDestination(Routes.RECURRING)
+            deepLink == SAVINGS -> WidgetDestination(Routes.SAVINGS)
             deepLink.startsWith("spentz://expense/") ->
                 deepLink.removePrefix("spentz://expense/").toLongOrNull()?.let { WidgetDestination(Routes.expenseDetail(it)) }
             deepLink.startsWith("spentz://income/") ->
