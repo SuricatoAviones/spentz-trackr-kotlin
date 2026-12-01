@@ -21,6 +21,10 @@ interface CreditCardDao {
     @Query("SELECT * FROM credit_cards WHERE id = :id")
     suspend fun findById(id: Long): CreditCardWithRelations?
 
+    @Transaction
+    @Query("SELECT * FROM credit_cards ORDER BY id")
+    suspend fun allWithRelations(): List<CreditCardWithRelations>
+
     @Insert
     suspend fun insert(card: CreditCardEntity): Long
 

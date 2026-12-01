@@ -25,6 +25,9 @@ interface IncomeDao {
     @Query("SELECT * FROM incomes WHERE id = :id")
     suspend fun findById(id: Long): IncomeEntity?
 
+    @Query("SELECT * FROM incomes ORDER BY id")
+    suspend fun all(): List<IncomeEntity>
+
     @Query(
         """
         SELECT * FROM incomes

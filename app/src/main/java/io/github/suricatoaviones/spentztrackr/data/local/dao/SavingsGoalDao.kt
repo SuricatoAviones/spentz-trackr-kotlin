@@ -20,6 +20,10 @@ interface SavingsGoalDao {
     @Query("SELECT * FROM savings_goals WHERE id = :id")
     suspend fun findById(id: Long): SavingsGoalWithContributions?
 
+    @Transaction
+    @Query("SELECT * FROM savings_goals ORDER BY id")
+    suspend fun allWithContributions(): List<SavingsGoalWithContributions>
+
     @Insert
     suspend fun insert(goal: SavingsGoalEntity): Long
 

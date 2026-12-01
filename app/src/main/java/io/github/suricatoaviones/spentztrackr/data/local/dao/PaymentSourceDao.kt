@@ -24,6 +24,9 @@ interface PaymentSourceDao {
     @Query("SELECT * FROM payment_sources ORDER BY name")
     fun observeAll(): Flow<List<PaymentSourceEntity>>
 
+    @Query("SELECT * FROM payment_sources ORDER BY id")
+    suspend fun all(): List<PaymentSourceEntity>
+
     @Query("SELECT * FROM payment_sources WHERE id = :id")
     suspend fun findById(id: Long): PaymentSourceEntity?
 

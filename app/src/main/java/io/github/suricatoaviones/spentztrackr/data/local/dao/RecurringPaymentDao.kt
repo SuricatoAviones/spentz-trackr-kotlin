@@ -18,6 +18,9 @@ interface RecurringPaymentDao {
     @Query("SELECT * FROM recurring_payments WHERE id = :id")
     suspend fun findById(id: Long): RecurringPaymentEntity?
 
+    @Query("SELECT * FROM recurring_payments ORDER BY id")
+    suspend fun all(): List<RecurringPaymentEntity>
+
     @Insert
     suspend fun insert(payment: RecurringPaymentEntity): Long
 

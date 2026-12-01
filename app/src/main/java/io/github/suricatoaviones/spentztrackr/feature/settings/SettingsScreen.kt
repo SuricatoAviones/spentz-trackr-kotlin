@@ -66,6 +66,7 @@ fun SettingsScreen(
     onOpenSavings: () -> Unit,
     onOpenCards: () -> Unit,
     onOpenAi: () -> Unit,
+    onOpenBackup: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -158,6 +159,7 @@ fun SettingsScreen(
                 resetDone = uiState.resetDone,
                 resetError = uiState.resetError,
                 onReset = viewModel::resetLocalData,
+                onOpenBackup = onOpenBackup,
                 onDismissFeedback = viewModel::clearResetFeedback,
             )
 
@@ -303,6 +305,7 @@ private fun DataCard(
     resetDone: Boolean,
     resetError: Boolean,
     onReset: () -> Unit,
+    onOpenBackup: () -> Unit,
     onDismissFeedback: () -> Unit,
 ) {
     var confirm by rememberSaveable { mutableStateOf(false) }
@@ -327,6 +330,12 @@ private fun DataCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+            OutlinedButton(
+                onClick = onOpenBackup,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.settings_open_backup))
             }
             OutlinedButton(
                 onClick = {

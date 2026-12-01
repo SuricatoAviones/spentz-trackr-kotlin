@@ -635,4 +635,32 @@
     <string name="ai_import_row_incomplete">Missing date or currency: cannot import.</string>
     <string name="ai_error_max_files">You can send up to 5 files.</string>
     <string name="ai_error_upload_failed">Some file could not be prepared.</string>
+
+    <!-- Local backups (Phase 14a) -->
+    <string name="settings_backup_title">Backups</string>
+    <string name="settings_open_backup">Export or restore backup</string>
+    <string name="backup_title">Backups</string>
+    <string name="backup_intro">Create a ZIP with your local data: versioned JSON, readable CSV and receipts. Restore it on this phone or a clean one.</string>
+    <string name="backup_scope">What to include</string>
+    <string name="backup_scope_all">Everything</string>
+    <string name="backup_scope_movements">Movements only</string>
+    <string name="backup_export">Export backup (.zip)</string>
+    <string name="backup_import">Restore backup (.zip)</string>
+    <string name="backup_export_done">Backup created</string>
+    <string name="backup_import_done">Backup restored</string>
+    <string name="backup_counts">%1$d expenses, %2$d incomes and %3$d receipts (%4$d bytes).</string>
+    <string name="backup_counts_import">%1$d expenses, %2$d incomes and %3$d receipts restored.</string>
+    <string name="backup_local_only_title">Only available in local mode</string>
+    <string name="backup_local_only_body">In remote mode the data lives on your server. Use the instance backup or switch to local mode to export this phone.</string>
+    <string name="backup_privacy">The backup does not include the session, token, server URL or AI keys. Keep it somewhere safe: it contains all your finances.</string>
+    <string name="backup_import_confirm_title">Restore this backup?</string>
+    <string name="backup_import_confirm_text">Current local data will be replaced by the ZIP contents. Remote data is not touched. This cannot be undone.</string>
+    <string name="backup_import_confirm">Restore</string>
+    <string name="backup_error_format">The file is not a Spentz Trackr backup.</string>
+    <string name="backup_error_version">The backup is from a newer version and cannot be restored here.</string>
+    <string name="backup_error_mode">The backup belongs to another mode or does not match this phone.</string>
+    <string name="backup_error_corrupted">The backup is damaged or incomplete.</string>
+    <string name="backup_error_empty">The file is empty.</string>
+    <string name="backup_error_too_large">The backup exceeds the maximum supported size.</string>
+    <string name="backup_error_io">The file could not be read or written.</string>
 </resources>

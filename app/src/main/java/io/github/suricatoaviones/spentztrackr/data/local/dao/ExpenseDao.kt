@@ -53,6 +53,10 @@ interface ExpenseDao {
     fun observeForCards(): Flow<List<ExpenseEntity>>
 
     @Transaction
+    @Query("SELECT * FROM expenses ORDER BY id")
+    suspend fun allWithItems(): List<ExpenseWithItems>
+
+    @Transaction
     @Query("SELECT * FROM expenses WHERE id = :id")
     suspend fun findWithItems(id: Long): ExpenseWithItems?
 

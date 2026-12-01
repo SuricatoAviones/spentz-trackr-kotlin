@@ -635,4 +635,32 @@
     <string name="ai_import_row_incomplete">Sin fecha o moneda: no se puede importar.</string>
     <string name="ai_error_max_files">Puedes enviar hasta 5 archivos.</string>
     <string name="ai_error_upload_failed">No se pudo preparar algún archivo.</string>
+
+    <!-- Copias de seguridad locales (Fase 14a) -->
+    <string name="settings_backup_title">Copias de seguridad</string>
+    <string name="settings_open_backup">Exportar o restaurar copia</string>
+    <string name="backup_title">Copias de seguridad</string>
+    <string name="backup_intro">Crea un ZIP con tus datos locales: JSON versionado, CSV legible y comprobantes. Puedes restaurarlo en este teléfono o en uno limpio.</string>
+    <string name="backup_scope">Qué incluir</string>
+    <string name="backup_scope_all">Todo</string>
+    <string name="backup_scope_movements">Solo movimientos</string>
+    <string name="backup_export">Exportar copia (.zip)</string>
+    <string name="backup_import">Restaurar copia (.zip)</string>
+    <string name="backup_export_done">Copia creada</string>
+    <string name="backup_import_done">Copia restaurada</string>
+    <string name="backup_counts">%1$d gastos, %2$d ingresos y %3$d comprobantes (%4$d bytes).</string>
+    <string name="backup_counts_import">%1$d gastos, %2$d ingresos y %3$d comprobantes restaurados.</string>
+    <string name="backup_local_only_title">Solo disponible en modo local</string>
+    <string name="backup_local_only_body">En modo remoto los datos viven en tu servidor. Usa la copia de seguridad de la instancia o cambia a modo local para exportar este teléfono.</string>
+    <string name="backup_privacy">La copia no incluye la sesión, el token, la URL del servidor ni claves de IA. Guárdala en un lugar seguro: contiene todas tus finanzas.</string>
+    <string name="backup_import_confirm_title">¿Restaurar esta copia?</string>
+    <string name="backup_import_confirm_text">Se reemplazarán los datos locales actuales por los del ZIP. Los datos remotos no se tocan. Esta acción no se puede deshacer.</string>
+    <string name="backup_import_confirm">Restaurar</string>
+    <string name="backup_error_format">El archivo no es una copia de Spentz Trackr.</string>
+    <string name="backup_error_version">La copia es de una versión más nueva y no se puede restaurar aquí.</string>
+    <string name="backup_error_mode">La copia es de otro modo o no corresponde a este teléfono.</string>
+    <string name="backup_error_corrupted">La copia está dañada o incompleta.</string>
+    <string name="backup_error_empty">El archivo está vacío.</string>
+    <string name="backup_error_too_large">La copia supera el tamaño máximo admitido.</string>
+    <string name="backup_error_io">No se pudo leer o escribir el archivo.</string>
 </resources>
