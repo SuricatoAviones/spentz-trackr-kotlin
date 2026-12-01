@@ -35,8 +35,11 @@ class IncomeDetailViewModel
         private val _uiState = MutableStateFlow(IncomeDetailUiState())
         val uiState: StateFlow<IncomeDetailUiState> = _uiState.asStateFlow()
 
-        fun load(id: Long) {
-            if (!_uiState.value.loading) return
+        fun load(
+            id: Long,
+            force: Boolean = false,
+        ) {
+            if (!force && !_uiState.value.loading) return
             viewModelScope.launch {
                 try {
                     val income = incomes.find(id)

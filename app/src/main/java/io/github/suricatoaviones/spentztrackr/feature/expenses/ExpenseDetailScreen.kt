@@ -38,6 +38,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.suricatoaviones.spentztrackr.R
 import io.github.suricatoaviones.spentztrackr.core.money.CurrencyCode
@@ -61,6 +63,7 @@ fun ExpenseDetailScreen(
     var confirmDelete by remember { mutableStateOf(false) }
 
     LaunchedEffect(expenseId) { viewModel.load(expenseId) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.load(expenseId, force = true) }
     LaunchedEffect(uiState.deleted) { if (uiState.deleted) onBack() }
 
     Surface(modifier = modifier.fillMaxSize()) {
