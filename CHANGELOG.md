@@ -15,6 +15,8 @@ y [SemVer](https://semver.org/lang/es/).
 - Política de conflicto documentada (ADR-A16): el servidor manda para filas ya
   sincronizadas. Editar/borrar sin red filas existentes, adjuntos, recurrentes,
   metas, tarjetas e informes siguen siendo online-only en esta entrega.
+  Si se pierde la respuesta de un `POST` ya aplicado, el reintento puede duplicar
+  hasta que el backend exponga idempotencia.
 
 ## [1.6.0] — 2026-11-30
 

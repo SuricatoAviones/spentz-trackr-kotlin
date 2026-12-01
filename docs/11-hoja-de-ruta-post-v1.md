@@ -300,6 +300,8 @@ del código; `pay` no crea gasto).
 
 - Editar/borrar sin red filas ya sincronizadas, tombstones y sync incremental.
 - Adjuntos/comprobantes remotos, recurrentes, metas, tarjetas e informes offline.
+- Idempotencia en el backend para evitar duplicados si se pierde la respuesta de
+  un `POST` que el servidor ya aplicó.
 - Resolución de conflictos por campo y pruebas de integración con backend real.
 
 **Criterios de salida**
