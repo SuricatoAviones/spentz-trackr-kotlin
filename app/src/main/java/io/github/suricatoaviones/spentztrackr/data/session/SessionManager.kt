@@ -10,6 +10,7 @@ import io.github.suricatoaviones.spentztrackr.data.remote.dto.LoginRequest
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.RegisterRequest
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.UserDto
 import io.github.suricatoaviones.spentztrackr.data.settings.SettingsStore
+import io.github.suricatoaviones.spentztrackr.data.sync.SyncManager
 import io.github.suricatoaviones.spentztrackr.data.token.TokenStore
 import io.github.suricatoaviones.spentztrackr.domain.model.AppMode
 import io.github.suricatoaviones.spentztrackr.domain.model.AppSettings
@@ -36,6 +37,7 @@ class SessionManager
         private val api: SpentzApi,
         private val localInitializer: LocalInitializer,
         private val apiErrors: ApiErrorMapper,
+        private val sync: SyncManager,
     ) {
         val settingsFlow: Flow<AppSettings> get() = settings.settings
 
@@ -117,16 +119,22 @@ class SessionManager
             tokens.clear()
             settings.clearServer()
             settings.setMode(AppMode.LOCAL)
+            sync.clearCache()
         }
 
         private suspend fun connect(
             url: String,
             call: suspend () -> io.github.suricatoaviones.spentztrackr.data.remote.dto.ApiEnvelope<AuthTokenData>,
         ): LoginOutcome {
+            val previous = settings.snapshot()
             settings.setServer(url, "")
             return try {
                 val response = call()
                 val data = response.data ?: return LoginOutcome.Failure(ApiError.Unexpected(IllegalStateException("Respuesta sin data")))
+                val changedAccount =
+                    (previous.serverUrl != null && previous.serverUrl != url) ||
+                        (previous.serverEmail != null && previous.serverEmail != data.user.email)
+                if (changedAccount) sync.clearCache()
                 tokens.save(data.token)
                 settings.setServer(url, data.user.email)
                 settings.setMode(AppMode.REMOTE)

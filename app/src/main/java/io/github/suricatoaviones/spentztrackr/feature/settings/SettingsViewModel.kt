@@ -8,6 +8,7 @@ import io.github.suricatoaviones.spentztrackr.data.local.LocalDataResetter
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.UserDto
 import io.github.suricatoaviones.spentztrackr.data.session.SessionManager
 import io.github.suricatoaviones.spentztrackr.data.settings.SettingsStore
+import io.github.suricatoaviones.spentztrackr.data.sync.SyncStatusStore
 import io.github.suricatoaviones.spentztrackr.data.widget.WidgetRefreshScheduler
 import io.github.suricatoaviones.spentztrackr.domain.model.AppLanguage
 import io.github.suricatoaviones.spentztrackr.domain.model.AppMode
@@ -43,6 +44,7 @@ data class SettingsUiState(
     val resetting: Boolean = false,
     val resetDone: Boolean = false,
     val resetError: Boolean = false,
+    val pendingSync: Int = 0,
 )
 
 /**
@@ -59,6 +61,7 @@ class SettingsViewModel
         private val settings: SettingsStore,
         private val widgetRefresh: WidgetRefreshScheduler,
         private val dataResetter: LocalDataResetter,
+        syncStatus: SyncStatusStore,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(SettingsUiState())
         val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
@@ -92,6 +95,11 @@ class SettingsViewModel
                     .collect { prefs ->
                         _uiState.update { it.copy(preferences = prefs) }
                     }
+            }
+            viewModelScope.launch {
+                syncStatus.status.collect { status ->
+                    _uiState.update { it.copy(pendingSync = status.pending) }
+                }
             }
         }
 

@@ -663,4 +663,20 @@
     <string name="backup_error_empty">The file is empty.</string>
     <string name="backup_error_too_large">The backup exceeds the maximum supported size.</string>
     <string name="backup_error_io">The file could not be read or written.</string>
+
+    <!-- Remote sync (Phase 14b) -->
+    <string name="sync_title">Remote sync</string>
+    <string name="sync_local_only">Remote mode only.</string>
+    <string name="sync_pending_none">Everything is synced.</string>
+    <string name="sync_pending_one">1 change pending upload.</string>
+    <string name="sync_pending">%1$d changes pending upload.</string>
+    <string name="sync_last">Last sync: %1$s</string>
+    <string name="sync_never">Not synced yet.</string>
+    <string name="sync_offline">No connection. It will retry when the network returns.</string>
+    <string name="sync_error">Error: %1$s</string>
+    <string name="sync_now">Sync now</string>
+    <string name="settings_logout_confirm_title">Unsynced changes</string>
+    <string name="settings_logout_confirm_text">%1$d changes have not been uploaded. They will be lost if you sign out.</string>
+    <string name="settings_logout_confirm_text_one">1 change has not been uploaded. It will be lost if you sign out.</string>
+    <string name="settings_logout_confirm">Sign out</string>
 </resources>
