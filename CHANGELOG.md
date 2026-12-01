@@ -3,6 +3,19 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y [SemVer](https://semver.org/lang/es/).
 
+## [Unreleased]
+
+### Añadido
+
+- **Edición y borrado offline de movimientos** (F15): gastos e ingresos ya
+  sincronizados se pueden editar o borrar sin red. La caché se actualiza al
+  instante y la cola envía `PUT`/`DELETE` al reconectar, coalesciendo ediciones y
+  borrados. Un `DELETE` 404 se considera idempotente; el refresco conserva los
+  cambios pendientes y no resucita filas borradas.
+- Room v7 migra los tipos de operación antiguos; detalle de gasto/ingreso
+  cache-first y recarga al volver de editar; formularios limitan la espera de tasas
+  y los 5xx se tratan como fallo transitorio.
+
 ## [1.7.0] — 2026-11-30
 
 Sync offline-first en modo remoto (núcleo).

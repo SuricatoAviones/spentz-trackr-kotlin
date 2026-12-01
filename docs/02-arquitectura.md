@@ -219,26 +219,34 @@ se ofrece IA: la app sigue 100% offline y no hay una segunda implementación de 
 superficie de fuga y una sola política de privacidad. Reevaluar IA local con
 consentimiento explícito en una fase posterior si hay demanda real.
 
-### ADR-A16 — Caché remota offline-first con cola de solo alta
+### ADR-A16 — Caché remota offline-first con cola de movimientos
 El modo remoto mantiene una caché Room propia (`spentz-remote-cache.db`, mismo
 esquema que `SpentzDatabase`) separada del `spentz.db` local; nunca se mezclan. Las
-pantallas leen primero de Room y, si el último refresco tiene más de dos minutos,
-piden un refresco en segundo plano. WorkManager (`remote-sync`) espera a tener red
-y reintenta con backoff exponencial.
+pantallas leen primero de Room y, si el último intento de refresco tiene más de dos
+minutos, piden un refresco en segundo plano. WorkManager (`remote-sync`) espera a
+tener red y reintenta con backoff exponencial.
 
-Las escrituras sin red de esta entrega son **solo altas de gastos e ingresos**:
-la fila vive con un id negativo en la caché y un payload JSON en `pending_sync`.
-Al sincronizar se hace `POST`, se borra la fila temporal y se refresca la caché
-completa; el servidor manda sobre los ids y los montos congelados definitivos.
-Los ids temporales se calculan con `MIN(id) - 1`, así que sobreviven reinicios y
-no chocan entre procesos.
+La cola `pending_sync` cubre **altas, ediciones y borrados de gastos e ingresos**.
+`tempId` es negativo para un alta (fila temporal) y positivo para una edición o
+borrado de una fila ya sincronizada. Las altas hacen `POST`, las ediciones `PUT` y
+los borrados `DELETE`; después se refresca la caché. Los ids temporales se calculan
+con `MIN(id) - 1`, así que sobreviven reinicios y no chocan entre procesos.
 
-*Política de conflicto*: el servidor gana para filas ya sincronizadas. Editar o
-borrar una fila existente sin red, adjuntos/comprobantes remotos, recurrentes,
-metas, tarjetas e informes siguen siendo online-only y muestran el error normal.
-Tombstones, sincronización incremental y resolución de conflictos por campo quedan
-para una fase posterior. Al cerrar sesión o cambiar de cuenta se borra la caché
-remota y la cola (con aviso si hay cambios sin enviar).
+*Coalescencia*: editar una fila temporal actualiza el payload del alta; editar una
+fila sincronizada reemplaza la edición pendiente; borrar una fila sincronizada
+descarta su edición pendiente y encola el borrado; borrar una temporal elimina el
+alta. El refresco conserva las filas con edición pendiente y excluye las que tienen
+un borrado pendiente, para que la UI optimista no parpadee ni resucite filas.
+
+*Política de conflicto*: el backend no expone versión/ETag, así que una edición
+offline es **last-write-wins** al llegar. Si el servidor responde 404 a una edición,
+la fila ya no existe y gana el servidor (se elimina de la caché); un `DELETE` 404 se
+considera éxito idempotente. Los rechazos de validación dejan la operación en la
+cola con error visible y no se refresca para no pisar el cambio local. Adjuntos,
+recurrentes, metas, tarjetas e informes siguen siendo online-only. Tombstones
+explícitos, sincronización incremental, idempotencia de `POST` y resolución de
+conflictos por campo quedan para una fase posterior. Al cerrar sesión o cambiar de
+cuenta se borra la caché remota y la cola (con aviso si hay cambios sin enviar).
 
 ## Estrategia de pruebas
 

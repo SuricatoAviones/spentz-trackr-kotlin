@@ -185,6 +185,8 @@ en fases post-v1:
 - ~~**F14b** Sync offline-first (núcleo: caché Room + cola de altas).~~ ✅
   (en `main`, PR #16; edición/borrado offline, adjuntos y sync incremental quedan
   pendientes).
+- ~~**F15** Sync offline-first: edición y borrado de movimientos.~~ ✅
+  (conflictos por campo, adjuntos e idempotencia del backend quedan pendientes).
 
 Detalle de alcance, dependencias del backend y criterios de salida en
 [`docs/11-hoja-de-ruta-post-v1.md`](docs/11-hoja-de-ruta-post-v1.md); diseño de
