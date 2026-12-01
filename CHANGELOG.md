@@ -5,6 +5,20 @@ y [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-11-30
+
+Asistente de IA BYOK y corrección de red.
+
+### Añadido
+
+- **Asistente de IA** (F13, solo remoto): configuración de proveedor/modelo/clave
+  (la clave se queda cifrada en el servidor), prueba de conexión, chat con
+  propuestas de gasto que requieren confirmación, lectura de facturas/PDF a
+  borrador editable y análisis/importación de estados de cuenta con filas
+  revisables.
+- **Corrección de red**: el cliente ahora compone el prefijo `/api/v1` sobre la URL
+  raíz guardada, como ya documentaba `docs/05`.
+
 ## [1.4.0] — 2026-11-30
 
 Pagos recurrentes, metas de ahorro y tarjetas de crédito.
@@ -26,13 +40,6 @@ Pagos recurrentes, metas de ahorro y tarjetas de crédito.
 - Migración Room v4→v5 (`credit_cards`, `credit_card_statements`,
   `credit_card_payments`), repositorios local/remoto y pantallas accesibles desde
   Ajustes → Planificación → Tarjetas de crédito.
-- **Asistente de IA** (F13, solo remoto): configuración de proveedor/modelo/clave
-  (la clave se queda cifrada en el servidor), prueba de conexión, chat con
-  propuestas de gasto que requieren confirmación, lectura de facturas/PDF a
-  borrador editable y análisis/importación de estados de cuenta con filas
-  revisables.
-- **Corrección de red**: el cliente ahora compone el prefijo `/api/v1` sobre la URL
-  raíz guardada, como ya documentaba `docs/05`.
 
 ## [1.3.0] — 2026-11-28
 

@@ -387,7 +387,7 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
       obligatoria en Bs y fechas no futuras.
 - [x] Strings ES/EN, tests (`CreditCardCycleTest`) y documentación.
 
-### F13 — IA BYOK ✅ _completada (2026-11-30, rama `fase/13-ia-byok`)_
+### F13 — IA BYOK ✅ _completada (2026-11-30, en `main`, PR #14)_
 
 > Verificado localmente: `assembleDebug`, `assembleRelease`, `test`, `ktlintCheck`
 > y `lint`. En emulador API 37 y un servidor mock: conexión remota con el prefijo

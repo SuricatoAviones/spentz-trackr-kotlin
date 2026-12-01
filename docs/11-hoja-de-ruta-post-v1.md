@@ -219,7 +219,7 @@ del código; `pay` no crea gasto).
 
 **Complejidad**: L. **Riesgo**: modelo de saldo híbrido; leer ADR antes de codear.
 
-### Fase 13 — IA BYOK ✅ _completada (2026-11-30, rama `fase/13-ia-byok`)_
+### Fase 13 — IA BYOK ✅ _completada (2026-11-30, en `main`, PR #14)_
 
 **Objetivo**: asistente con la clave del usuario, sin telemetría.
 
