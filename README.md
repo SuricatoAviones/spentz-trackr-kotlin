@@ -189,6 +189,10 @@ en fases post-v1:
   (en `main`, PR #17; conflictos por campo, adjuntos e idempotencia del backend
   quedan pendientes).
 
+El backlog pendiente posterior a F15 está priorizado en la sección
+“Pendiente tras F15” de [`docs/11-hoja-de-ruta-post-v1.md`](docs/11-hoja-de-ruta-post-v1.md)
+y en el tablero [`docs/08-backlog-tareas.md`](docs/08-backlog-tareas.md).
+
 Detalle de alcance, dependencias del backend y criterios de salida en
 [`docs/11-hoja-de-ruta-post-v1.md`](docs/11-hoja-de-ruta-post-v1.md); diseño de
 widgets en [`docs/12-widgets.md`](docs/12-widgets.md).

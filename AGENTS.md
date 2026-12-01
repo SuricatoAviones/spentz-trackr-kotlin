@@ -160,8 +160,12 @@ El bytecode target es Java 17 (compatible con CI y cualquier JDK 17+).
   (Sync offline-first: caché remota y cola de altas).
 - **Release v1.8.0**: tag y GitHub Release con APK firmado + checksum
   (Sync offline-first: edición y borrado).
-- **Siguiente**: conflictos por campo/ETag, tombstones, adjuntos, recurrentes/
-  metas/tarjetas offline e idempotencia del backend;
+- **Siguiente**: backlog post-F15 documentado en
+  [`docs/11`](docs/11-hoja-de-ruta-post-v1.md) (sección “Pendiente tras F15”) y en
+  [`docs/08`](docs/08-backlog-tareas.md). Recomendado: F16 de versionado/conflictos
+  si el backend expone ETag/versión e idempotencia; si no, F16 de recurrentes y
+  metas offline. Después: comprobantes remotos, tests de migración/integración y
+  quick wins;
   hoja de ruta en [`docs/11-hoja-de-ruta-post-v1.md`](docs/11-hoja-de-ruta-post-v1.md),
   diseño de widgets en [`docs/12-widgets.md`](docs/12-widgets.md) y tablero en
   `docs/08`.

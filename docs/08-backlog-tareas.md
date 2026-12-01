@@ -491,11 +491,52 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
 | **F12** ✅ | Tarjetas de crédito | L | Origen propio, cortes/abonos y saldo híbrido |
 | **F13** ✅ | IA BYOK | L | Solo remoto; chat, facturas y estado de cuenta con confirmación |
 | **F14a** ✅ | Backup/export/import local | M | ZIP JSON+CSV+comprobantes; restauración versionada |
-| **F14b** ✅ | Sync offline-first (núcleo) | L | Caché Room + cola de altas |
+| **F14b** ✅ | Sync offline-first (núcleo) | L | Caché Room + cola; F15 añade edición/borrado |
 | **F15** ✅ | Sync offline-first: edición y borrado | M | Cola update/delete y refresco seguro; conflictos por campo pendientes |
 | Quick win | Atajos de app, share target, biométrico | S | Ver `11` |
 | Quick win | Frecuencia de tasas, dynamic color, tablets | S/M | Ver `11` |
 | Post-v1 | Multi-perfil local | M | Solo si usuarios reales lo piden |
+
+## Pendiente post-F15 (cierre 2026-12-01)
+
+> Estado: `main` en **v1.8.0**, PR #17 mergeado, CI verde y 128 tests. Detalle,
+> dependencias y orden recomendado en la sección “Pendiente tras F15” de
+> [`11-hoja-de-ruta-post-v1.md`](11-hoja-de-ruta-post-v1.md). Nada de esto bloquea
+> la v1.8.0.
+
+### P1 — Sync y backend
+
+- [ ] Versionado/ETag en gastos e ingresos + `If-Match`/`409` y merge por campo.
+- [ ] `Idempotency-Key` por alta en `pending_sync` (Room v8) y deduplicación backend.
+- [ ] Política de reintentos 4xx: descartar/reabrir borrador en vez de reintentar sin fin.
+- [ ] Delta sync (`updated_since`, ids borrados), paginación y tombstones con TTL.
+- [ ] Refresco parcial por endpoint (catálogos/gastos/ingresos independientes).
+- [ ] Migration tests Room y suite de integración contra backend real/Testcontainers.
+
+### P2 — Cobertura offline
+
+- [ ] Recurrentes: CRUD y `pay` sin red.
+- [ ] Metas de ahorro y aportes offline.
+- [ ] Tarjetas de crédito, cortes y abonos offline.
+- [ ] Reportes, estado de cuenta y CSV desde caché remota.
+- [ ] Comprobantes remotos (subida multipart + descarga API autenticada).
+- [ ] Widgets en remoto (diseño en `12-widgets.md`).
+- [ ] IA: sigue solo remota por ADR-A15, no se planea offline.
+
+### P2 — Calidad y deuda técnica
+
+- [ ] Probar en dispositivo físico y matriz de APIs (hoy emulador API 37 + mock).
+- [ ] CI con emulador para `connectedDebugAndroidTest` y flujos de sync.
+- [ ] Retirar `fallbackToDestructiveMigration` cuando haya cobertura de migraciones.
+- [ ] Baseline profiles/startup, tablets/plegables y dynamic color.
+- [ ] Bloqueo biométrico, share target y enlaces de “Acerca de”.
+- [ ] Revisar metadata F-Droid/fastlane en cada release.
+
+### P3 — Quick wins
+
+- [ ] Atajos de app, share target, biométrico.
+- [ ] Frecuencia de tasas, dynamic color, tablets.
+- [ ] Tests de captura y enlaces de “Acerca de”.
 
 ## Deudas técnicas / verificaciones contra el backend
 

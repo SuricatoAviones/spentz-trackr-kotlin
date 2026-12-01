@@ -298,7 +298,8 @@ del código; `pay` no crea gasto).
 
 **Pendiente para una fase posterior**
 
-- Editar/borrar sin red filas ya sincronizadas, tombstones y sync incremental.
+- **Resuelto en F15**: editar y borrar sin red filas ya sincronizadas.
+- Tombstones explícitos y sync incremental.
 - Adjuntos/comprobantes remotos, recurrentes, metas, tarjetas e informes offline.
 - Idempotencia en el backend para evitar duplicados si se pierde la respuesta de
   un `POST` que el servidor ya aplicó.
@@ -350,6 +351,79 @@ como proyecto aparte. **Riesgo**: IDs, conflictos y tamaño de la caché.
 - [x] La cola coalesce operaciones y los errores quedan visibles en Ajustes.
 
 **Complejidad**: M. **Riesgo**: conflictos entre dispositivos sin versionado.
+
+## Pendiente tras F15 (cierre de sesión 2026-12-01)
+
+**Estado**: `main` en **v1.8.0** (tag y release), PR #17 mergeado, CI en verde y
+128 tests JVM. El modo remoto ya cubre lectura, alta, edición y borrado de
+gastos/ingresos con caché Room y cola offline. Nada de lo siguiente bloquea la
+v1.8.0; es el backlog para las próximas sesiones, en orden recomendado.
+
+### P1 — Sync y conflictos
+
+- **Versionado/ETag**: el backend debe exponer `updated_at`/`version` en gastos e
+  ingresos. El cliente enviará `If-Match` (o versión) y resolverá `409` con merge
+  por campo o elección explícita. Hoy la edición offline es *last-write-wins*.
+- **Idempotencia de `POST`**: guardar una `Idempotency-Key` por alta en
+  `pending_sync` (Room v8), reutilizarla en reintentos y que el backend deduplique.
+  Evita duplicados si se pierde la respuesta de un alta ya aplicada.
+- **Reintentos 4xx**: distinguir error permanente de fallo transitorio; no reintentar
+  indefinidamente con WorkManager. Añadir acción para descartar la operación o
+  reabrir el borrador con el payload.
+- **Tombstones y delta sync**: `updated_since` + ids borrados + paginación en el
+  backend; reconciliación incremental en el cliente y tombstones con TTL. Hoy se
+  refresca la lista completa y los borrados se filtran mientras están en cola.
+- **Refresco parcial**: un endpoint que falla cancela todo el refresco; separar
+  catálogos, gastos e ingresos para que un fallo no bloquee el resto.
+- **Pruebas de integración**: Room migration tests (v5→v6→v7→…), tests de DAO para
+  coalescencia/refresco y una suite contra un backend real o Testcontainers.
+
+### P1 — Dependencias del backend
+
+- `updated_at`/`version`/`ETag` en movimientos y `If-Match` en `PUT`.
+- `Idempotency-Key` en `POST /expenses` e `POST /incomes`.
+- Delta sync (`updated_since`, ids borrados) y paginación de listados.
+- Subida multipart de comprobantes y ruta API autenticada de descarga (`receipts[].url`
+  hoy apunta a la web con sesión).
+- Exponer comisiones, presupuesto y moneda de visualización en `auth/me`/
+  `PUT /user/profile` para que la web y Android compartan ajustes.
+
+### P2 — Cobertura offline pendiente
+
+- Recurrentes: crear/editar/pausar/borrar y `pay` sin red (fechas y conflictos).
+- Metas de ahorro y aportes offline.
+- Tarjetas de crédito, cortes y abonos offline.
+- Reportes, estado de cuenta y CSV desde caché remota (hoy son online-only).
+- Comprobantes remotos (bloqueados por la ruta de descarga autenticada).
+- Widgets en remoto (hoy último snapshot local; ver `12-widgets.md`).
+- La IA sigue siendo solo remota por ADR-A15; no se planea offline.
+
+### P2 — Calidad y deuda técnica
+
+- Probar en dispositivo físico y matriz de APIs; hoy la verificación es emulador
+  API 37 + mock.
+- CI con emulador para `connectedDebugAndroidTest`, migraciones Room y flujos de
+  sync reales.
+- Retirar `fallbackToDestructiveMigration` cuando las migraciones publicadas estén
+  cubiertas por tests.
+- Baseline profiles/startup, tablets/plegables (`WindowSizeClass`) y dynamic color.
+- Bloqueo biométrico, share target y enlaces de “Acerca de”.
+- Revisar metadata F-Droid/fastlane en cada release.
+
+### P3 — Quick wins
+
+Ver la tabla de [quick wins](#quick-wins-no-son-fases-completas): atajos, share
+target, biométrico, frecuencia de tasas, dynamic color, tablets, baseline profiles,
+tests de captura y enlaces de “Acerca de”.
+
+### Orden sugerido para la próxima fase
+
+1. **F16 — Conflictos y versionado** si el backend puede exponer versión/ETag e
+   idempotencia en esta iteración. Es el riesgo real del sync multi-dispositivo.
+2. Si el backend no cambia, **F16 — Recurrentes y metas offline**, que reutiliza la
+   cola y la caché ya existentes.
+3. **F17 — Comprobantes remotos** cuando exista subida/descarga autenticada.
+4. En paralelo, tests de migración/integración y los quick wins de menor riesgo.
 
 ## Quick wins (no son fases completas)
 
