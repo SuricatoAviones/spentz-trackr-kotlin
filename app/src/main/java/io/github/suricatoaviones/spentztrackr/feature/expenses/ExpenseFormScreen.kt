@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -73,6 +74,8 @@ import io.github.suricatoaviones.spentztrackr.core.money.CurrencyCode
 import io.github.suricatoaviones.spentztrackr.core.money.PaymentMethod
 import io.github.suricatoaviones.spentztrackr.core.util.DateText
 import io.github.suricatoaviones.spentztrackr.core.util.ReceiptFiles
+import io.github.suricatoaviones.spentztrackr.feature.ai.AiErrorCard
+import io.github.suricatoaviones.spentztrackr.feature.ai.aiWarningText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.Instant
@@ -137,6 +140,8 @@ private fun FormContent(
     ) {
         AmountField(uiState, viewModel)
 
+        AiScanSection(uiState, viewModel)
+
         CurrencySelector(uiState, viewModel)
 
         AnimatedVisibility(visible = uiState.currency == CurrencyCode.VES) {
@@ -188,6 +193,68 @@ private fun AmountField(
                 .fillMaxWidth()
                 .testTag(ExpenseFormTags.AMOUNT),
     )
+}
+
+@Composable
+private fun AiScanSection(
+    uiState: ExpenseFormUiState,
+    viewModel: ExpenseFormViewModel,
+) {
+    if (!uiState.aiAvailable && !uiState.aiDraftApplied) return
+
+    val picker =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            uri?.let(viewModel::scanReceipt)
+        }
+
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (uiState.aiAvailable) {
+            OutlinedButton(
+                onClick = { picker.launch(arrayOf("image/*", "application/pdf")) },
+                enabled = !uiState.aiScanning,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                if (uiState.aiScanning) {
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    Text(
+                        text = stringResource(R.string.ai_scanning),
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
+                } else {
+                    Icon(Icons.Filled.AutoAwesome, contentDescription = null)
+                    Text(
+                        text = stringResource(R.string.ai_scan_receipt),
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
+                }
+            }
+            Text(
+                text = stringResource(R.string.ai_scan_privacy),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (uiState.aiDraftApplied) {
+            Text(
+                text = stringResource(R.string.ai_draft_applied),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        uiState.aiWarnings.forEach { warning ->
+            Row {
+                Text("• ", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
+                Text(
+                    text = aiWarningText(warning),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.tertiary,
+                )
+            }
+        }
+        uiState.aiError?.let { error ->
+            AiErrorCard(error = error, onDismiss = viewModel::dismissAiError)
+        }
+    }
 }
 
 @Composable

@@ -9,8 +9,13 @@ import io.github.suricatoaviones.spentztrackr.core.money.Money
 import io.github.suricatoaviones.spentztrackr.core.money.PaymentMethod
 import io.github.suricatoaviones.spentztrackr.core.money.Rate
 import io.github.suricatoaviones.spentztrackr.core.money.RateProvider
+import io.github.suricatoaviones.spentztrackr.data.local.AiExpenseHandoff
+import io.github.suricatoaviones.spentztrackr.data.local.AiFileStager
 import io.github.suricatoaviones.spentztrackr.data.local.ReceiptStore
 import io.github.suricatoaviones.spentztrackr.data.settings.SettingsStore
+import io.github.suricatoaviones.spentztrackr.domain.model.AiException
+import io.github.suricatoaviones.spentztrackr.domain.model.AiExpensePrefill
+import io.github.suricatoaviones.spentztrackr.domain.model.AiReceiptDraft
 import io.github.suricatoaviones.spentztrackr.domain.model.AppMode
 import io.github.suricatoaviones.spentztrackr.domain.model.Category
 import io.github.suricatoaviones.spentztrackr.domain.model.CategoryType
@@ -18,6 +23,7 @@ import io.github.suricatoaviones.spentztrackr.domain.model.Expense
 import io.github.suricatoaviones.spentztrackr.domain.model.ExpenseDraft
 import io.github.suricatoaviones.spentztrackr.domain.model.ExpenseItemDraft
 import io.github.suricatoaviones.spentztrackr.domain.model.PaymentSource
+import io.github.suricatoaviones.spentztrackr.domain.repository.AiRepository
 import io.github.suricatoaviones.spentztrackr.domain.repository.CategoryRepository
 import io.github.suricatoaviones.spentztrackr.domain.repository.CommissionSettings
 import io.github.suricatoaviones.spentztrackr.domain.repository.CommissionSettingsRepository
@@ -83,6 +89,12 @@ data class ExpenseFormUiState(
     val receiptError: Boolean = false,
     /** Solo el modo local guarda comprobantes (ver docs/08 F9). */
     val localMode: Boolean = true,
+    // IA (F13): lectura de factura; la app no guarda la clave.
+    val aiAvailable: Boolean = false,
+    val aiScanning: Boolean = false,
+    val aiError: AiException? = null,
+    val aiWarnings: List<String> = emptyList(),
+    val aiDraftApplied: Boolean = false,
     // Catálogos
     val categories: List<Category> = emptyList(),
     val sources: List<PaymentSource> = emptyList(),
@@ -120,6 +132,9 @@ class ExpenseFormViewModel
         private val commissionCalculator: CommissionCalculator,
         private val receipts: ReceiptStore,
         private val appSettings: SettingsStore,
+        private val ai: AiRepository,
+        private val aiFiles: AiFileStager,
+        private val handoff: AiExpenseHandoff,
         private val clock: Clock,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(ExpenseFormUiState())
@@ -188,6 +203,9 @@ class ExpenseFormViewModel
                             ),
                         )
                     }
+                    val prefill = handoff.take()
+                    if (editingId == null && prefill != null) applyPrefill(prefill)
+                    if (!localMode) refreshAiAvailability()
                 } catch (t: Throwable) {
                     if (t is CancellationException) throw t
                     _uiState.update { it.copy(loading = false) }
@@ -338,6 +356,124 @@ class ExpenseFormViewModel
                 viewModelScope.launch { receipts.delete(current) }
             }
             _uiState.update { it.copy(receiptPath = null, receiptError = false) }
+        }
+
+        // ---------- IA: leer factura (F13) ----------
+
+        /**
+         * Envía una foto/PDF al backend y vuelca el borrador en el formulario.
+         * Nunca guarda el gasto: la persona revisa y pulsa Guardar.
+         */
+        fun scanReceipt(uri: Uri) {
+            val state = _uiState.value
+            if (!state.aiAvailable || state.aiScanning) return
+            _uiState.update { it.copy(aiScanning = true, aiError = null, aiWarnings = emptyList()) }
+            viewModelScope.launch {
+                val upload = aiFiles.stage(uri)
+                if (upload == null) {
+                    _uiState.update {
+                        it.copy(
+                            aiScanning = false,
+                            aiError = AiException("file", "No se pudo preparar el archivo"),
+                        )
+                    }
+                    return@launch
+                }
+                try {
+                    val draft = ai.scanReceipt(upload)
+                    applyReceiptDraft(draft)
+                } catch (throwable: Throwable) {
+                    _uiState.update {
+                        it.copy(
+                            aiScanning = false,
+                            aiError = throwable as? AiException ?: AiException(null, throwable.message),
+                        )
+                    }
+                } finally {
+                    aiFiles.cleanup(listOf(upload))
+                }
+            }
+        }
+
+        fun dismissAiError() = _uiState.update { it.copy(aiError = null) }
+
+        fun dismissAiWarnings() = _uiState.update { it.copy(aiWarnings = emptyList()) }
+
+        private fun refreshAiAvailability() {
+            viewModelScope.launch {
+                val ready =
+                    runCatching {
+                        ai.settings().setting?.let { it.ready && it.supportsVision } == true
+                    }.getOrDefault(false)
+                _uiState.update { it.copy(aiAvailable = ready) }
+            }
+        }
+
+        private fun applyReceiptDraft(draft: AiReceiptDraft) {
+            _uiState.update { state ->
+                val categoryId = draft.categoryId?.takeIf { id -> state.categories.any { it.id == id } }
+                val sourceId = draft.paymentSourceId?.takeIf { id -> state.sources.any { it.id == id } }
+                val currency = draft.currency ?: state.currency
+                val rate = draft.exchangeRate
+                val amount = draft.amount?.toCanonicalString() ?: state.amountText
+                recompute(
+                    state.copy(
+                        amountText = amount,
+                        currency = currency,
+                        paymentMethod =
+                            if (currency == CurrencyCode.VES) {
+                                draft.paymentMethod ?: state.paymentMethod
+                            } else {
+                                null
+                            },
+                        commissionText = if (currency == CurrencyCode.VES) state.commissionText else null,
+                        rateText = rate?.toCanonicalString() ?: state.rateText,
+                        rateProvider = if (rate != null) RateProvider.CUSTOM else state.rateProvider,
+                        rateBadge = if (rate != null) null else state.rateBadge,
+                        rateEdited = rate != null || state.rateEdited,
+                        categoryId = categoryId ?: state.categoryId,
+                        sourceId = sourceId ?: state.sourceId,
+                        date = draft.spentAt ?: state.date,
+                        description = draft.description ?: state.description,
+                        note = draft.note ?: state.note,
+                        aiScanning = false,
+                        aiError = null,
+                        aiWarnings = draft.warnings,
+                        aiDraftApplied = true,
+                    ),
+                )
+            }
+        }
+
+        private fun applyPrefill(prefill: AiExpensePrefill) {
+            _uiState.update { state ->
+                val categoryId = prefill.categoryId?.takeIf { id -> state.categories.any { it.id == id } }
+                val sourceId = prefill.paymentSourceId?.takeIf { id -> state.sources.any { it.id == id } }
+                val rate = prefill.exchangeRate
+                recompute(
+                    state.copy(
+                        amountText = prefill.amount.toCanonicalString(),
+                        currency = prefill.currency,
+                        paymentMethod =
+                            if (prefill.currency == CurrencyCode.VES) {
+                                prefill.paymentMethod ?: state.paymentMethod
+                            } else {
+                                null
+                            },
+                        commissionText = if (prefill.currency == CurrencyCode.VES) state.commissionText else null,
+                        rateText = rate?.toCanonicalString() ?: state.rateText,
+                        rateProvider = if (rate != null) RateProvider.CUSTOM else state.rateProvider,
+                        rateBadge = if (rate != null) null else state.rateBadge,
+                        rateEdited = rate != null || state.rateEdited,
+                        categoryId = categoryId ?: state.categoryId,
+                        sourceId = sourceId ?: state.sourceId,
+                        date = prefill.spentAt,
+                        description = prefill.description,
+                        note = prefill.note ?: state.note,
+                        aiDraftApplied = true,
+                    ),
+                )
+            }
         }
 
         fun save() {

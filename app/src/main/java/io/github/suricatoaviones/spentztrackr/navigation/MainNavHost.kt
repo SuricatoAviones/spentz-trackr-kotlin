@@ -35,6 +35,10 @@ import androidx.navigation.navArgument
 import io.github.suricatoaviones.spentztrackr.R
 import io.github.suricatoaviones.spentztrackr.domain.model.CategoryType
 import io.github.suricatoaviones.spentztrackr.domain.model.TrackingType
+import io.github.suricatoaviones.spentztrackr.feature.ai.AiImportScreen
+import io.github.suricatoaviones.spentztrackr.feature.ai.AiScreen
+import io.github.suricatoaviones.spentztrackr.feature.ai.AiSettingsScreen
+import io.github.suricatoaviones.spentztrackr.feature.ai.AiStatementScreen
 import io.github.suricatoaviones.spentztrackr.feature.cards.CardDetailScreen
 import io.github.suricatoaviones.spentztrackr.feature.cards.CardFormScreen
 import io.github.suricatoaviones.spentztrackr.feature.cards.CardsScreen
@@ -138,6 +142,7 @@ fun MainNavHost(
                     onOpenIncome = { id -> navController.navigate(Routes.incomeDetail(id)) },
                     onOpenSettings = { navController.navigateToTab(Routes.SETTINGS) },
                     onOpenReports = { navController.navigate(Routes.REPORTS) },
+                    onOpenAi = { navController.navigate(Routes.AI) },
                 )
             }
             composable(Routes.EXPENSES) {
@@ -162,6 +167,7 @@ fun MainNavHost(
                     onOpenRecurring = { navController.navigate(Routes.RECURRING) },
                     onOpenSavings = { navController.navigate(Routes.SAVINGS) },
                     onOpenCards = { navController.navigate(Routes.CARDS) },
+                    onOpenAi = { navController.navigate(Routes.AI) },
                 )
             }
 
@@ -274,7 +280,10 @@ fun MainNavHost(
             }
 
             composable(Routes.REPORTS) {
-                ReportsScreen(onBack = { navController.popBackStack() })
+                ReportsScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenAiStatement = { navController.navigate(Routes.AI_STATEMENT) },
+                )
             }
 
             composable(Routes.RECURRING) {
@@ -383,6 +392,34 @@ fun MainNavHost(
                     cardId = entry.arguments?.getLong(Routes.ARG_EXPENSE_ID) ?: return@composable,
                     onBack = { navController.popBackStack() },
                     onEdit = { id -> navController.navigate(Routes.cardForm(id)) },
+                )
+            }
+
+            composable(Routes.AI) {
+                AiScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenSettings = { navController.navigate(Routes.AI_SETTINGS) },
+                    onOpenStatement = { navController.navigate(Routes.AI_STATEMENT) },
+                    onOpenImport = { navController.navigate(Routes.AI_IMPORT) },
+                    onOpenExpenseForm = { navController.navigate(Routes.expenseForm()) },
+                )
+            }
+
+            composable(Routes.AI_SETTINGS) {
+                AiSettingsScreen(onBack = { navController.popBackStack() })
+            }
+
+            composable(Routes.AI_STATEMENT) {
+                AiStatementScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenSettings = { navController.navigate(Routes.AI_SETTINGS) },
+                )
+            }
+
+            composable(Routes.AI_IMPORT) {
+                AiImportScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenSettings = { navController.navigate(Routes.AI_SETTINGS) },
                 )
             }
 

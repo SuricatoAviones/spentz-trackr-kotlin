@@ -68,6 +68,12 @@ object Routes {
 
     fun cardDetail(id: Long): String = "card-detail/$id"
 
+    // Asistente de IA (Fase 13)
+    const val AI = "ai"
+    const val AI_SETTINGS = "ai-settings"
+    const val AI_STATEMENT = "ai-statement"
+    const val AI_IMPORT = "ai-import"
+
     // Onboarding (Fase 1)
     const val WELCOME = "welcome"
     const val MODE_SELECTION = "mode-selection"
