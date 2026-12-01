@@ -25,6 +25,9 @@ interface IncomeDao {
     @Query("DELETE FROM incomes WHERE id > 0")
     suspend fun deleteRemote()
 
+    @Query("DELETE FROM incomes WHERE id > 0 AND id NOT IN (:ids)")
+    suspend fun deleteRemoteExcept(ids: List<Long>)
+
     @Query("SELECT MIN(id) FROM incomes")
     suspend fun minId(): Long?
 

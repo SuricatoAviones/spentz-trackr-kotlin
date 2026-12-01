@@ -205,3 +205,12 @@ val MIGRATION_5_6 =
             )
         }
     }
+
+/** v7 (F15): las altas pasan a tipos explícitos; añade edición y borrado. */
+val MIGRATION_6_7 =
+    object : Migration(6, 7) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("UPDATE `pending_sync` SET `type` = 'expense_create' WHERE `type` = 'expense'")
+            db.execSQL("UPDATE `pending_sync` SET `type` = 'income_create' WHERE `type` = 'income'")
+        }
+    }

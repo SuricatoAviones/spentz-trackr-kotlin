@@ -37,8 +37,14 @@ interface ExpenseDao {
     @Query("DELETE FROM expenses WHERE id > 0")
     suspend fun deleteRemote()
 
+    @Query("DELETE FROM expenses WHERE id > 0 AND id NOT IN (:ids)")
+    suspend fun deleteRemoteExcept(ids: List<Long>)
+
     @Query("DELETE FROM expense_items WHERE expense_id > 0")
     suspend fun deleteRemoteItems()
+
+    @Query("DELETE FROM expense_items WHERE expense_id > 0 AND expense_id NOT IN (:ids)")
+    suspend fun deleteRemoteItemsExcept(ids: List<Long>)
 
     @Query("SELECT MIN(id) FROM expenses")
     suspend fun minId(): Long?

@@ -5,11 +5,13 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 /**
- * Operación creada sin red que espera a enviarse al backend (F14b).
+ * Operación remota que espera a enviarse al backend (F14b/F15).
  *
- * `tempId` es el id negativo con el que vive en la caché remota; el payload es
- * el request JSON ya congelado por la app. No hay FK a `expenses`/`incomes`
- * para poder borrar la operación sin arrastrar la fila temporal.
+ * `tempId` identifica la fila afectada en la caché remota: negativo para un
+ * alta todavía sin id del servidor, positivo para una edición o borrado de una
+ * fila ya sincronizada. `payload` es el request JSON; los borrados lo dejan
+ * vacío. No hay FK a `expenses`/`incomes` para poder borrar la operación sin
+ * arrastrar la fila temporal.
  */
 @Entity(tableName = "pending_sync")
 data class PendingSyncEntity(
