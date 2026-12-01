@@ -103,10 +103,10 @@ class RemoteRateRepository
     ) : RateRepository {
         override fun observeSnapshot(): Flow<RateSnapshot> =
             flow {
-                emit(fetchSnapshot())
+                emit(runCatching { fetchSnapshot() }.getOrDefault(RateSnapshot()))
             }
 
-        override suspend fun snapshot(): RateSnapshot = fetchSnapshot()
+        override suspend fun snapshot(): RateSnapshot = runCatching { fetchSnapshot() }.getOrDefault(RateSnapshot())
 
         override fun observeHistory(days: Int): Flow<List<ExchangeRate>> = flowOf(emptyList())
 
