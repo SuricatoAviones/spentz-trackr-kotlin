@@ -387,6 +387,32 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
       obligatoria en Bs y fechas no futuras.
 - [x] Strings ES/EN, tests (`CreditCardCycleTest`) y documentación.
 
+### F13 — IA BYOK ✅ _completada (2026-11-30, rama `fase/13-ia-byok`)_
+
+> Verificado localmente: `assembleDebug`, `assembleRelease`, `test`, `ktlintCheck`
+> y `lint`. En emulador API 37 y un servidor mock: conexión remota con el prefijo
+> `/api/v1`, guardar+probar la configuración de OpenAI con clave enmascarada,
+> chat con propuesta de gasto que abre el formulario prellenado sin guardar,
+> lectura de una factura demo (`low_confidence`) y análisis/importación de un
+> estado de cuenta con filas revisables. No se probó contra un proveedor de IA
+> real (no hay clave en el entorno); el contrato se validó con los shapes del
+> `AiController` y tests de mapeo.
+
+- [x] Dominio y DTOs de `ai/*`: configuración, chat, borrador de factura,
+      análisis, escaneo e importación; errores con `reason` del backend.
+- [x] Repositorio remoto (`/api/v1` compuesto por el interceptor) y ajustes de IA
+      con proveedor, modelo, endpoint, clave de una sola escritura y “guardar y
+      probar”; la clave nunca se guarda en el teléfono (ADR-A15).
+- [x] Chat con historial en memoria, estado de envío, errores accionables y
+      propuestas que solo se guardan tras confirmación humana.
+- [x] Lectura de factura/PDF desde el formulario de gasto: borrador editable,
+      avisos y aviso de privacidad; nada se guarda solo.
+- [x] Análisis de estado de cuenta por periodo y importación de PDF/capturas con
+      filas seleccionables, categoría/origen revisables y duplicados desmarcados.
+- [x] Modo local sin IA, explicado en pantalla; la app sigue funcionando si el
+      proveedor falla o no está configurado.
+- [x] Strings ES/EN, tests (`AiMappingTest`, `ApiPathTest`) y documentación.
+
 | Fase | Item | Complejidad | Notas |
 |---|---|---|---|
 | **F8** ✅ | Reportes + CSV + estado de cuenta | S/M | `reports/*`; CSV con FileProvider/BOM UTF-8 |
@@ -395,7 +421,7 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
 | **F10b** ✅ | Atajos + notificaciones | S/M | Shortcuts estáticos, canales y permiso Android 13+ |
 | **F11** ✅ | Recurrentes + metas de ahorro | L | Recordatorios, aportes y cumplimiento automático |
 | **F12** ✅ | Tarjetas de crédito | L | Origen propio, cortes/abonos y saldo híbrido |
-| **F13** | IA BYOK | L | `ai/*`; clave cifrada y confirmación humana |
+| **F13** ✅ | IA BYOK | L | Solo remoto; chat, facturas y estado de cuenta con confirmación |
 | **F14** | Backup/export/import + sync offline-first | M/XL | Backup primero; sync es proyecto propio |
 | Quick win | Atajos de app, share target, biométrico | S | Ver `11` |
 | Quick win | Frecuencia de tasas, dynamic color, tablets | S/M | Ver `11` |

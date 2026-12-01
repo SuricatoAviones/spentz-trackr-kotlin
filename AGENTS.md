@@ -124,6 +124,10 @@ El bytecode target es Java 17 (compatible con CI y cualquier JDK 17+).
   (PR #13). Tarjeta con origen de pago propio (consumos = gastos normales), cortes
   y abonos, saldo proyectado híbrido, Room v5 y pantallas de
   lista/formulario/detalle.
+- **Post-v1 F13 — IA BYOK**: ✅ completada (2026-11-30) en la rama `fase/13-ia-byok`.
+  IA solo en remoto (ADR-A15): ajustes proveedor/modelo/clave en el servidor, chat,
+  lectura de facturas a borrador y análisis/importación de estados de cuenta con
+  confirmación humana. En local no se envía nada.
 - **Release v1.1.0**: tag y GitHub Release con APK firmado + checksum
   (Reportes + Widgets).
 - **Release v1.2.0**: tag y GitHub Release con APK firmado + checksum
@@ -132,7 +136,7 @@ El bytecode target es Java 17 (compatible con CI y cualquier JDK 17+).
   (Atajos, notificaciones y datos).
 - **Release v1.4.0**: tag y GitHub Release con APK firmado + checksum
   (Recurrentes, metas de ahorro y tarjetas de crédito).
-- **Siguiente**: F13 (IA BYOK);
+- **Siguiente**: F14 (backup/export/import y sync offline-first);
   hoja de ruta en [`docs/11-hoja-de-ruta-post-v1.md`](docs/11-hoja-de-ruta-post-v1.md),
   diseño de widgets en [`docs/12-widgets.md`](docs/12-widgets.md) y tablero en
   `docs/08`.

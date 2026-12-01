@@ -32,6 +32,13 @@ DTOs en la Fase 2.
 | Tarjetas | `/api/v1/credit-cards`, `/{id}` | CRUD | Lista con `cycle` + `balance` proyectado; detalle con cortes, abonos y consumos |
 | Cortes | `/api/v1/credit-cards/{id}/statements`, `/{statementId}` | POST/DELETE | Congelan USD; un corte por fecha y tarjeta |
 | Abonos | `/api/v1/credit-cards/{id}/payments`, `/{paymentId}` | POST/DELETE | No crean gasto; marcan el corte pagado al cubrirlo |
+| Config IA | `/api/v1/ai/settings` | GET/PUT/DELETE | La clave nunca vuelve al cliente; solo `has_key`/`masked_key` |
+| Probar IA | `/api/v1/ai/settings/test` | POST | Usa la configuración guardada; `throttle:ai` |
+| Chat IA | `/api/v1/ai/chat` | POST | Historial completo; respuesta con propuestas sin guardar |
+| Leer factura | `/api/v1/ai/receipts/scan` | POST multipart | `file` jpg/png/webp/pdf ≤ 7 MB; devuelve borrador |
+| Analizar estado | `/api/v1/ai/statement/analyze` | POST | `from`/`to`; análisis en lenguaje natural |
+| Leer estado | `/api/v1/ai/statements/scan` | POST multipart | `files[]` hasta 5; filas con duplicados marcados |
+| Importar estado | `/api/v1/ai/statements/import` | POST | Solo filas confirmadas; todo o nada |
 
 > **Comprobantes (F9)**: el backend acepta `receipt` al crear/editar un gasto y el
 > presenter devuelve `has_receipt` + `receipts[].url`, pero esa URL es una ruta **web**
@@ -49,7 +56,8 @@ DTOs en la Fase 2.
 
 - **Base URL**: se compone en runtime desde `server_url` (DataStore): `OkHttp` con un
   `Interceptor` que reescribe la URL de cada request — la URL es decisión del usuario en
-  el primer arranque, no de compilación.
+  el primer arranque, no de compilación. La URL guardada es la **raíz** del servidor; el
+  interceptor compone el prefijo `/api/v1` (el usuario no lo escribe).
 - **Auth**: `AuthInterceptor` añade `Authorization: Bearer {token}`. Ante **401** se
   dispara el flujo de re-login (`04-onboarding-y-modos.md`). Ante 429 se reintenta con
   backoff (máx. 2 reintentos; la UI muestra estado de carga).

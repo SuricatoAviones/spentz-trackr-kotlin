@@ -1,5 +1,15 @@
 package io.github.suricatoaviones.spentztrackr.data.remote
 
+import io.github.suricatoaviones.spentztrackr.data.remote.dto.AiAnalysisDto
+import io.github.suricatoaviones.spentztrackr.data.remote.dto.AiChatReplyDto
+import io.github.suricatoaviones.spentztrackr.data.remote.dto.AiChatRequestDto
+import io.github.suricatoaviones.spentztrackr.data.remote.dto.AiImportRequestDto
+import io.github.suricatoaviones.spentztrackr.data.remote.dto.AiImportResultDto
+import io.github.suricatoaviones.spentztrackr.data.remote.dto.AiReceiptDraftDto
+import io.github.suricatoaviones.spentztrackr.data.remote.dto.AiSettingDto
+import io.github.suricatoaviones.spentztrackr.data.remote.dto.AiSettingsDataDto
+import io.github.suricatoaviones.spentztrackr.data.remote.dto.AiSettingsRequestDto
+import io.github.suricatoaviones.spentztrackr.data.remote.dto.AiStatementScanDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.AnnualReportDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.ApiEnvelope
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.AuthTokenData
@@ -33,11 +43,14 @@ import io.github.suricatoaviones.spentztrackr.data.remote.dto.SourcesListDataDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.StatementDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.StatementRequestDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.UserDto
+import okhttp3.MultipartBody
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.PUT
+import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -333,4 +346,48 @@ interface SpentzApi {
         @Path("id") id: Long,
         @Path("paymentId") paymentId: Long,
     ): ApiEnvelope<IdDto>
+
+    // ---------- Asistente de IA (F13) ----------
+
+    @GET("ai/settings")
+    suspend fun aiSettings(): ApiEnvelope<AiSettingsDataDto>
+
+    @PUT("ai/settings")
+    suspend fun updateAiSettings(
+        @Body request: AiSettingsRequestDto,
+    ): ApiEnvelope<AiSettingDto>
+
+    @DELETE("ai/settings")
+    suspend fun deleteAiSettings(): ApiEnvelope<Unit>
+
+    @POST("ai/settings/test")
+    suspend fun testAiSettings(): ApiEnvelope<AiSettingDto>
+
+    @Multipart
+    @POST("ai/receipts/scan")
+    suspend fun scanAiReceipt(
+        @Part file: MultipartBody.Part,
+    ): ApiEnvelope<AiReceiptDraftDto>
+
+    @POST("ai/chat")
+    suspend fun askAi(
+        @Body request: AiChatRequestDto,
+    ): ApiEnvelope<AiChatReplyDto>
+
+    @POST("ai/statement/analyze")
+    suspend fun analyzeAiStatement(
+        @Query("from") from: String,
+        @Query("to") to: String,
+    ): ApiEnvelope<AiAnalysisDto>
+
+    @Multipart
+    @POST("ai/statements/scan")
+    suspend fun scanAiStatement(
+        @Part files: List<MultipartBody.Part>,
+    ): ApiEnvelope<AiStatementScanDto>
+
+    @POST("ai/statements/import")
+    suspend fun importAiStatement(
+        @Body request: AiImportRequestDto,
+    ): ApiEnvelope<AiImportResultDto>
 }

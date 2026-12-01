@@ -139,6 +139,24 @@ mensual para categorías, tipo gasto/ingreso al crear). Borrar con gasto/ingreso
 - Reglas visibles: los consumos son gastos normales contra el origen de la tarjeta;
   los abonos no son gastos y el corte se marca pagado al cubrirlo.
 
+### Asistente de IA (`Ajustes → Asistente IA`, icono en Inicio y Reportes)
+- **Solo modo remoto** (ADR-A15). En local la pantalla explica que no se envía nada a
+  ningún proveedor y la app sigue funcionando sin IA.
+- **Ajustes**: proveedor del catálogo del backend, modelo sugerido o libre, endpoint
+  (OpenCode/Ollama/custom cuando el operador lo permite), clave (nunca se guarda en el
+  teléfono; solo se muestra `masked_key`), guardar, guardar+probar y desconectar.
+- **Chat**: historial en memoria, respuestas del asistente, errores con `reason`
+  (`invalid_key`, `rate_limited`, `disabled`…) y tarjetas de propuesta de gasto que solo
+  se guardan tras “Revisar y guardar” (abren el formulario prellenado).
+- **Leer factura**: botón en el formulario de gasto (imagen o PDF ≤ 7 MB); vuelca el
+  borrador editable y muestra avisos (`no_total`, `low_confidence`, `not_receipt`…).
+  Nada se guarda automáticamente.
+- **Estado de cuenta**: análisis del periodo con fechas; importación de PDF/capturas
+  (máx. 5), filas con categoría/origen revisables, duplicados desmarcados y confirmación
+  explícita antes de crear movimientos.
+- **Privacidad**: aviso visible de que imágenes, textos y resúmenes salen del teléfono
+  hacia el proveedor del usuario.
+
 ### Ajustes
 - Perfil/estado: remoto → servidor + email ("Sesión: user@x · https://…") con logout;
   local → "Modo local — datos en este teléfono".
