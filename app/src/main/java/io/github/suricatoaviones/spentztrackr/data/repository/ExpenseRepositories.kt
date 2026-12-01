@@ -7,6 +7,7 @@ import io.github.suricatoaviones.spentztrackr.data.local.entity.ExpenseItemEntit
 import io.github.suricatoaviones.spentztrackr.data.local.toDomain
 import io.github.suricatoaviones.spentztrackr.data.local.toEntity
 import io.github.suricatoaviones.spentztrackr.data.remote.SpentzApi
+import io.github.suricatoaviones.spentztrackr.data.remote.isTransientNetworkFailure
 import io.github.suricatoaviones.spentztrackr.data.remote.toDomain
 import io.github.suricatoaviones.spentztrackr.data.remote.toRequestDto
 import io.github.suricatoaviones.spentztrackr.data.settings.SettingsStore
@@ -160,7 +161,9 @@ class RemoteExpenseRepository
             }
 
         override suspend fun find(id: Long): Expense? {
-            if (id < 0) return cached(id)
+            if (sync.isExpenseDeleted(id)) return null
+            cached(id)?.let { return it }
+            if (id < 0) return null
             return try {
                 api
                     .getExpense(id)
@@ -168,7 +171,7 @@ class RemoteExpenseRepository
                     ?.toDomain()
                     ?.also { cacheExpense(it) }
             } catch (e: IOException) {
-                cached(id)
+                null
             }
         }
 
@@ -185,8 +188,8 @@ class RemoteExpenseRepository
                         ?.let { cacheExpense(it) }
                 }
                 id
-            } catch (e: IOException) {
-                saveOffline(draft)
+            } catch (e: Throwable) {
+                if (e.isTransientNetworkFailure()) saveOffline(draft) else throw e
             }
 
         override suspend fun update(
@@ -207,14 +210,18 @@ class RemoteExpenseRepository
                 sync.replacePendingExpense(draft, id)
                 return
             }
-            api.updateExpense(id, draft.toRequestDto())
-            runCatching {
-                api
-                    .getExpense(id)
-                    .data
-                    ?.toDomain()
-                    ?.let { cacheExpense(it) }
+            val frozen = conversion.convertExpense(draft)
+            val now = System.currentTimeMillis()
+            cache.withTransaction {
+                cache.expenseDao().deleteItemsByExpense(id)
+                cache.expenseDao().insert(draft.toCacheEntity(id, frozen, now))
+                draft.items.forEach { item ->
+                    cache.expenseDao().insertItems(
+                        listOf(item.toCacheEntity(id, conversion.convertItem(item), now)),
+                    )
+                }
             }
+            sync.enqueueExpenseUpdate(draft, id)
         }
 
         override suspend fun delete(id: Long) {
@@ -223,8 +230,8 @@ class RemoteExpenseRepository
                 sync.discardExpense(id)
                 return
             }
-            api.deleteExpense(id)
             cache.expenseDao().deleteById(id)
+            sync.enqueueExpenseDelete(id)
         }
 
         private suspend fun saveOffline(draft: ExpenseDraft): Long =
