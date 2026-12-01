@@ -37,7 +37,7 @@ import io.github.suricatoaviones.spentztrackr.data.local.entity.UserPrefsEntity
  * v5 (F12): `credit_cards`, `credit_card_statements` y `credit_card_payments`.
  * v6 (F14b): `pending_sync` (cola de operaciones remotas sin red).
  * Desde v1.0.0 las migraciones son reales (ver [MIGRATION_2_3], [MIGRATION_3_4],
- * [MIGRATION_4_5] y [MIGRATION_5_6]).
+ * [MIGRATION_4_5], [MIGRATION_5_6] y [MIGRATION_6_7]).
  */
 @Database(
     entities = [
@@ -56,7 +56,7 @@ import io.github.suricatoaviones.spentztrackr.data.local.entity.UserPrefsEntity
         CreditCardPaymentEntity::class,
         PendingSyncEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = false,
 )
 @TypeConverters(SpentzConverters::class)

@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -102,7 +103,7 @@ class IncomeFormViewModel
             viewModelScope.launch {
                 try {
                     val cats = categoriesRepo.observe(CategoryType.INCOME).first()
-                    val snapshot = runCatching { rates.snapshot() }.getOrNull() ?: RateSnapshot()
+                    val snapshot = withTimeoutOrNull(2_000) { runCatching { rates.snapshot() }.getOrNull() } ?: RateSnapshot()
 
                     if (editingId != null) {
                         val income = incomes.find(editingId)

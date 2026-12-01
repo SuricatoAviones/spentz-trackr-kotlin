@@ -11,6 +11,7 @@ import io.github.suricatoaviones.spentztrackr.data.local.MIGRATION_2_3
 import io.github.suricatoaviones.spentztrackr.data.local.MIGRATION_3_4
 import io.github.suricatoaviones.spentztrackr.data.local.MIGRATION_4_5
 import io.github.suricatoaviones.spentztrackr.data.local.MIGRATION_5_6
+import io.github.suricatoaviones.spentztrackr.data.local.MIGRATION_6_7
 import io.github.suricatoaviones.spentztrackr.data.local.SpentzDatabase
 import io.github.suricatoaviones.spentztrackr.data.local.dao.CategoryDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.CreditCardDao
@@ -33,7 +34,7 @@ object DatabaseModule {
     ): SpentzDatabase =
         Room
             .databaseBuilder(context, SpentzDatabase::class.java, "spentz.db")
-            .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+            .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
             // Red de seguridad para instalaciones de desarrollo previas al
             // primer release; las versiones publicadas tienen migración real.
             .fallbackToDestructiveMigration(dropAllTables = true)
@@ -51,7 +52,7 @@ object DatabaseModule {
     ): SpentzDatabase =
         Room
             .databaseBuilder(context, SpentzDatabase::class.java, "spentz-remote-cache.db")
-            .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+            .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
 

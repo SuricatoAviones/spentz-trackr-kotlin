@@ -4,6 +4,7 @@ import io.github.suricatoaviones.spentztrackr.data.local.SpentzDatabase
 import io.github.suricatoaviones.spentztrackr.data.local.toDomain
 import io.github.suricatoaviones.spentztrackr.data.local.toEntity
 import io.github.suricatoaviones.spentztrackr.data.remote.SpentzApi
+import io.github.suricatoaviones.spentztrackr.data.remote.isTransientNetworkFailure
 import io.github.suricatoaviones.spentztrackr.data.remote.toDomain
 import io.github.suricatoaviones.spentztrackr.data.remote.toRequestDto
 import io.github.suricatoaviones.spentztrackr.data.settings.SettingsStore
@@ -101,7 +102,9 @@ class RemoteIncomeRepository
             }
 
         override suspend fun find(id: Long): Income? {
-            if (id < 0) return cached(id)
+            if (sync.isIncomeDeleted(id)) return null
+            cached(id)?.let { return it }
+            if (id < 0) return null
             return try {
                 api
                     .getIncome(id)
@@ -109,7 +112,7 @@ class RemoteIncomeRepository
                     ?.toDomain()
                     ?.also { cacheIncome(it) }
             } catch (e: IOException) {
-                cached(id)
+                null
             }
         }
 
@@ -126,8 +129,8 @@ class RemoteIncomeRepository
                         ?.let { cacheIncome(it) }
                 }
                 id
-            } catch (e: IOException) {
-                saveOffline(draft)
+            } catch (e: Throwable) {
+                if (e.isTransientNetworkFailure()) saveOffline(draft) else throw e
             }
 
         override suspend fun update(
@@ -145,14 +148,9 @@ class RemoteIncomeRepository
                 sync.replacePendingIncome(draft, id)
                 return
             }
-            api.updateIncome(id, draft.toRequestDto())
-            runCatching {
-                api
-                    .getIncome(id)
-                    .data
-                    ?.toDomain()
-                    ?.let { cacheIncome(it) }
-            }
+            val frozen = conversion.convert(draft.currency, draft.amount, rate = draft.exchangeRate)
+            cache.incomeDao().insert(draft.toCacheEntity(id, frozen, System.currentTimeMillis()))
+            sync.enqueueIncomeUpdate(draft, id)
         }
 
         override suspend fun delete(id: Long) {
@@ -161,8 +159,8 @@ class RemoteIncomeRepository
                 sync.discardIncome(id)
                 return
             }
-            api.deleteIncome(id)
             cache.incomeDao().deleteById(id)
+            sync.enqueueIncomeDelete(id)
         }
 
         private suspend fun saveOffline(draft: IncomeDraft): Long =

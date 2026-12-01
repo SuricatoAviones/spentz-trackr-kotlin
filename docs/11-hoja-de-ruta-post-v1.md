@@ -41,7 +41,7 @@ No todo lo que hace la web debe existir en Android:
 | Notificaciones de presupuesto/vencimientos | Parcial | ✅ presupuesto/tasas | Vencimientos tras F11 | 10/11 |
 | Widgets | — | ✅ W1–W4 | W5–W7 pendientes | 10 |
 | Atajos de app / share target | — | ✅ atajos | Share target pendiente | 10 |
-| Sync offline-first remoto | — | ✅ núcleo | Caché Room + cola de altas; edición/borrado offline pendientes | 14b |
+| Sync offline-first remoto | — | ✅ movimientos | Caché Room + cola de altas/ediciones/borrados; adjuntos e incremental pendientes | 14b/15 |
 | Backup/export/import local | ✅ | ✅ | ZIP JSON+CSV+comprobantes, restauración versionada | 14a |
 | Bloqueo biométrico | — | ❌ | BiometricPrompt | Quick win |
 | Multi-perfil local | — | ❌ | Solo si hay demanda | Post-v1 |
@@ -313,6 +313,43 @@ del código; `pay` no crea gasto).
 
 **Complejidad**: L el núcleo entregado; el resto del alcance original (XL) queda
 como proyecto aparte. **Riesgo**: IDs, conflictos y tamaño de la caché.
+
+### Fase 15 — Sync offline-first: edición y borrado ✅ _completada_
+
+**Objetivo**: completar el flujo de movimientos del modo remoto sin red.
+
+**Alcance entregado**
+
+- Cola con tipos explícitos `expense_create/update/delete` e
+  `income_create/update/delete` (Room v7 migra los tipos antiguos).
+- Edición offline optimista de gastos e ingresos ya sincronizados: la caché se
+  actualiza al guardar y el `PUT` se envía después.
+- Borrado offline optimista: la fila desaparece de listas/dashboard y el `DELETE`
+  se encola. Un `DELETE` 404 se considera éxito idempotente.
+- Coalescencia de la cola: editar temporal actualiza el alta; editar sincronizada
+  reemplaza la edición pendiente; borrar descarta ediciones pendientes; borrar
+  temporal elimina el alta.
+- Refresco seguro: conserva filas con edición pendiente, excluye borrados
+  pendientes y no refresca si queda una operación con error para no pisar el
+  cambio local.
+- Detalle de gasto/ingreso cache-first y recarga al volver de editar; formularios
+  limitan la espera de tasas para no bloquearse sin red; los 5xx se tratan como
+  fallo transitorio y se encolan al crear.
+
+**Pendiente para una fase posterior**
+
+- Conflictos por campo con versión/ETag (hoy la edición es last-write-wins) y
+  tombstones explícitos.
+- Idempotencia de `POST` en el backend, sync incremental y adjuntos remotos.
+- Recurrentes, metas, tarjetas e informes offline.
+
+**Criterios de salida**
+
+- [x] Editar y borrar gastos/ingresos sincronizados sin red, y verlo reflejado al
+      volver la conexión sin duplicar ni resucitar filas.
+- [x] La cola coalesce operaciones y los errores quedan visibles en Ajustes.
+
+**Complejidad**: M. **Riesgo**: conflictos entre dispositivos sin versionado.
 
 ## Quick wins (no son fases completas)
 

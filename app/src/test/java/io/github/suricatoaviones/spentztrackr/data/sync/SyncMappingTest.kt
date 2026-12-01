@@ -127,6 +127,39 @@ class SyncMappingTest {
     }
 
     @Test
+    fun `una edicion offline conserva el id remoto y el payload actualizado`() {
+        val draft =
+            ExpenseDraft(
+                categoryId = 2,
+                paymentSourceId = 1,
+                currency = CurrencyCode.USD,
+                amount = Money.parse("42.00"),
+                description = "Editado sin red",
+                spentAt = LocalDate.parse("2026-12-01"),
+            )
+        val frozen = conversion.convertExpense(draft)
+
+        val entity = draft.toCacheEntity(id = 900, frozen = frozen, now = 5)
+        val encoded = json.encodeToString(ExpenseRequestDto.serializer(), draft.toRequestDto())
+        val decoded = json.decodeFromString(ExpenseRequestDto.serializer(), encoded)
+
+        assertEquals(900L, entity.id)
+        assertEquals("Editado sin red", entity.description)
+        assertEquals("Editado sin red", decoded.description)
+        assertEquals("42.00", decoded.amount.toPlainString())
+    }
+
+    @Test
+    fun `los tipos de operacion distinguen gastos e ingresos`() {
+        assertEquals(true, SyncOperationType.isExpense(SyncOperationType.EXPENSE_CREATE))
+        assertEquals(true, SyncOperationType.isExpense(SyncOperationType.EXPENSE_UPDATE))
+        assertEquals(true, SyncOperationType.isExpense(SyncOperationType.EXPENSE_DELETE))
+        assertEquals(false, SyncOperationType.isExpense(SyncOperationType.INCOME_CREATE))
+        assertEquals(true, SyncOperationType.isIncome(SyncOperationType.INCOME_DELETE))
+        assertEquals(false, SyncOperationType.isIncome(SyncOperationType.EXPENSE_UPDATE))
+    }
+
+    @Test
     fun `el payload de la cola sobrevive al roundtrip json`() {
         val draft =
             ExpenseDraft(

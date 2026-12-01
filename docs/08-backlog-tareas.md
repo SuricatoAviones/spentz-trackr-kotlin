@@ -457,6 +457,30 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
 - [x] Strings ES/EN, tests y documentación (ADR-A16 + `11`), con las limitaciones
       online-only documentadas.
 
+### F15 — Sync offline-first: edición y borrado ✅ _completada (2026-12-01)_
+
+> Verificado en emulador API 37 con servidor mock: edición offline de un gasto y un
+> ingreso ya sincronizados, borrado offline de otro gasto e ingreso, `PUT`/`DELETE`
+> al reconectar con caché y servidor coincidentes, sin duplicados ni filas
+> resucitadas. Alta offline editada antes de sincronizar: una sola operación
+> `expense_create` con el payload final. Migración Room v6→v7 y detalle cache-first
+> recargado al volver de editar. Tests JVM de tipos de operación y fallos
+> transitorios (`SyncMappingTest`, `NetworkFailuresTest`).
+
+- [x] Cola con `expense_create/update/delete` e `income_*`; migración v6→v7 de los
+      tipos antiguos y `tempId` negativo/positivo según alta o fila sincronizada.
+- [x] Edición y borrado optimistas de gastos/ingresos en la caché remota; `PUT` y
+      `DELETE` al reconectar, con `DELETE` 404 idempotente y edición 404 resuelta a
+      favor del servidor.
+- [x] Coalescencia: editar temporal actualiza el alta; editar sincronizada reemplaza
+      la edición pendiente; borrar descarta la edición y encola el borrado; borrar
+      temporal elimina el alta.
+- [x] Refresco que conserva filas con edición pendiente y excluye borrados; si una
+      operación falla, no se refresca para no pisar el cambio local.
+- [x] Detalle cache-first y recarga al reanudar; formularios con timeout de tasas;
+      5xx tratados como fallo transitorio al crear y en el estado de sync.
+- [x] Tests y documentación (ADR-A16, `11` y este tablero).
+
 | Fase | Item | Complejidad | Notas |
 |---|---|---|---|
 | **F8** ✅ | Reportes + CSV + estado de cuenta | S/M | `reports/*`; CSV con FileProvider/BOM UTF-8 |
@@ -467,7 +491,8 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
 | **F12** ✅ | Tarjetas de crédito | L | Origen propio, cortes/abonos y saldo híbrido |
 | **F13** ✅ | IA BYOK | L | Solo remoto; chat, facturas y estado de cuenta con confirmación |
 | **F14a** ✅ | Backup/export/import local | M | ZIP JSON+CSV+comprobantes; restauración versionada |
-| **F14b** ✅ | Sync offline-first (núcleo) | L | Caché Room + cola de altas; edición/borrado offline pendientes |
+| **F14b** ✅ | Sync offline-first (núcleo) | L | Caché Room + cola de altas |
+| **F15** ✅ | Sync offline-first: edición y borrado | M | Cola update/delete y refresco seguro; conflictos por campo pendientes |
 | Quick win | Atajos de app, share target, biométrico | S | Ver `11` |
 | Quick win | Frecuencia de tasas, dynamic color, tablets | S/M | Ver `11` |
 | Post-v1 | Multi-perfil local | M | Solo si usuarios reales lo piden |
