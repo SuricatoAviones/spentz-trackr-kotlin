@@ -1,0 +1,1 @@
+Sync offline-first en remoto: caché Room separada para categorías, orígenes, gastos, ingresos y dashboard, más una cola para gastos/ingresos creados sin red. Reintenta al volver la conexión, Ajustes muestra pendientes/última sync/sin conexión y la caché se borra al cerrar sesión. Editar o borrar sin red filas ya sincronizadas, adjuntos y sync incremental quedan pendientes.
