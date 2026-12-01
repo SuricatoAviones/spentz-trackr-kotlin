@@ -287,6 +287,25 @@ Análogo sin comisión, sin método y sin ítems. `received_at` es la fecha.
 - `min_commission` / `commission_rate` — regla `max(mín, monto × %)` (ADR-006 backend).
 - `monthly_budget` — presupuesto global mensual (nullable).
 
+## Backup local (Fase 14a)
+
+El modo local exporta un ZIP (SAF) con:
+
+- `manifest.json`: `format = spentz-backup`, `version = 1`, `createdAt`,
+  versión de la app, `mode = local`, `scope` (`all`/`movements`), contadores y
+  `dataSha256`.
+- `data.json`: copia tipada de las tablas de negocio (IDs, enums como texto,
+  dinero como texto canónico) con `prefs` de negocio incluidas solo en `all`.
+- `movimientos.csv`: gastos/ingresos con el mismo formato del estado de cuenta
+  (BOM UTF-8, RFC 4180, montos con coma decimal).
+- `receipts/<archivo>`: comprobantes locales referenciados por `receipt_path`.
+
+La restauración valida formato, versión ≤ soportada, modo local y hash; reemplaza
+las tablas locales en una transacción (los IDs se preservan) y luego copia los
+comprobantes. **No** incluye sesión, token, URL del servidor ni claves de IA.
+`movements` incluye gastos/ingresos + categorías/orígenes necesarios; al restaurar
+se reemplazan igualmente las tablas locales.
+
 ## Configuración que NO va en Room
 
 Modo, URL del servidor, token, onboarding completado, tema e idioma de la UI van en

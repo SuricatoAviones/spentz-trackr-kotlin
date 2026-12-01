@@ -413,6 +413,26 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
       proveedor falla o no está configurado.
 - [x] Strings ES/EN, tests (`AiMappingTest`, `ApiPathTest`) y documentación.
 
+### F14a — Backup/export/import local ✅ _completada (2026-11-30, rama `fase/14-backup-export-import`)_
+
+> Verificado en emulador API 37: exportación “Todo” con 14 categorías, 9 orígenes,
+> gasto, tasas, recurrentes, meta y tarjeta; reinicio de datos locales y restauración
+> del ZIP con gasto y tarjeta recuperados. Exportación “Solo movimientos” sin tasas,
+> recurrentes, metas ni tarjetas. Tests JVM del ZIP/hash/CSV (`BackupArchiveTest`).
+
+- [x] `BackupArchive`: ZIP con `manifest.json`, `data.json`, `movimientos.csv` y
+      `receipts/`; límites de tamaño/entradas y SHA-256 del payload.
+- [x] `LocalBackupService`: snapshot transaccional, exportación todo/movimientos,
+      restauración transaccional con IDs preservados, prefs de negocio y
+      comprobantes; solo modo local.
+- [x] Validación de formato, versión, modo y hash; errores traducibles y
+      confirmación explícita antes de reemplazar datos.
+- [x] Pantalla Ajustes → Datos → Copias de seguridad con SAF; resultados y aviso
+      de privacidad (sin sesión, token, URL ni claves de IA).
+- [x] CSV legible con BOM/RFC 4180 reutilizando `StatementCsvBuilder`.
+- [x] Strings ES/EN, tests y documentación. **F14b (sync offline-first) queda
+      pendiente** como proyecto propio.
+
 | Fase | Item | Complejidad | Notas |
 |---|---|---|---|
 | **F8** ✅ | Reportes + CSV + estado de cuenta | S/M | `reports/*`; CSV con FileProvider/BOM UTF-8 |
@@ -422,7 +442,8 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
 | **F11** ✅ | Recurrentes + metas de ahorro | L | Recordatorios, aportes y cumplimiento automático |
 | **F12** ✅ | Tarjetas de crédito | L | Origen propio, cortes/abonos y saldo híbrido |
 | **F13** ✅ | IA BYOK | L | Solo remoto; chat, facturas y estado de cuenta con confirmación |
-| **F14** | Backup/export/import + sync offline-first | M/XL | Backup primero; sync es proyecto propio |
+| **F14a** ✅ | Backup/export/import local | M | ZIP JSON+CSV+comprobantes; restauración versionada |
+| **F14b** | Sync offline-first | XL | Proyecto propio: caché, cola, IDs y conflictos |
 | Quick win | Atajos de app, share target, biométrico | S | Ver `11` |
 | Quick win | Frecuencia de tasas, dynamic color, tablets | S/M | Ver `11` |
 | Post-v1 | Multi-perfil local | M | Solo si usuarios reales lo piden |

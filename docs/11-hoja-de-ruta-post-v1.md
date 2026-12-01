@@ -41,8 +41,8 @@ No todo lo que hace la web debe existir en Android:
 | Notificaciones de presupuesto/vencimientos | Parcial | ✅ presupuesto/tasas | Vencimientos tras F11 | 10/11 |
 | Widgets | — | ✅ W1–W4 | W5–W7 pendientes | 10 |
 | Atajos de app / share target | — | ✅ atajos | Share target pendiente | 10 |
-| Sync offline-first remoto | — | ❌ | Solo online | 14 |
-| Backup/export/import local | Parcial | ❌ | Falta export completo | 14 |
+| Sync offline-first remoto | — | ❌ | Solo online; F14b pendiente | 14b |
+| Backup/export/import local | ✅ | ✅ | ZIP JSON+CSV+comprobantes, restauración versionada | 14a |
 | Bloqueo biométrico | — | ❌ | BiometricPrompt | Quick win |
 | Multi-perfil local | — | ❌ | Solo si hay demanda | Post-v1 |
 | 2FA/passkeys | ✅ web | ❌/⚠️ | La API de login no expone el flujo | Backend |
@@ -252,28 +252,48 @@ del código; `pay` no crea gasto).
 
 **Complejidad**: L. **Riesgo**: coste, privacidad, límites de proveedores.
 
-### Fase 14 — Backup, export/import y sync offline-first
+### Fase 14a — Backup/export/import local ✅ _completada (2026-11-30, rama `fase/14-backup-export-import`)_
 
-**Objetivo**: no perder datos y poder usar el modo remoto sin conexión.
+**Objetivo**: no perder datos y poder restaurarlos en este teléfono o en uno limpio.
 
-Dividir en dos entregas para no mezclar riesgos:
+**Alcance**
 
-1. **Backup/export/import local** (M): JSON + CSV + adjuntos en un ZIP,
-   `FileProvider`, restauración con validación de versión y modo; opción de
-   exportar solo movimientos o todo.
-2. **Sync offline-first** (XL): Room como caché del remoto, cola de escrituras,
-   IDs locales↔remotos, resolución de conflictos, tombstones, adjuntos,
-   reintentos y estados “pendiente/sincronizado/error”. Proyecto propio con
-   ADR y pruebas de integración.
+- ZIP con `manifest.json` versionado, `data.json` (esquema propio), `movimientos.csv`
+  legible y `receipts/` con los comprobantes.
+- Exportar **todo** (movimientos, catálogos, tasas, recurrentes, metas, tarjetas y
+  preferencias de negocio) o **solo movimientos** (gastos/ingresos + catálogos
+  necesarios).
+- Restauración con validación de formato, versión, modo local y hash SHA-256;
+  reemplaza los datos locales en una transacción. No toca sesión, token, URL del
+  servidor ni claves de IA.
+- Pantalla en Ajustes → Datos, con SAF (`CreateDocument`/`OpenDocument`), progreso,
+  resultado y confirmación antes de restaurar.
 
 **Criterios de salida**
 
-- [ ] Exportar e importar en un teléfono limpio reproduce los datos.
+- [x] Exportar e importar en un teléfono limpio reproduce los datos.
+- [x] El ZIP abre en herramientas estándar y el CSV conserva acentos/montos.
+- [x] Una copia corrupta, de otro modo o de una versión futura se rechaza.
+
+**Complejidad**: M. **Riesgo**: compatibilidad de esquema y comprobantes huérfanos.
+
+### Fase 14b — Sync offline-first ⏳ _pendiente_
+
+**Objetivo**: usar el modo remoto sin conexión y sincronizar sin duplicar.
+
+**Alcance**
+
+- Room como caché del remoto, cola de escrituras, IDs locales↔remotos, resolución
+  de conflictos, tombstones, adjuntos, reintentos y estados
+  “pendiente/sincronizado/error”. Proyecto propio con ADR y pruebas de integración.
+
+**Criterios de salida**
+
 - [ ] En remoto sin red se puede consultar y registrar; al volver la red se
       sincroniza sin duplicar.
 - [ ] Los conflictos tienen una política documentada y visible.
 
-**Complejidad**: M (backup) / XL (sync). **Riesgo**: IDs y conflictos.
+**Complejidad**: XL. **Riesgo**: IDs y conflictos.
 
 ## Quick wins (no son fases completas)
 

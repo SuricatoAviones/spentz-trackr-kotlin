@@ -48,6 +48,9 @@ El modo se puede cambiar después en **Ajustes**; cambiar de modo no copia ni bo
 - **Asistente de IA** (solo modo remoto): chat sobre tus finanzas, lectura de
   facturas a borrador y análisis/importación de estados de cuenta con tu propia
   clave en el servidor. Nada se guarda sin confirmación humana.
+- **Copias de seguridad locales**: ZIP con JSON versionado, CSV legible y
+  comprobantes; exporta todo o solo movimientos y restaura con validación de
+  formato/versión/hash. No incluye sesión, token, URL ni claves.
 - **Atajos y avisos** (post-v1): atajos del icono (gasto, ingreso, tasas) y
   notificaciones locales de presupuesto y tasa desactualizada, con canales
   separados.
@@ -177,7 +180,8 @@ dashboard y ajustes). La paridad con la app web sigue en fases post-v1:
 - ~~**F11** Recurrentes + metas de ahorro.~~ ✅ (en `main`, PR #12).
 - ~~**F12** Tarjetas de crédito.~~ ✅ (en `main`, PR #13).
 - ~~**F13** IA BYOK.~~ ✅ (en `main`, PR #14).
-- **F14** Backup/export/import + sync offline-first.
+- ~~**F14a** Backup/export/import local.~~ ✅ (rama `fase/14-backup-export-import`).
+- **F14b** Sync offline-first.
 
 Detalle de alcance, dependencias del backend y criterios de salida en
 [`docs/11-hoja-de-ruta-post-v1.md`](docs/11-hoja-de-ruta-post-v1.md); diseño de
