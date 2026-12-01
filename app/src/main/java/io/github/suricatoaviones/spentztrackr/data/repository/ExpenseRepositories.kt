@@ -10,7 +10,12 @@ import io.github.suricatoaviones.spentztrackr.data.remote.SpentzApi
 import io.github.suricatoaviones.spentztrackr.data.remote.toDomain
 import io.github.suricatoaviones.spentztrackr.data.remote.toRequestDto
 import io.github.suricatoaviones.spentztrackr.data.settings.SettingsStore
+import io.github.suricatoaviones.spentztrackr.data.sync.SyncManager
+import io.github.suricatoaviones.spentztrackr.data.sync.itemsAsCacheEntities
+import io.github.suricatoaviones.spentztrackr.data.sync.nextTempId
+import io.github.suricatoaviones.spentztrackr.data.sync.toCacheEntity
 import io.github.suricatoaviones.spentztrackr.di.LocalSource
+import io.github.suricatoaviones.spentztrackr.di.RemoteCacheDatabase
 import io.github.suricatoaviones.spentztrackr.di.RemoteSource
 import io.github.suricatoaviones.spentztrackr.domain.model.AppMode
 import io.github.suricatoaviones.spentztrackr.domain.model.Expense
@@ -20,10 +25,14 @@ import io.github.suricatoaviones.spentztrackr.domain.repository.ExpenseRepositor
 import io.github.suricatoaviones.spentztrackr.domain.service.ConversionService
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -124,45 +133,128 @@ class RemoteExpenseRepository
     @Inject
     constructor(
         private val api: SpentzApi,
+        @RemoteCacheDatabase private val cache: SpentzDatabase,
+        private val conversion: ConversionService,
+        private val sync: SyncManager,
     ) : ExpenseRepository {
+        private val tempIds = Mutex()
+
         /**
-         * Un fetch por recolección (sin caché en v1): la UI de la Fase 3
-         * reencola o refresca. El congelado lo hace el backend.
+         * Caché primero: Room emite al instante (aunque no haya red) y en
+         * paralelo se refresca contra la API con throttle.
          */
         override fun observe(filter: ExpenseFilter): Flow<List<Expense>> =
-            flow {
-                emit(fetch(filter))
+            channelFlow {
+                launch {
+                    cache
+                        .expenseDao()
+                        .observeFiltered(
+                            from = filter.from?.toString(),
+                            to = filter.to?.toString(),
+                            currency = filter.currency,
+                            categoryId = filter.categoryId,
+                            search = filter.search?.takeIf { it.isNotBlank() },
+                        ).collect { rows -> send(rows.map { it.toDomain() }) }
+                }
+                launch { runCatching { sync.refreshIfStale() } }
             }
 
-        override suspend fun find(id: Long): Expense? = api.getExpense(id).data?.toDomain()
+        override suspend fun find(id: Long): Expense? {
+            if (id < 0) return cached(id)
+            return try {
+                api
+                    .getExpense(id)
+                    .data
+                    ?.toDomain()
+                    ?.also { cacheExpense(it) }
+            } catch (e: IOException) {
+                cached(id)
+            }
+        }
 
         override suspend fun save(draft: ExpenseDraft): Long =
-            api.createExpense(draft.toRequestDto()).data?.id
-                ?: error("Respuesta de creación sin id")
+            try {
+                val id =
+                    api.createExpense(draft.toRequestDto()).data?.id
+                        ?: error("Respuesta de creación sin id")
+                runCatching {
+                    api
+                        .getExpense(id)
+                        .data
+                        ?.toDomain()
+                        ?.let { cacheExpense(it) }
+                }
+                id
+            } catch (e: IOException) {
+                saveOffline(draft)
+            }
 
         override suspend fun update(
             id: Long,
             draft: ExpenseDraft,
         ) {
+            if (id < 0) {
+                val frozen = conversion.convertExpense(draft)
+                cache.withTransaction {
+                    cache.expenseDao().deleteItemsByExpense(id)
+                    cache.expenseDao().insert(draft.toCacheEntity(id, frozen, System.currentTimeMillis()))
+                    draft.items.forEach { item ->
+                        cache.expenseDao().insertItems(
+                            listOf(item.toCacheEntity(id, conversion.convertItem(item), System.currentTimeMillis())),
+                        )
+                    }
+                }
+                sync.replacePendingExpense(draft, id)
+                return
+            }
             api.updateExpense(id, draft.toRequestDto())
+            runCatching {
+                api
+                    .getExpense(id)
+                    .data
+                    ?.toDomain()
+                    ?.let { cacheExpense(it) }
+            }
         }
 
         override suspend fun delete(id: Long) {
+            if (id < 0) {
+                cache.expenseDao().deleteById(id)
+                sync.discardExpense(id)
+                return
+            }
             api.deleteExpense(id)
+            cache.expenseDao().deleteById(id)
         }
 
-        private suspend fun fetch(filter: ExpenseFilter): List<Expense> =
-            api
-                .listExpenses(
-                    search = filter.search?.takeIf { it.isNotBlank() },
-                    currency = filter.currency?.value,
-                    categoryId = filter.categoryId,
-                    from = filter.from?.toString(),
-                    to = filter.to?.toString(),
-                ).data
-                ?.expenses
-                .orEmpty()
-                .map { it.toDomain() }
+        private suspend fun saveOffline(draft: ExpenseDraft): Long =
+            tempIds.withLock {
+                val frozen = conversion.convertExpense(draft)
+                val now = System.currentTimeMillis()
+                val tempId = nextTempId(cache.expenseDao().minId())
+                cache.withTransaction {
+                    cache.expenseDao().insert(draft.toCacheEntity(tempId, frozen, now))
+                    draft.items.forEach { item ->
+                        cache.expenseDao().insertItems(
+                            listOf(item.toCacheEntity(tempId, conversion.convertItem(item), now)),
+                        )
+                    }
+                }
+                sync.enqueueExpense(draft, tempId)
+                tempId
+            }
+
+        private suspend fun cached(id: Long): Expense? = cache.expenseDao().findWithItems(id)?.toDomain()
+
+        private suspend fun cacheExpense(expense: Expense) {
+            val now = System.currentTimeMillis()
+            cache.withTransaction {
+                cache.expenseDao().deleteItemsByExpense(expense.id)
+                cache.expenseDao().insert(expense.toCacheEntity(now))
+                val items = expense.itemsAsCacheEntities()
+                if (items.isNotEmpty()) cache.expenseDao().insertItems(items)
+            }
+        }
     }
 
 @Singleton

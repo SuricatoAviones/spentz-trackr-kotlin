@@ -5,10 +5,11 @@ import io.github.suricatoaviones.spentztrackr.data.local.SpentzDatabase
 import io.github.suricatoaviones.spentztrackr.data.local.toDomain
 import io.github.suricatoaviones.spentztrackr.data.local.toEntity
 import io.github.suricatoaviones.spentztrackr.data.remote.SpentzApi
-import io.github.suricatoaviones.spentztrackr.data.remote.toDomain
 import io.github.suricatoaviones.spentztrackr.data.remote.toRequestDto
 import io.github.suricatoaviones.spentztrackr.data.settings.SettingsStore
+import io.github.suricatoaviones.spentztrackr.data.sync.SyncManager
 import io.github.suricatoaviones.spentztrackr.di.LocalSource
+import io.github.suricatoaviones.spentztrackr.di.RemoteCacheDatabase
 import io.github.suricatoaviones.spentztrackr.di.RemoteSource
 import io.github.suricatoaviones.spentztrackr.domain.model.AppMode
 import io.github.suricatoaviones.spentztrackr.domain.model.Category
@@ -18,10 +19,12 @@ import io.github.suricatoaviones.spentztrackr.domain.repository.CategoryReposito
 import io.github.suricatoaviones.spentztrackr.domain.repository.EntityInUseException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import retrofit2.HttpException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -70,34 +73,43 @@ class RemoteCategoryRepository
     @Inject
     constructor(
         private val api: SpentzApi,
+        @RemoteCacheDatabase private val cache: SpentzDatabase,
+        private val sync: SyncManager,
     ) : CategoryRepository {
         override fun observe(type: CategoryType?): Flow<List<Category>> =
-            flow {
-                emit(
-                    api
-                        .listCategories()
-                        .data
-                        ?.categories
-                        .orEmpty()
-                        .map { it.toDomain() }
-                        .let { list -> if (type == null) list else list.filter { it.type == type } },
-                )
+            channelFlow {
+                if (cache.categoryDao().all().isEmpty()) {
+                    withTimeoutOrNull(3_000) { sync.syncNow() }
+                }
+                launch {
+                    cache.categoryDao().observeAll().collect { rows ->
+                        val categories = rows.map { it.toDomain() }
+                        send(if (type == null) categories else categories.filter { it.type == type })
+                    }
+                }
+                launch { runCatching { sync.refreshIfStale() } }
             }
 
-        override suspend fun save(draft: CategoryDraft): Long =
-            api.createCategory(draft.toRequestDto()).data?.id
-                ?: error("Respuesta de creación sin id")
+        override suspend fun save(draft: CategoryDraft): Long {
+            val id =
+                api.createCategory(draft.toRequestDto()).data?.id
+                    ?: error("Respuesta de creación sin id")
+            runCatching { sync.refreshIfStale(maxAgeMillis = 0) }
+            return id
+        }
 
         override suspend fun update(
             id: Long,
             draft: CategoryDraft,
         ) {
             api.updateCategory(id, draft.toRequestDto())
+            runCatching { sync.refreshIfStale(maxAgeMillis = 0) }
         }
 
         override suspend fun delete(id: Long) {
             try {
                 api.deleteCategory(id)
+                runCatching { sync.refreshIfStale(maxAgeMillis = 0) }
             } catch (e: HttpException) {
                 if (e.code() == 422 || e.code() == 409) {
                     throw EntityInUseException()
