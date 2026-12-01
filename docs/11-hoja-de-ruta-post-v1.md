@@ -41,7 +41,7 @@ No todo lo que hace la web debe existir en Android:
 | Notificaciones de presupuesto/vencimientos | Parcial | ✅ presupuesto/tasas | Vencimientos tras F11 | 10/11 |
 | Widgets | — | ✅ W1–W4 | W5–W7 pendientes | 10 |
 | Atajos de app / share target | — | ✅ atajos | Share target pendiente | 10 |
-| Sync offline-first remoto | — | ❌ | Solo online; F14b pendiente | 14b |
+| Sync offline-first remoto | — | ✅ núcleo | Caché Room + cola de altas; edición/borrado offline pendientes | 14b |
 | Backup/export/import local | ✅ | ✅ | ZIP JSON+CSV+comprobantes, restauración versionada | 14a |
 | Bloqueo biométrico | — | ❌ | BiometricPrompt | Quick win |
 | Multi-perfil local | — | ❌ | Solo si hay demanda | Post-v1 |
@@ -277,23 +277,40 @@ del código; `pay` no crea gasto).
 
 **Complejidad**: M. **Riesgo**: compatibilidad de esquema y comprobantes huérfanos.
 
-### Fase 14b — Sync offline-first ⏳ _pendiente_
+### Fase 14b — Sync offline-first (núcleo) ✅ _completada_
 
 **Objetivo**: usar el modo remoto sin conexión y sincronizar sin duplicar.
 
-**Alcance**
+**Alcance entregado**
 
-- Room como caché del remoto, cola de escrituras, IDs locales↔remotos, resolución
-  de conflictos, tombstones, adjuntos, reintentos y estados
-  “pendiente/sincronizado/error”. Proyecto propio con ADR y pruebas de integración.
+- Caché Room propia del remoto (`spentz-remote-cache.db`, mismo esquema), separada
+  del `spentz.db` local: categorías, orígenes, gastos, ingresos y dashboard se leen
+  de la caché y se refrescan con throttle (2 min) contra la API.
+- Cola `pending_sync` para **altas** de gastos e ingresos sin red, con ids negativos
+  estables (`MIN(id) - 1`), payload JSON del request y reintento con WorkManager
+  cuando vuelve la red. Al sincronizar: `POST`, borrado de la fila temporal y
+  refresco completo; sin duplicados.
+- Estados visibles en Ajustes: pendientes, última sincronización, sin conexión,
+  error y “Sincronizar ahora”. La caché y la cola se borran al cerrar sesión o
+  cambiar de cuenta, con aviso si quedan cambios sin enviar.
+- Política de conflicto documentada en ADR-A16: el servidor manda para filas ya
+  sincronizadas y esta entrega no sobrescribe ediciones remotas.
+
+**Pendiente para una fase posterior**
+
+- Editar/borrar sin red filas ya sincronizadas, tombstones y sync incremental.
+- Adjuntos/comprobantes remotos, recurrentes, metas, tarjetas e informes offline.
+- Resolución de conflictos por campo y pruebas de integración con backend real.
 
 **Criterios de salida**
 
-- [ ] En remoto sin red se puede consultar y registrar; al volver la red se
-      sincroniza sin duplicar.
-- [ ] Los conflictos tienen una política documentada y visible.
+- [x] En remoto sin red se puede consultar y registrar gastos/ingresos; al volver
+      la red se sincroniza sin duplicar (verificado en emulador API 37 con mock).
+- [x] Los conflictos tienen una política documentada y visible (ADR-A16 y estado
+      de sincronización en Ajustes).
 
-**Complejidad**: XL. **Riesgo**: IDs y conflictos.
+**Complejidad**: L el núcleo entregado; el resto del alcance original (XL) queda
+como proyecto aparte. **Riesgo**: IDs, conflictos y tamaño de la caché.
 
 ## Quick wins (no son fases completas)
 

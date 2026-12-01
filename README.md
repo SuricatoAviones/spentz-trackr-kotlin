@@ -182,7 +182,8 @@ en fases post-v1:
 - ~~**F12** Tarjetas de crédito.~~ ✅ (en `main`, PR #13).
 - ~~**F13** IA BYOK.~~ ✅ (en `main`, PR #14).
 - ~~**F14a** Backup/export/import local.~~ ✅ (en `main`, PR #15).
-- **F14b** Sync offline-first.
+- ~~**F14b** Sync offline-first (núcleo: caché Room + cola de altas).~~ ✅
+  (edición/borrado offline, adjuntos y sync incremental quedan pendientes).
 
 Detalle de alcance, dependencias del backend y criterios de salida en
 [`docs/11-hoja-de-ruta-post-v1.md`](docs/11-hoja-de-ruta-post-v1.md); diseño de
