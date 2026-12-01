@@ -39,6 +39,7 @@ import io.github.suricatoaviones.spentztrackr.feature.ai.AiImportScreen
 import io.github.suricatoaviones.spentztrackr.feature.ai.AiScreen
 import io.github.suricatoaviones.spentztrackr.feature.ai.AiSettingsScreen
 import io.github.suricatoaviones.spentztrackr.feature.ai.AiStatementScreen
+import io.github.suricatoaviones.spentztrackr.feature.backup.BackupScreen
 import io.github.suricatoaviones.spentztrackr.feature.cards.CardDetailScreen
 import io.github.suricatoaviones.spentztrackr.feature.cards.CardFormScreen
 import io.github.suricatoaviones.spentztrackr.feature.cards.CardsScreen
@@ -168,6 +169,7 @@ fun MainNavHost(
                     onOpenSavings = { navController.navigate(Routes.SAVINGS) },
                     onOpenCards = { navController.navigate(Routes.CARDS) },
                     onOpenAi = { navController.navigate(Routes.AI) },
+                    onOpenBackup = { navController.navigate(Routes.BACKUP) },
                 )
             }
 
@@ -421,6 +423,10 @@ fun MainNavHost(
                     onBack = { navController.popBackStack() },
                     onOpenSettings = { navController.navigate(Routes.AI_SETTINGS) },
                 )
+            }
+
+            composable(Routes.BACKUP) {
+                BackupScreen(onBack = { navController.popBackStack() })
             }
 
             serverLoginDestination(navController)

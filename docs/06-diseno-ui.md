@@ -169,7 +169,10 @@ mensual para categorías, tipo gasto/ingreso al crear). Borrar con gasto/ingreso
   pide el permiso de Android 13+ al activarlas y usa canales separados.
 - **Datos**: “Reiniciar datos locales” (solo modo local) borra movimientos,
   catálogos, tasas y comprobantes, re-siembra las categorías/orígenes por defecto
-  y conserva las preferencias; pide confirmación destructiva.
+  y conserva las preferencias; pide confirmación destructiva. **Copias de
+  seguridad** permite exportar un ZIP (todo o solo movimientos, con
+  JSON/CSV/comprobantes) y restaurarlo con confirmación; solo modo local, sin
+  sesión/token/claves.
 - Acerca de (versión, licencia, repo).
 
 ## Widgets (post-v1)

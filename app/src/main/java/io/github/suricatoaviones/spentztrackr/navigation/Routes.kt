@@ -74,6 +74,9 @@ object Routes {
     const val AI_STATEMENT = "ai-statement"
     const val AI_IMPORT = "ai-import"
 
+    // Copias de seguridad (Fase 14a)
+    const val BACKUP = "backup"
+
     // Onboarding (Fase 1)
     const val WELCOME = "welcome"
     const val MODE_SELECTION = "mode-selection"

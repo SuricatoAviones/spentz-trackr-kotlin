@@ -5,6 +5,16 @@ y [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Añadido
+
+- **Copias de seguridad locales** (F14a): ZIP con `manifest.json` versionado,
+  `data.json`, `movimientos.csv` con BOM UTF-8 y comprobantes. Exporta todo
+  (incluye tasas, recurrentes, metas, tarjetas y preferencias de negocio) o solo
+  movimientos; restauración transaccional con validación de formato, versión,
+  modo y hash. No incluye sesión, token, URL del servidor ni claves de IA.
+- Pantalla Ajustes → Datos → Copias de seguridad (SAF), solo en modo local, con
+  confirmación destructiva y resultados.
+
 ## [1.5.0] — 2026-11-30
 
 Asistente de IA BYOK y corrección de red.
