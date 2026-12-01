@@ -10,6 +10,7 @@ import dagger.hilt.components.SingletonComponent
 import io.github.suricatoaviones.spentztrackr.data.local.MIGRATION_2_3
 import io.github.suricatoaviones.spentztrackr.data.local.MIGRATION_3_4
 import io.github.suricatoaviones.spentztrackr.data.local.MIGRATION_4_5
+import io.github.suricatoaviones.spentztrackr.data.local.MIGRATION_5_6
 import io.github.suricatoaviones.spentztrackr.data.local.SpentzDatabase
 import io.github.suricatoaviones.spentztrackr.data.local.dao.CategoryDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.CreditCardDao
@@ -32,9 +33,25 @@ object DatabaseModule {
     ): SpentzDatabase =
         Room
             .databaseBuilder(context, SpentzDatabase::class.java, "spentz.db")
-            .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+            .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
             // Red de seguridad para instalaciones de desarrollo previas al
             // primer release; las versiones publicadas tienen migración real.
+            .fallbackToDestructiveMigration(dropAllTables = true)
+            .build()
+
+    /**
+     * Caché del dataset remoto (F14b), en un archivo separado para no mezclar
+     * los dos modos (ADR-A01/ADR-A14). Reutiliza el mismo esquema espejo.
+     */
+    @Provides
+    @Singleton
+    @RemoteCacheDatabase
+    fun provideRemoteCacheDatabase(
+        @ApplicationContext context: Context,
+    ): SpentzDatabase =
+        Room
+            .databaseBuilder(context, SpentzDatabase::class.java, "spentz-remote-cache.db")
+            .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
 
@@ -64,4 +81,10 @@ object DatabaseModule {
 
     @Provides
     fun provideCreditCardDao(database: SpentzDatabase): CreditCardDao = database.creditCardDao()
+
+    @Provides
+    @RemoteCacheDatabase
+    fun provideRemoteCachePendingSyncDao(
+        @RemoteCacheDatabase database: SpentzDatabase,
+    ): io.github.suricatoaviones.spentztrackr.data.local.dao.PendingSyncDao = database.pendingSyncDao()
 }

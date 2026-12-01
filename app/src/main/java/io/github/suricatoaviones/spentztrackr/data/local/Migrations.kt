@@ -185,3 +185,23 @@ val MIGRATION_4_5 =
             )
         }
     }
+
+/** v6 (F14b): cola de operaciones remotas creadas sin red. */
+val MIGRATION_5_6 =
+    object : Migration(5, 6) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `pending_sync` (
+                    `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    `type` TEXT NOT NULL,
+                    `temp_id` INTEGER NOT NULL,
+                    `payload` TEXT NOT NULL,
+                    `created_at` INTEGER NOT NULL,
+                    `attempts` INTEGER NOT NULL,
+                    `last_error` TEXT
+                )
+                """.trimIndent(),
+            )
+        }
+    }

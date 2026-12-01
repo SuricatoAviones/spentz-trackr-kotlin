@@ -7,7 +7,11 @@ import io.github.suricatoaviones.spentztrackr.data.remote.SpentzApi
 import io.github.suricatoaviones.spentztrackr.data.remote.toDomain
 import io.github.suricatoaviones.spentztrackr.data.remote.toRequestDto
 import io.github.suricatoaviones.spentztrackr.data.settings.SettingsStore
+import io.github.suricatoaviones.spentztrackr.data.sync.SyncManager
+import io.github.suricatoaviones.spentztrackr.data.sync.nextTempId
+import io.github.suricatoaviones.spentztrackr.data.sync.toCacheEntity
 import io.github.suricatoaviones.spentztrackr.di.LocalSource
+import io.github.suricatoaviones.spentztrackr.di.RemoteCacheDatabase
 import io.github.suricatoaviones.spentztrackr.di.RemoteSource
 import io.github.suricatoaviones.spentztrackr.domain.model.AppMode
 import io.github.suricatoaviones.spentztrackr.domain.model.Income
@@ -17,10 +21,14 @@ import io.github.suricatoaviones.spentztrackr.domain.repository.IncomeRepository
 import io.github.suricatoaviones.spentztrackr.domain.service.ConversionService
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -70,41 +78,107 @@ class RemoteIncomeRepository
     @Inject
     constructor(
         private val api: SpentzApi,
+        @RemoteCacheDatabase private val cache: SpentzDatabase,
+        private val conversion: ConversionService,
+        private val sync: SyncManager,
     ) : IncomeRepository {
+        private val tempIds = Mutex()
+
         override fun observe(filter: IncomeFilter): Flow<List<Income>> =
-            flow {
-                emit(fetch(filter))
+            channelFlow {
+                launch {
+                    cache
+                        .incomeDao()
+                        .observeFiltered(
+                            from = filter.from?.toString(),
+                            to = filter.to?.toString(),
+                            currency = filter.currency,
+                            categoryId = filter.categoryId,
+                            search = filter.search?.takeIf { it.isNotBlank() },
+                        ).collect { rows -> send(rows.map { it.toDomain() }) }
+                }
+                launch { runCatching { sync.refreshIfStale() } }
             }
 
-        override suspend fun find(id: Long): Income? = api.getIncome(id).data?.toDomain()
+        override suspend fun find(id: Long): Income? {
+            if (id < 0) return cached(id)
+            return try {
+                api
+                    .getIncome(id)
+                    .data
+                    ?.toDomain()
+                    ?.also { cacheIncome(it) }
+            } catch (e: IOException) {
+                cached(id)
+            }
+        }
 
         override suspend fun save(draft: IncomeDraft): Long =
-            api.createIncome(draft.toRequestDto()).data?.id
-                ?: error("Respuesta de creación sin id")
+            try {
+                val id =
+                    api.createIncome(draft.toRequestDto()).data?.id
+                        ?: error("Respuesta de creación sin id")
+                runCatching {
+                    api
+                        .getIncome(id)
+                        .data
+                        ?.toDomain()
+                        ?.let { cacheIncome(it) }
+                }
+                id
+            } catch (e: IOException) {
+                saveOffline(draft)
+            }
 
         override suspend fun update(
             id: Long,
             draft: IncomeDraft,
         ) {
+            if (id < 0) {
+                cache.incomeDao().insert(
+                    draft.toCacheEntity(
+                        id = id,
+                        frozen = conversion.convert(draft.currency, draft.amount, rate = draft.exchangeRate),
+                        now = System.currentTimeMillis(),
+                    ),
+                )
+                sync.replacePendingIncome(draft, id)
+                return
+            }
             api.updateIncome(id, draft.toRequestDto())
+            runCatching {
+                api
+                    .getIncome(id)
+                    .data
+                    ?.toDomain()
+                    ?.let { cacheIncome(it) }
+            }
         }
 
         override suspend fun delete(id: Long) {
+            if (id < 0) {
+                cache.incomeDao().deleteById(id)
+                sync.discardIncome(id)
+                return
+            }
             api.deleteIncome(id)
+            cache.incomeDao().deleteById(id)
         }
 
-        private suspend fun fetch(filter: IncomeFilter): List<Income> =
-            api
-                .listIncomes(
-                    search = filter.search?.takeIf { it.isNotBlank() },
-                    currency = filter.currency?.value,
-                    categoryId = filter.categoryId,
-                    from = filter.from?.toString(),
-                    to = filter.to?.toString(),
-                ).data
-                ?.incomes
-                .orEmpty()
-                .map { it.toDomain() }
+        private suspend fun saveOffline(draft: IncomeDraft): Long =
+            tempIds.withLock {
+                val frozen = conversion.convert(draft.currency, draft.amount, rate = draft.exchangeRate)
+                val tempId = nextTempId(cache.incomeDao().minId())
+                cache.incomeDao().insert(draft.toCacheEntity(tempId, frozen, System.currentTimeMillis()))
+                sync.enqueueIncome(draft, tempId)
+                tempId
+            }
+
+        private suspend fun cached(id: Long): Income? = cache.incomeDao().findById(id)?.toDomain()
+
+        private suspend fun cacheIncome(income: Income) {
+            cache.incomeDao().insert(income.toCacheEntity(System.currentTimeMillis()))
+        }
     }
 
 @Singleton

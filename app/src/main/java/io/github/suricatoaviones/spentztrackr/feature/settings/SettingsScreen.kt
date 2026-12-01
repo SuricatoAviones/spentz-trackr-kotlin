@@ -50,6 +50,7 @@ import io.github.suricatoaviones.spentztrackr.domain.model.AppMode
 import io.github.suricatoaviones.spentztrackr.domain.model.AppTheme
 import io.github.suricatoaviones.spentztrackr.domain.model.DisplayCurrency
 import io.github.suricatoaviones.spentztrackr.domain.model.TrackingType
+import io.github.suricatoaviones.spentztrackr.feature.sync.SyncCard
 
 /**
  * Ajustes completos (docs/06, Fase 6): modo/sesión, preferencias de negocio,
@@ -162,6 +163,8 @@ fun SettingsScreen(
                 onOpenBackup = onOpenBackup,
                 onDismissFeedback = viewModel::clearResetFeedback,
             )
+
+            SyncCard()
 
             Text(
                 text = stringResource(R.string.settings_reports_title),
@@ -427,6 +430,8 @@ private fun ModeCard(
     onSwitchRemote: () -> Unit,
     onLogout: () -> Unit,
 ) {
+    var confirmLogout by rememberSaveable { mutableStateOf(false) }
+
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             when (uiState.mode) {
@@ -502,7 +507,9 @@ private fun ModeCard(
                         Text(stringResource(R.string.settings_switch_local))
                     }
                     TextButton(
-                        onClick = onLogout,
+                        onClick = {
+                            if (uiState.pendingSync > 0) confirmLogout = true else onLogout()
+                        },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(
@@ -513,6 +520,43 @@ private fun ModeCard(
                 }
             }
         }
+    }
+
+    if (confirmLogout) {
+        AlertDialog(
+            onDismissRequest = { confirmLogout = false },
+            title = { Text(stringResource(R.string.settings_logout_confirm_title)) },
+            text = {
+                Text(
+                    if (uiState.pendingSync == 1) {
+                        stringResource(R.string.settings_logout_confirm_text_one)
+                    } else {
+                        stringResource(
+                            R.string.settings_logout_confirm_text,
+                            uiState.pendingSync,
+                        )
+                    },
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmLogout = false
+                        onLogout()
+                    },
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_logout_confirm),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmLogout = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
     }
 }
 

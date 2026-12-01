@@ -13,6 +13,9 @@ interface CategoryDao {
     @Insert
     suspend fun insertAll(categories: List<CategoryEntity>)
 
+    @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(categories: List<CategoryEntity>)
+
     @Insert
     suspend fun insert(category: CategoryEntity): Long
 

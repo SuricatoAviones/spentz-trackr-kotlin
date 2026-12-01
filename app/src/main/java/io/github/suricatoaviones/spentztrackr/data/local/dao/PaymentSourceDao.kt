@@ -12,6 +12,9 @@ interface PaymentSourceDao {
     @Insert
     suspend fun insertAll(sources: List<PaymentSourceEntity>)
 
+    @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(sources: List<PaymentSourceEntity>)
+
     @Insert
     suspend fun insert(source: PaymentSourceEntity): Long
 

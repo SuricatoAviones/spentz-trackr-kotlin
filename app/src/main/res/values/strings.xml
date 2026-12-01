@@ -663,4 +663,20 @@
     <string name="backup_error_empty">El archivo está vacío.</string>
     <string name="backup_error_too_large">La copia supera el tamaño máximo admitido.</string>
     <string name="backup_error_io">No se pudo leer o escribir el archivo.</string>
+
+    <!-- Sincronización remota (Fase 14b) -->
+    <string name="sync_title">Sincronización remota</string>
+    <string name="sync_local_only">Solo aplica al modo remoto.</string>
+    <string name="sync_pending_none">Todo sincronizado.</string>
+    <string name="sync_pending_one">1 cambio pendiente de enviar.</string>
+    <string name="sync_pending">%1$d cambios pendientes de enviar.</string>
+    <string name="sync_last">Última sincronización: %1$s</string>
+    <string name="sync_never">Aún no se ha sincronizado.</string>
+    <string name="sync_offline">Sin conexión. Se reintentará cuando vuelva la red.</string>
+    <string name="sync_error">Error: %1$s</string>
+    <string name="sync_now">Sincronizar ahora</string>
+    <string name="settings_logout_confirm_title">Cambios sin sincronizar</string>
+    <string name="settings_logout_confirm_text">Hay %1$d cambios sin enviar. Si cierras sesión se perderán.</string>
+    <string name="settings_logout_confirm_text_one">Hay 1 cambio sin enviar. Si cierras sesión se perderá.</string>
+    <string name="settings_logout_confirm">Cerrar sesión</string>
 </resources>

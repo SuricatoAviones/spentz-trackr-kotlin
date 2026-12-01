@@ -9,6 +9,7 @@ import io.github.suricatoaviones.spentztrackr.core.notifications.NotificationCen
 import io.github.suricatoaviones.spentztrackr.data.local.LocalInitializer
 import io.github.suricatoaviones.spentztrackr.data.rates.RatesSyncModule
 import io.github.suricatoaviones.spentztrackr.data.settings.SettingsStore
+import io.github.suricatoaviones.spentztrackr.data.sync.SyncScheduler
 import io.github.suricatoaviones.spentztrackr.data.widget.WidgetRefreshScheduler
 import io.github.suricatoaviones.spentztrackr.domain.model.AppMode
 import kotlinx.coroutines.CoroutineScope
@@ -42,6 +43,9 @@ class SpentzApplication :
     @Inject
     lateinit var settings: SettingsStore
 
+    @Inject
+    lateinit var syncScheduler: SyncScheduler
+
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override val workManagerConfiguration: Configuration
@@ -56,6 +60,9 @@ class SpentzApplication :
         // Programa el refresco periódico de tasas (~6 h). El worker decide si
         // aplica (solo modo local) y sale sin hacer nada en remoto.
         RatesSyncModule.schedulePeriodicSync(WorkManager.getInstance(this))
+        // F14b: al arrancar, intenta vaciar la cola/refrescar la caché cuando
+        // haya red. El worker sale sin hacer nada en modo local.
+        syncScheduler.schedule()
         NotificationCenter.ensureChannels(this)
         // Fase 10: snapshot de widgets cada 30 min (el refresco inmediato lo
         // dispara MainActivity al abrir/cerrar la app).

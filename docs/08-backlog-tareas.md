@@ -433,6 +433,30 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
 - [x] Strings ES/EN, tests y documentación. **F14b (sync offline-first) queda
       pendiente** como proyecto propio.
 
+### F14b — Sync offline-first (núcleo) ✅ _completada (2026-11-30)_
+
+> Verificado en emulador API 37 con un servidor mock: dashboard y listas desde
+> caché sin red, alta de un gasto sin conexión (fila temporal + `pending_sync`),
+> estado “1 cambio pendiente” y error de red en Ajustes, POST al volver la red,
+> refresco de la caché y gasto con id remoto sin duplicados. Tests JVM de mapeo,
+> payload y ids temporales (`SyncMappingTest`).
+
+- [x] Room v6 con `pending_sync` y migración 5→6; base de caché remota separada
+      (`spentz-remote-cache.db`) reutilizando el esquema y calificador Hilt propio.
+- [x] Repositorios remotos de gastos, ingresos, categorías y orígenes con lectura
+      cache-first, refresco con throttle y `SyncManager`/`SyncWorker`/`SyncScheduler`
+      con red y backoff.
+- [x] Altas offline de gastos e ingresos: id temporal estable, payload JSON,
+      reconciliación `POST` → borrar temporal → refrescar; descartar temporales
+      editados/borrados antes de enviar.
+- [x] Dashboard remoto agregado desde la caché con `DashboardAggregator`; tasas
+      remotas ya no tumban la pantalla si no hay red.
+- [x] Ajustes → Sincronización remota con pendientes, última sync, sin conexión,
+      error y botón manual; aviso al cerrar sesión con cambios sin enviar y borrado
+      de caché/cola al salir o cambiar de cuenta.
+- [x] Strings ES/EN, tests y documentación (ADR-A16 + `11`), con las limitaciones
+      online-only documentadas.
+
 | Fase | Item | Complejidad | Notas |
 |---|---|---|---|
 | **F8** ✅ | Reportes + CSV + estado de cuenta | S/M | `reports/*`; CSV con FileProvider/BOM UTF-8 |
@@ -443,7 +467,7 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
 | **F12** ✅ | Tarjetas de crédito | L | Origen propio, cortes/abonos y saldo híbrido |
 | **F13** ✅ | IA BYOK | L | Solo remoto; chat, facturas y estado de cuenta con confirmación |
 | **F14a** ✅ | Backup/export/import local | M | ZIP JSON+CSV+comprobantes; restauración versionada |
-| **F14b** | Sync offline-first | XL | Proyecto propio: caché, cola, IDs y conflictos |
+| **F14b** ✅ | Sync offline-first (núcleo) | L | Caché Room + cola de altas; edición/borrado offline pendientes |
 | Quick win | Atajos de app, share target, biométrico | S | Ver `11` |
 | Quick win | Frecuencia de tasas, dynamic color, tablets | S/M | Ver `11` |
 | Post-v1 | Multi-perfil local | M | Solo si usuarios reales lo piden |

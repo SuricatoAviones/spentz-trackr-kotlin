@@ -5,6 +5,19 @@ y [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Añadido
+
+- **Sync offline-first en modo remoto (F14b, núcleo)**: caché Room separada para
+  categorías, orígenes, gastos, ingresos y dashboard; altas de gastos/ingresos sin
+  red en una cola con ids temporales, reintento con WorkManager y estados visibles
+  en Ajustes (pendientes, última sync, sin conexión y “Sincronizar ahora”). La caché
+  y la cola se limpian al cerrar sesión o cambiar de cuenta.
+- Política de conflicto documentada (ADR-A16): el servidor manda para filas ya
+  sincronizadas. Editar/borrar sin red filas existentes, adjuntos, recurrentes,
+  metas, tarjetas e informes siguen siendo online-only en esta entrega.
+  Si se pierde la respuesta de un `POST` ya aplicado, el reintento puede duplicar
+  hasta que el backend exponga idempotencia.
+
 ## [1.6.0] — 2026-11-30
 
 Copias de seguridad locales.

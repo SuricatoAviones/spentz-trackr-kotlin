@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface IncomeDao {
-    @Insert
+    @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
     suspend fun insert(income: IncomeEntity): Long
 
     @Update
@@ -21,6 +21,15 @@ interface IncomeDao {
 
     @Query("DELETE FROM incomes")
     suspend fun deleteAll()
+
+    @Query("DELETE FROM incomes WHERE id > 0")
+    suspend fun deleteRemote()
+
+    @Query("SELECT MIN(id) FROM incomes")
+    suspend fun minId(): Long?
+
+    @Insert
+    suspend fun insertAll(incomes: List<IncomeEntity>)
 
     @Query("SELECT * FROM incomes WHERE id = :id")
     suspend fun findById(id: Long): IncomeEntity?

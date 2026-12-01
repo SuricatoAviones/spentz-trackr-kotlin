@@ -1,7 +1,5 @@
 package io.github.suricatoaviones.spentztrackr.data.repository
 
-import io.github.suricatoaviones.spentztrackr.data.remote.SpentzApi
-import io.github.suricatoaviones.spentztrackr.data.remote.dto.toDomain
 import io.github.suricatoaviones.spentztrackr.data.settings.SettingsStore
 import io.github.suricatoaviones.spentztrackr.di.LocalSource
 import io.github.suricatoaviones.spentztrackr.di.RemoteSource
@@ -20,7 +18,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.YearMonth
@@ -68,18 +65,39 @@ class LocalDashboardRepository
         }
     }
 
-/** Dashboard remoto: `GET /dashboard` ya trae los totales calculados. */
+/** Dashboard remoto (F14b): agrega desde la caché Room del dataset remoto. */
 @Singleton
 class RemoteDashboardRepository
     @Inject
     constructor(
-        private val api: SpentzApi,
+        @RemoteSource private val expenses: ExpenseRepository,
+        @RemoteSource private val incomes: IncomeRepository,
+        @RemoteSource private val categories: CategoryRepository,
+        @RemoteSource private val sources: PaymentSourceRepository,
+        private val aggregator: DashboardAggregator,
     ) : DashboardRepository {
-        override fun observe(month: YearMonth): Flow<Dashboard> =
-            flow {
-                val data = api.getDashboard().data ?: error("Respuesta de dashboard sin datos")
-                emit(data.toDomain(month))
+        override fun observe(month: YearMonth): Flow<Dashboard> {
+            val from = month.minus(TREND_MONTHS_OFFSET, DateTimeUnit.MONTH).firstDay
+            val to = month.lastDay
+            return combine(
+                expenses.observe(ExpenseFilter(from = from, to = to)),
+                incomes.observe(IncomeFilter(from = from, to = to)),
+                categories.observe(),
+                sources.observe(),
+            ) { expenseList, incomeList, categoryList, sourceList ->
+                aggregator.build(
+                    month = month,
+                    expenses = expenseList,
+                    incomes = incomeList,
+                    categories = categoryList,
+                    sources = sourceList,
+                )
             }
+        }
+
+        private companion object {
+            const val TREND_MONTHS_OFFSET = 5L
+        }
     }
 
 @Singleton
