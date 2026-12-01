@@ -138,6 +138,12 @@ El bytecode target es Java 17 (compatible con CI y cualquier JDK 17+).
   dashboard desde caché y estado en Ajustes. Editar/borrar offline filas ya
   sincronizadas, adjuntos, recurrentes, metas, tarjetas, informes e idempotencia
   del backend quedan pendientes.
+- **Post-v1 F15 — Sync offline-first: edición y borrado**: ✅ completada
+  (2026-12-01) y en `main` (PR #17). Edición/borrado optimistas de gastos e
+  ingresos ya sincronizados, cola `update`/`delete` coalescente, refresco que
+  conserva cambios pendientes, 404 idempotente y detalle cache-first. Conflictos
+  por campo/ETag, tombstones explícitos, adjuntos, recurrentes/metas/tarjetas e
+  idempotencia de `POST` quedan pendientes.
 - **Release v1.1.0**: tag y GitHub Release con APK firmado + checksum
   (Reportes + Widgets).
 - **Release v1.2.0**: tag y GitHub Release con APK firmado + checksum
@@ -152,8 +158,10 @@ El bytecode target es Java 17 (compatible con CI y cualquier JDK 17+).
   (Copias de seguridad locales).
 - **Release v1.7.0**: tag y GitHub Release con APK firmado + checksum
   (Sync offline-first: caché remota y cola de altas).
-- **Siguiente**: edición/borrado offline de filas sincronizadas, sync incremental,
-  adjuntos y idempotencia del backend;
+- **Release v1.8.0**: tag y GitHub Release con APK firmado + checksum
+  (Sync offline-first: edición y borrado).
+- **Siguiente**: conflictos por campo/ETag, tombstones, adjuntos, recurrentes/
+  metas/tarjetas offline e idempotencia del backend;
   hoja de ruta en [`docs/11-hoja-de-ruta-post-v1.md`](docs/11-hoja-de-ruta-post-v1.md),
   diseño de widgets en [`docs/12-widgets.md`](docs/12-widgets.md) y tablero en
   `docs/08`.

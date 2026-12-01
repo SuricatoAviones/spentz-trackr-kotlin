@@ -457,7 +457,7 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
 - [x] Strings ES/EN, tests y documentación (ADR-A16 + `11`), con las limitaciones
       online-only documentadas.
 
-### F15 — Sync offline-first: edición y borrado ✅ _completada (2026-12-01)_
+### F15 — Sync offline-first: edición y borrado ✅ _completada (2026-12-01, en `main`, PR #17)_
 
 > Verificado en emulador API 37 con servidor mock: edición offline de un gasto y un
 > ingreso ya sincronizados, borrado offline de otro gasto e ingreso, `PUT`/`DELETE`

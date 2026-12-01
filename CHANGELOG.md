@@ -3,7 +3,9 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y [SemVer](https://semver.org/lang/es/).
 
-## [Unreleased]
+## [1.8.0] — 2026-12-01
+
+Edición y borrado offline de movimientos.
 
 ### Añadido
 
