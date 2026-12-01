@@ -6,6 +6,7 @@ import io.github.suricatoaviones.spentztrackr.data.local.entity.PendingSyncEntit
 import io.github.suricatoaviones.spentztrackr.data.remote.SpentzApi
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.ExpenseRequestDto
 import io.github.suricatoaviones.spentztrackr.data.remote.dto.IncomeRequestDto
+import io.github.suricatoaviones.spentztrackr.data.remote.isTransientNetworkFailure
 import io.github.suricatoaviones.spentztrackr.data.remote.toDomain
 import io.github.suricatoaviones.spentztrackr.data.remote.toRequestDto
 import io.github.suricatoaviones.spentztrackr.data.settings.SettingsStore
@@ -19,21 +20,23 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import retrofit2.HttpException
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Clock
 
 /**
- * Motor de sincronización remota (F14b):
+ * Motor de sincronización remota (F14b/F15):
  *
  * - cachea catálogos y movimientos en `spentz-remote-cache.db`;
- * - encola gastos/ingresos creados sin red (`pending_sync`);
+ * - encola altas, ediciones y borrados de gastos/ingresos;
  * - al volver la red reintenta la cola y refresca la caché.
  *
- * Conflicto: append-only. El servidor es la verdad para datos existentes; no
- * se sobrescriben ediciones remotas. Editar/borrar una fila ya sincronizada sin
- * red queda fuera de esta entrega.
+ * Conflicto: el servidor es la verdad para filas existentes. Una edición
+ * offline se aplica de forma optimista en la caché y se envía después; no hay
+ * versionado en el backend, así que la última escritura gana. Si el servidor
+ * rechaza la operación, se conserva el cambio local y el error queda visible.
  */
 @Singleton
 class SyncManager
@@ -51,7 +54,7 @@ class SyncManager
 
         suspend fun syncNow(): Boolean = mutex.withLock { performSync() }
 
-        /** Refresco perezoso desde las pantallas; no repite si acaba de sincronizar. */
+        /** Refresco perezoso desde las pantallas; no repite si acaba de intentarlo. */
         suspend fun refreshIfStale(maxAgeMillis: Long = STALE_MS) {
             if (settings.snapshot().mode != AppMode.REMOTE) return
             mutex.withLock {
@@ -65,19 +68,24 @@ class SyncManager
             if (settings.snapshot().mode != AppMode.REMOTE) return true
             status.markRunning(true)
             return try {
-                retryPending()
-                refreshAll()
+                val failures = retryPending()
                 val pending = cache.pendingSyncDao().all()
-                val failed = pending.firstOrNull { it.lastError != null }
-                val pendingCount = pending.size
-                val now = clock.now().toEpochMilliseconds()
-                if (failed != null) {
-                    status.failure(pending = pendingCount, message = failed.lastError, offline = false, at = now)
+                if (failures > 0) {
+                    // No se refresca para no pisar las filas con cambios locales
+                    // que el servidor todavía no aceptó.
+                    val failed = pending.firstOrNull { it.lastError != null }
+                    status.failure(
+                        pending = pending.size,
+                        message = failed?.lastError,
+                        offline = false,
+                        at = clock.now().toEpochMilliseconds(),
+                    )
                     false
                 } else {
+                    refreshAll()
                     status.success(
-                        pending = pendingCount,
-                        at = now,
+                        pending = cache.pendingSyncDao().count(),
+                        at = clock.now().toEpochMilliseconds(),
                     )
                     true
                 }
@@ -85,10 +93,11 @@ class SyncManager
                 withContext(NonCancellable) { status.markRunning(false) }
                 throw e
             } catch (t: Throwable) {
+                val transient = t.isTransientNetworkFailure()
                 status.failure(
                     pending = runCatching { cache.pendingSyncDao().count() }.getOrDefault(0),
-                    message = if (t is IOException) null else t.message,
-                    offline = t is IOException,
+                    message = if (transient) null else t.message,
+                    offline = transient,
                     at = clock.now().toEpochMilliseconds(),
                 )
                 false
@@ -98,38 +107,95 @@ class SyncManager
         suspend fun enqueueExpense(
             draft: ExpenseDraft,
             tempId: Long,
-        ) {
-            cache.pendingSyncDao().insert(
-                PendingSyncEntity(
-                    type = TYPE_EXPENSE,
-                    tempId = tempId,
-                    payload = json.encodeToString(ExpenseRequestDto.serializer(), draft.toRequestDto()),
-                    createdAt = clock.now().toEpochMilliseconds(),
-                ),
-            )
-            status.pending(cache.pendingSyncDao().count())
-            scheduler.schedule()
-        }
+        ) = enqueue(
+            type = SyncOperationType.EXPENSE_CREATE,
+            targetId = tempId,
+            payload = json.encodeToString(ExpenseRequestDto.serializer(), draft.toRequestDto()),
+            replacedTypes = listOf(SyncOperationType.EXPENSE_CREATE),
+        )
 
         suspend fun enqueueIncome(
             draft: IncomeDraft,
             tempId: Long,
-        ) {
-            cache.pendingSyncDao().insert(
-                PendingSyncEntity(
-                    type = TYPE_INCOME,
-                    tempId = tempId,
-                    payload = json.encodeToString(IncomeRequestDto.serializer(), draft.toRequestDto()),
-                    createdAt = clock.now().toEpochMilliseconds(),
-                ),
+        ) = enqueue(
+            type = SyncOperationType.INCOME_CREATE,
+            targetId = tempId,
+            payload = json.encodeToString(IncomeRequestDto.serializer(), draft.toRequestDto()),
+            replacedTypes = listOf(SyncOperationType.INCOME_CREATE),
+        )
+
+        suspend fun enqueueExpenseUpdate(
+            draft: ExpenseDraft,
+            expenseId: Long,
+        ) = enqueue(
+            type = SyncOperationType.EXPENSE_UPDATE,
+            targetId = expenseId,
+            payload = json.encodeToString(ExpenseRequestDto.serializer(), draft.toRequestDto()),
+            replacedTypes = listOf(SyncOperationType.EXPENSE_UPDATE),
+        )
+
+        suspend fun enqueueIncomeUpdate(
+            draft: IncomeDraft,
+            incomeId: Long,
+        ) = enqueue(
+            type = SyncOperationType.INCOME_UPDATE,
+            targetId = incomeId,
+            payload = json.encodeToString(IncomeRequestDto.serializer(), draft.toRequestDto()),
+            replacedTypes = listOf(SyncOperationType.INCOME_UPDATE),
+        )
+
+        suspend fun enqueueExpenseDelete(expenseId: Long) =
+            enqueue(
+                type = SyncOperationType.EXPENSE_DELETE,
+                targetId = expenseId,
+                payload = "",
+                replacedTypes =
+                    listOf(
+                        SyncOperationType.EXPENSE_UPDATE,
+                        SyncOperationType.EXPENSE_DELETE,
+                    ),
             )
-            status.pending(cache.pendingSyncDao().count())
-            scheduler.schedule()
-        }
 
-        suspend fun discardExpense(tempId: Long) = discard(TYPE_EXPENSE, tempId)
+        suspend fun enqueueIncomeDelete(incomeId: Long) =
+            enqueue(
+                type = SyncOperationType.INCOME_DELETE,
+                targetId = incomeId,
+                payload = "",
+                replacedTypes =
+                    listOf(
+                        SyncOperationType.INCOME_UPDATE,
+                        SyncOperationType.INCOME_DELETE,
+                    ),
+            )
 
-        suspend fun discardIncome(tempId: Long) = discard(TYPE_INCOME, tempId)
+        suspend fun discardExpense(tempId: Long) =
+            discard(
+                tempId = tempId,
+                types =
+                    listOf(
+                        SyncOperationType.EXPENSE_CREATE,
+                        SyncOperationType.EXPENSE_UPDATE,
+                        SyncOperationType.EXPENSE_DELETE,
+                    ),
+            )
+
+        suspend fun discardIncome(tempId: Long) =
+            discard(
+                tempId = tempId,
+                types =
+                    listOf(
+                        SyncOperationType.INCOME_CREATE,
+                        SyncOperationType.INCOME_UPDATE,
+                        SyncOperationType.INCOME_DELETE,
+                    ),
+            )
+
+        /** Un refresco no debe resucitar una fila borrada localmente. */
+        suspend fun isExpenseDeleted(expenseId: Long): Boolean =
+            cache.pendingSyncDao().findByTemp(SyncOperationType.EXPENSE_DELETE, expenseId) != null
+
+        suspend fun isIncomeDeleted(incomeId: Long): Boolean =
+            cache.pendingSyncDao().findByTemp(SyncOperationType.INCOME_DELETE, incomeId) != null
 
         /** Borra la caché remota al cerrar sesión o cambiar de cuenta. */
         suspend fun clearCache() =
@@ -145,55 +211,69 @@ class SyncManager
                 status.reset()
             }
 
-        private suspend fun discard(
-            type: String,
-            tempId: Long,
-        ) {
-            cache.pendingSyncDao().deleteByTemp(type, tempId)
-            status.pending(cache.pendingSyncDao().count())
-        }
-
         /** Actualiza el payload de una fila temporal editada antes de sincronizar. */
         suspend fun replacePendingExpense(
             draft: ExpenseDraft,
             tempId: Long,
-        ) {
-            cache.pendingSyncDao().deleteByTemp(TYPE_EXPENSE, tempId)
-            enqueueExpense(draft, tempId)
-        }
+        ) = enqueueExpense(draft, tempId)
 
         suspend fun replacePendingIncome(
             draft: IncomeDraft,
             tempId: Long,
+        ) = enqueueIncome(draft, tempId)
+
+        private suspend fun enqueue(
+            type: String,
+            targetId: Long,
+            payload: String,
+            replacedTypes: List<String>,
         ) {
-            cache.pendingSyncDao().deleteByTemp(TYPE_INCOME, tempId)
-            enqueueIncome(draft, tempId)
+            cache.withTransaction {
+                replacedTypes.forEach { cache.pendingSyncDao().deleteByTemp(it, targetId) }
+                cache.pendingSyncDao().insert(
+                    PendingSyncEntity(
+                        type = type,
+                        tempId = targetId,
+                        payload = payload,
+                        createdAt = clock.now().toEpochMilliseconds(),
+                    ),
+                )
+            }
+            status.pending(cache.pendingSyncDao().count())
+            scheduler.schedule()
         }
 
-        private suspend fun retryPending() {
+        private suspend fun discard(
+            tempId: Long,
+            types: List<String>,
+        ) {
+            cache.withTransaction {
+                types.forEach { cache.pendingSyncDao().deleteByTemp(it, tempId) }
+            }
+            status.pending(cache.pendingSyncDao().count())
+        }
+
+        /** Devuelve cuántas operaciones quedaron marcadas con error. */
+        private suspend fun retryPending(): Int {
             val operations = cache.pendingSyncDao().all()
+            var failures = 0
             for (operation in operations) {
                 try {
-                    when (operation.type) {
-                        TYPE_EXPENSE -> {
-                            val request =
-                                json.decodeFromString(ExpenseRequestDto.serializer(), operation.payload)
-                            api.createExpense(request)
-                        }
-
-                        TYPE_INCOME -> {
-                            val request =
-                                json.decodeFromString(IncomeRequestDto.serializer(), operation.payload)
-                            api.createIncome(request)
-                        }
-
-                        else -> error("Tipo de operación desconocido: ${operation.type}")
-                    }
+                    val applied = apply(operation)
                     cache.withTransaction {
                         cache.pendingSyncDao().delete(operation.id)
-                        when (operation.type) {
-                            TYPE_EXPENSE -> cache.expenseDao().deleteById(operation.tempId)
-                            TYPE_INCOME -> cache.incomeDao().deleteById(operation.tempId)
+                        when {
+                            operation.type == SyncOperationType.EXPENSE_CREATE ->
+                                cache.expenseDao().deleteById(operation.tempId)
+
+                            operation.type == SyncOperationType.INCOME_CREATE ->
+                                cache.incomeDao().deleteById(operation.tempId)
+
+                            operation.type == SyncOperationType.EXPENSE_UPDATE && !applied ->
+                                cache.expenseDao().deleteById(operation.tempId)
+
+                            operation.type == SyncOperationType.INCOME_UPDATE && !applied ->
+                                cache.incomeDao().deleteById(operation.tempId)
                         }
                     }
                 } catch (e: CancellationException) {
@@ -204,7 +284,76 @@ class SyncManager
                     // Error de validación/servidor: se conserva la fila y se
                     // marca el motivo; no se pierde lo que escribió la persona.
                     cache.pendingSyncDao().markFailed(operation.id, t.message)
+                    failures++
                 }
+            }
+            return failures
+        }
+
+        /**
+         * `false` significa que el servidor ya no tiene la fila (404): la
+         * edición no se puede aplicar y el servidor gana.
+         */
+        private suspend fun apply(operation: PendingSyncEntity): Boolean =
+            when (operation.type) {
+                SyncOperationType.EXPENSE_CREATE -> {
+                    val request = json.decodeFromString(ExpenseRequestDto.serializer(), operation.payload)
+                    api.createExpense(request)
+                    true
+                }
+
+                SyncOperationType.INCOME_CREATE -> {
+                    val request = json.decodeFromString(IncomeRequestDto.serializer(), operation.payload)
+                    api.createIncome(request)
+                    true
+                }
+
+                SyncOperationType.EXPENSE_UPDATE -> {
+                    val request = json.decodeFromString(ExpenseRequestDto.serializer(), operation.payload)
+                    try {
+                        api.updateExpense(operation.tempId, request)
+                        true
+                    } catch (e: HttpException) {
+                        if (e.code() == 404) false else throw e
+                    }
+                }
+
+                SyncOperationType.INCOME_UPDATE -> {
+                    val request = json.decodeFromString(IncomeRequestDto.serializer(), operation.payload)
+                    try {
+                        api.updateIncome(operation.tempId, request)
+                        true
+                    } catch (e: HttpException) {
+                        if (e.code() == 404) false else throw e
+                    }
+                }
+
+                SyncOperationType.EXPENSE_DELETE -> {
+                    deleteExpenseTolerant(operation.tempId)
+                    true
+                }
+
+                SyncOperationType.INCOME_DELETE -> {
+                    deleteIncomeTolerant(operation.tempId)
+                    true
+                }
+
+                else -> error("Tipo de operación desconocido: ${operation.type}")
+            }
+
+        private suspend fun deleteExpenseTolerant(expenseId: Long) {
+            try {
+                api.deleteExpense(expenseId)
+            } catch (e: HttpException) {
+                if (e.code() != 404) throw e
+            }
+        }
+
+        private suspend fun deleteIncomeTolerant(incomeId: Long) {
+            try {
+                api.deleteIncome(incomeId)
+            } catch (e: HttpException) {
+                if (e.code() != 404) throw e
             }
         }
 
@@ -240,24 +389,56 @@ class SyncManager
                     .map { it.toDomain() }
 
             cache.withTransaction {
-                // Las filas temporales (id < 0) no se tocan.
-                cache.expenseDao().deleteRemoteItems()
-                cache.expenseDao().deleteRemote()
-                cache.incomeDao().deleteRemote()
+                // Se relee la cola dentro de la transacción para no pisar una
+                // edición/borrado que se encoló mientras llegaba la respuesta.
+                val pending = cache.pendingSyncDao().all()
+                val deletedExpenses =
+                    pending
+                        .filter { it.type == SyncOperationType.EXPENSE_DELETE }
+                        .mapTo(mutableSetOf()) { it.tempId }
+                val deletedIncomes =
+                    pending
+                        .filter { it.type == SyncOperationType.INCOME_DELETE }
+                        .mapTo(mutableSetOf()) { it.tempId }
+                val editedExpenses =
+                    pending
+                        .filter { it.type == SyncOperationType.EXPENSE_UPDATE }
+                        .map { it.tempId }
+                val editedIncomes =
+                    pending
+                        .filter { it.type == SyncOperationType.INCOME_UPDATE }
+                        .map { it.tempId }
+
+                // Las filas con edición pendiente se conservan tal cual; los
+                // borrados pendientes ya no están en la caché.
+                if (editedExpenses.isEmpty()) {
+                    cache.expenseDao().deleteRemoteItems()
+                    cache.expenseDao().deleteRemote()
+                } else {
+                    cache.expenseDao().deleteRemoteItemsExcept(editedExpenses)
+                    cache.expenseDao().deleteRemoteExcept(editedExpenses)
+                }
+                if (editedIncomes.isEmpty()) {
+                    cache.incomeDao().deleteRemote()
+                } else {
+                    cache.incomeDao().deleteRemoteExcept(editedIncomes)
+                }
                 if (categories.isNotEmpty()) cache.categoryDao().upsertAll(categories)
                 if (sources.isNotEmpty()) cache.paymentSourceDao().upsertAll(sources)
-                expenses.forEach { expense ->
-                    cache.expenseDao().insert(expense.toCacheEntity(now))
-                    val items = expense.itemsAsCacheEntities()
-                    if (items.isNotEmpty()) cache.expenseDao().insertItems(items)
-                }
-                if (incomes.isNotEmpty()) cache.incomeDao().insertAll(incomes.map { it.toCacheEntity(now) })
+                expenses
+                    .filter { it.id !in deletedExpenses && it.id !in editedExpenses }
+                    .forEach { expense ->
+                        cache.expenseDao().insert(expense.toCacheEntity(now))
+                        val items = expense.itemsAsCacheEntities()
+                        if (items.isNotEmpty()) cache.expenseDao().insertItems(items)
+                    }
+                incomes
+                    .filter { it.id !in deletedIncomes && it.id !in editedIncomes }
+                    .forEach { income -> cache.incomeDao().insert(income.toCacheEntity(now)) }
             }
         }
 
         private companion object {
-            const val TYPE_EXPENSE = "expense"
-            const val TYPE_INCOME = "income"
             const val STALE_MS = 120_000L
         }
     }
