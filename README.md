@@ -45,6 +45,9 @@ El modo se puede cambiar después en **Ajustes**; cambiar de modo no copia ni bo
 - **Tarjetas de crédito** con cortes, abonos, saldo proyectado, disponible y aviso
   de movimientos en otra moneda; los consumos son gastos normales contra el origen
   que posee la tarjeta.
+- **Asistente de IA** (solo modo remoto): chat sobre tus finanzas, lectura de
+  facturas a borrador y análisis/importación de estados de cuenta con tu propia
+  clave en el servidor. Nada se guarda sin confirmación humana.
 - **Atajos y avisos** (post-v1): atajos del icono (gasto, ingreso, tasas) y
   notificaciones locales de presupuesto y tasa desactualizada, con canales
   separados.
@@ -173,7 +176,7 @@ paridad con la app web sigue en fases post-v1:
 - ~~**F10b** Atajos + notificaciones.~~ ✅ (en `main`, PR #11).
 - ~~**F11** Recurrentes + metas de ahorro.~~ ✅ (en `main`, PR #12).
 - ~~**F12** Tarjetas de crédito.~~ ✅ (en `main`, PR #13).
-- **F13** IA BYOK.
+- ~~**F13** IA BYOK.~~ ✅ (rama `fase/13-ia-byok`).
 - **F14** Backup/export/import + sync offline-first.
 
 Detalle de alcance, dependencias del backend y criterios de salida en

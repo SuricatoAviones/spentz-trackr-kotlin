@@ -37,7 +37,7 @@ No todo lo que hace la web debe existir en Android:
 | Metas de ahorro + aportes | ✅ | ✅ | ✅ | 11 |
 | Pagos recurrentes + `pay` | ✅ | ✅ recordatorio | `pay` adelanta fecha; no crea gasto | 11 |
 | Tarjetas de crédito | ✅ | ✅ | Origen propio, cortes/abonos; ADR-012 | 12 |
-| IA BYOK (chat, escaneo, importación) | ✅ | ❌ | API `ai/*` lista | 13 |
+| IA BYOK (chat, escaneo, importación) | ✅ | ✅ | Solo remoto (ADR-A15); clave en el servidor | 13 |
 | Notificaciones de presupuesto/vencimientos | Parcial | ✅ presupuesto/tasas | Vencimientos tras F11 | 10/11 |
 | Widgets | — | ✅ W1–W4 | W5–W7 pendientes | 10 |
 | Atajos de app / share target | — | ✅ atajos | Share target pendiente | 10 |
@@ -61,7 +61,7 @@ no esté en la API:
 | Metas de ahorro | `savings-goals` + contributions | Verificar reglas de aporte/retiro y moneda |
 | Pagos recurrentes | `recurring-payments` + `pay` | Confirmar qué crea `pay` (gasto/ingreso) y cómo avanza la fecha |
 | Tarjetas de crédito | `credit-cards` + statements/payments | Verificado 2026-11-30: shapes del Presenter y reglas de ciclo/abono |
-| IA | `ai/settings`, `chat`, `receipts/scan`, `statement/analyze`, `statements/scan/import` | Verificar payloads, límites y manejo de claves |
+| IA | `ai/settings`, `chat`, `receipts/scan`, `statement/analyze`, `statements/scan/import` | Verificado 2026-11-30: shapes y errores del `AiController` |
 | 2FA/passkeys | Web | Solo si se quiere login API con 2FA; hoy la app usa email/contraseña + Sanctum |
 
 ## Fases propuestas
@@ -219,7 +219,7 @@ del código; `pay` no crea gasto).
 
 **Complejidad**: L. **Riesgo**: modelo de saldo híbrido; leer ADR antes de codear.
 
-### Fase 13 — IA BYOK
+### Fase 13 — IA BYOK ✅ _completada (2026-11-30, rama `fase/13-ia-byok`)_
 
 **Objetivo**: asistente con la clave del usuario, sin telemetría.
 
@@ -237,12 +237,18 @@ del código; `pay` no crea gasto).
   usuario confirma.
 - Nada se guarda como movimiento sin confirmación humana.
 
+> Decisión (ADR-A15): **IA solo en modo remoto**. La app nunca guarda la clave ni
+> llama directo a un proveedor; la clave se cifra en el servidor del usuario y la
+> app solo recibe `has_key`/`masked_key`. En local no se ofrece IA y la app sigue
+> funcionando sin ella. Consecuencia: cero claves en DataStore/Room/backups del
+> teléfono y una sola implementación de prompts/drivers (la del backend).
+
 **Criterios de salida**
 
-- [ ] La clave no aparece en logs, backups ni crash reports.
-- [ ] Una factura escaneada propone un borrador editable, no guarda sola.
-- [ ] Si el proveedor falla, la app sigue funcionando sin IA.
-- [ ] Se avisa de que las imágenes/textos salen del teléfono.
+- [x] La clave no aparece en logs, backups ni crash reports (no se guarda en el teléfono).
+- [x] Una factura escaneada propone un borrador editable, no guarda sola.
+- [x] Si el proveedor falla, la app sigue funcionando sin IA.
+- [x] Se avisa de que las imágenes/textos salen del teléfono.
 
 **Complejidad**: L. **Riesgo**: coste, privacidad, límites de proveedores.
 

@@ -210,6 +210,15 @@ SQLite local tiene un único usuario implícito; las preferencias personales
 `user_prefs` espejo de las columnas del `users` del backend. Sin login local en v1
 (mirar bloqueo biométrico como post-v1 si se pide).
 
+### ADR-A15 — IA solo en modo remoto (BYOK en el servidor)
+La app **no guarda claves de proveedores** ni llama directamente a OpenAI, Anthropic,
+Gemini, Ollama u otros. En remoto la clave se envía a la instancia del usuario, donde
+queda cifrada; el backend comparte Actions, prompts y drivers con la web. En local no
+se ofrece IA: la app sigue 100% offline y no hay una segunda implementación de prompts.
+*Consecuencia*: ninguna clave en DataStore, Room, backups del teléfono ni logs; menos
+superficie de fuga y una sola política de privacidad. Reevaluar IA local con
+consentimiento explícito en una fase posterior si hay demanda real.
+
 ## Estrategia de pruebas
 
 1. **Dominio (obligatoria, JVM)**: conversión por moneda, congelado, comisión
