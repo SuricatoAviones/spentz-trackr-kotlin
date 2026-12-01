@@ -5,6 +5,10 @@ y [SemVer](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.6.0] — 2026-11-30
+
+Copias de seguridad locales.
+
 ### Añadido
 
 - **Copias de seguridad locales** (F14a): ZIP con `manifest.json` versionado,

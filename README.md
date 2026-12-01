@@ -64,8 +64,8 @@ El modo se puede cambiar después en **Ajustes**; cambiar de modo no copia ni bo
 
 ## Estado
 
-✅ **v1.5.0 — IA BYOK** en `main` (PR #14). Release publicada:
-[v1.5.0](https://github.com/SuricatoAviones/spentz-trackr-kotlin/releases/tag/v1.5.0)
+✅ **v1.6.0 — Copias de seguridad locales** en `main` (PR #15). Release publicada:
+[v1.6.0](https://github.com/SuricatoAviones/spentz-trackr-kotlin/releases/tag/v1.6.0)
 con APK firmado y checksum SHA-256. Plan en
 [`docs/07-plan-de-fases.md`](docs/07-plan-de-fases.md), tablero en
 [`docs/08-backlog-tareas.md`](docs/08-backlog-tareas.md) y flujo de trabajo en
@@ -169,9 +169,10 @@ Detalle en [`docs/02-arquitectura.md`](docs/02-arquitectura.md).
 
 ## Roadmap
 
-La v1.5.0 añade planificación (recurrentes y metas), tarjetas de crédito y el
-asistente de IA al núcleo de la v1.0.0 (gastos, ingresos, catálogos, tasas,
-dashboard y ajustes). La paridad con la app web sigue en fases post-v1:
+La v1.6.0 añade planificación (recurrentes y metas), tarjetas de crédito, el
+asistente de IA y copias de seguridad locales al núcleo de la v1.0.0 (gastos,
+ingresos, catálogos, tasas, dashboard y ajustes). La paridad con la app web sigue
+en fases post-v1:
 
 - ~~**F8** Reportes + CSV + estado de cuenta.~~ ✅ (en `main`, PR #8).
 - ~~**F9** Gastos mixtos + comprobantes.~~ ✅ (en `main`, PR #10).
@@ -180,7 +181,7 @@ dashboard y ajustes). La paridad con la app web sigue en fases post-v1:
 - ~~**F11** Recurrentes + metas de ahorro.~~ ✅ (en `main`, PR #12).
 - ~~**F12** Tarjetas de crédito.~~ ✅ (en `main`, PR #13).
 - ~~**F13** IA BYOK.~~ ✅ (en `main`, PR #14).
-- ~~**F14a** Backup/export/import local.~~ ✅ (rama `fase/14-backup-export-import`).
+- ~~**F14a** Backup/export/import local.~~ ✅ (en `main`, PR #15).
 - **F14b** Sync offline-first.
 
 Detalle de alcance, dependencias del backend y criterios de salida en

@@ -413,7 +413,7 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
       proveedor falla o no está configurado.
 - [x] Strings ES/EN, tests (`AiMappingTest`, `ApiPathTest`) y documentación.
 
-### F14a — Backup/export/import local ✅ _completada (2026-11-30, rama `fase/14-backup-export-import`)_
+### F14a — Backup/export/import local ✅ _completada (2026-11-30, en `main`, PR #15)_
 
 > Verificado en emulador API 37: exportación “Todo” con 14 categorías, 9 orígenes,
 > gasto, tasas, recurrentes, meta y tarjeta; reinicio de datos locales y restauración

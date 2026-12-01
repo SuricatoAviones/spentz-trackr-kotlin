@@ -252,7 +252,7 @@ del código; `pay` no crea gasto).
 
 **Complejidad**: L. **Riesgo**: coste, privacidad, límites de proveedores.
 
-### Fase 14a — Backup/export/import local ✅ _completada (2026-11-30, rama `fase/14-backup-export-import`)_
+### Fase 14a — Backup/export/import local ✅ _completada (2026-11-30, en `main`, PR #15)_
 
 **Objetivo**: no perder datos y poder restaurarlos en este teléfono o en uno limpio.
 

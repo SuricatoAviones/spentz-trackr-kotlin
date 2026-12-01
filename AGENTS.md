@@ -128,11 +128,11 @@ El bytecode target es Java 17 (compatible con CI y cualquier JDK 17+).
   IA solo en remoto (ADR-A15): ajustes proveedor/modelo/clave en el servidor, chat,
   lectura de facturas a borrador y análisis/importación de estados de cuenta con
   confirmación humana. En local no se envía nada.
-- **Post-v1 F14a — Backup/export/import local**: ✅ completada (2026-11-30) en la
-  rama `fase/14-backup-export-import`. ZIP con manifest versionado, JSON, CSV y
-  comprobantes; exportación todo/solo movimientos y restauración transaccional con
-  validación de formato/versión/modo/hash. Solo modo local. F14b (sync
-  offline-first) queda pendiente como proyecto propio.
+- **Post-v1 F14a — Backup/export/import local**: ✅ completada (2026-11-30) y en
+  `main` (PR #15). ZIP con manifest versionado, JSON, CSV y comprobantes;
+  exportación todo/solo movimientos y restauración transaccional con validación
+  de formato/versión/modo/hash. Solo modo local. F14b (sync offline-first) queda
+  pendiente como proyecto propio.
 - **Release v1.1.0**: tag y GitHub Release con APK firmado + checksum
   (Reportes + Widgets).
 - **Release v1.2.0**: tag y GitHub Release con APK firmado + checksum
@@ -143,6 +143,8 @@ El bytecode target es Java 17 (compatible con CI y cualquier JDK 17+).
   (Recurrentes, metas de ahorro y tarjetas de crédito).
 - **Release v1.5.0**: tag y GitHub Release con APK firmado + checksum
   (Asistente IA BYOK y corrección del prefijo `/api/v1`).
+- **Release v1.6.0**: tag y GitHub Release con APK firmado + checksum
+  (Copias de seguridad locales).
 - **Siguiente**: F14b (sync offline-first);
   hoja de ruta en [`docs/11-hoja-de-ruta-post-v1.md`](docs/11-hoja-de-ruta-post-v1.md),
   diseño de widgets en [`docs/12-widgets.md`](docs/12-widgets.md) y tablero en
