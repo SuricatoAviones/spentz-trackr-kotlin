@@ -9,6 +9,7 @@ import io.github.suricatoaviones.spentztrackr.data.local.dao.ExchangeRateDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.ExpenseDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.IncomeDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.PaymentSourceDao
+import io.github.suricatoaviones.spentztrackr.data.local.dao.PendingSyncDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.RecurringPaymentDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.ReportDao
 import io.github.suricatoaviones.spentztrackr.data.local.dao.SavingsGoalDao
@@ -22,6 +23,7 @@ import io.github.suricatoaviones.spentztrackr.data.local.entity.ExpenseEntity
 import io.github.suricatoaviones.spentztrackr.data.local.entity.ExpenseItemEntity
 import io.github.suricatoaviones.spentztrackr.data.local.entity.IncomeEntity
 import io.github.suricatoaviones.spentztrackr.data.local.entity.PaymentSourceEntity
+import io.github.suricatoaviones.spentztrackr.data.local.entity.PendingSyncEntity
 import io.github.suricatoaviones.spentztrackr.data.local.entity.RecurringPaymentEntity
 import io.github.suricatoaviones.spentztrackr.data.local.entity.SavingsContributionEntity
 import io.github.suricatoaviones.spentztrackr.data.local.entity.SavingsGoalEntity
@@ -33,8 +35,9 @@ import io.github.suricatoaviones.spentztrackr.data.local.entity.UserPrefsEntity
  * v3 (F9): `expenses.receipt_path` para el comprobante local.
  * v4 (F11): `recurring_payments`, `savings_goals` y `savings_contributions`.
  * v5 (F12): `credit_cards`, `credit_card_statements` y `credit_card_payments`.
- * Desde v1.0.0 las migraciones son reales (ver [MIGRATION_2_3], [MIGRATION_3_4]
- * y [MIGRATION_4_5]).
+ * v6 (F14b): `pending_sync` (cola de operaciones remotas sin red).
+ * Desde v1.0.0 las migraciones son reales (ver [MIGRATION_2_3], [MIGRATION_3_4],
+ * [MIGRATION_4_5] y [MIGRATION_5_6]).
  */
 @Database(
     entities = [
@@ -51,8 +54,9 @@ import io.github.suricatoaviones.spentztrackr.data.local.entity.UserPrefsEntity
         CreditCardEntity::class,
         CreditCardStatementEntity::class,
         CreditCardPaymentEntity::class,
+        PendingSyncEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = false,
 )
 @TypeConverters(SpentzConverters::class)
@@ -76,4 +80,6 @@ abstract class SpentzDatabase : RoomDatabase() {
     abstract fun savingsGoalDao(): SavingsGoalDao
 
     abstract fun creditCardDao(): CreditCardDao
+
+    abstract fun pendingSyncDao(): PendingSyncDao
 }

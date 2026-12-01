@@ -13,10 +13,10 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ExpenseDao {
-    @Insert
+    @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
     suspend fun insert(expense: ExpenseEntity): Long
 
-    @Insert
+    @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
     suspend fun insertItems(items: List<ExpenseItemEntity>)
 
     @Update
@@ -33,6 +33,15 @@ interface ExpenseDao {
 
     @Query("DELETE FROM expenses")
     suspend fun deleteAll()
+
+    @Query("DELETE FROM expenses WHERE id > 0")
+    suspend fun deleteRemote()
+
+    @Query("DELETE FROM expense_items WHERE expense_id > 0")
+    suspend fun deleteRemoteItems()
+
+    @Query("SELECT MIN(id) FROM expenses")
+    suspend fun minId(): Long?
 
     @Query("SELECT * FROM expenses WHERE payment_source_id = :sourceId ORDER BY spent_at DESC, id DESC LIMIT :limit")
     suspend fun recentForSource(

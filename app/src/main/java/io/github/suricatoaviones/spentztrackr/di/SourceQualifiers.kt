@@ -20,3 +20,8 @@ annotation class RemoteSource
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class WidgetDataStore
+
+/** BD Room que cachea el dataset remoto (F14b); nunca se mezcla con `spentz.db`. */
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class RemoteCacheDatabase
