@@ -1,0 +1,1 @@
+Asistente de IA con tu propia clave (solo modo remoto): chat financiero, lectura de facturas a borrador editable y análisis/importación de estados de cuenta. Nada se guarda sin tu confirmación; la clave queda cifrada en tu servidor. También corrige la conexión con el prefijo /api/v1.
