@@ -433,7 +433,7 @@ Convención de commits: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`,
 - [x] Strings ES/EN, tests y documentación. **F14b (sync offline-first) queda
       pendiente** como proyecto propio.
 
-### F14b — Sync offline-first (núcleo) ✅ _completada (2026-11-30)_
+### F14b — Sync offline-first (núcleo) ✅ _completada (2026-11-30, en `main`, PR #16)_
 
 > Verificado en emulador API 37 con un servidor mock: dashboard y listas desde
 > caché sin red, alta de un gasto sin conexión (fila temporal + `pending_sync`),

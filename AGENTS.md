@@ -131,8 +131,13 @@ El bytecode target es Java 17 (compatible con CI y cualquier JDK 17+).
 - **Post-v1 F14a — Backup/export/import local**: ✅ completada (2026-11-30) y en
   `main` (PR #15). ZIP con manifest versionado, JSON, CSV y comprobantes;
   exportación todo/solo movimientos y restauración transaccional con validación
-  de formato/versión/modo/hash. Solo modo local. F14b (sync offline-first) queda
-  pendiente como proyecto propio.
+  de formato/versión/modo/hash. Solo modo local.
+- **Post-v1 F14b — Sync offline-first (núcleo)**: ✅ completada (2026-11-30) y en
+  `main` (PR #16). Caché Room separada para el remoto, cola de altas de
+  gastos/ingresos sin red, ids temporales estables, sync con WorkManager,
+  dashboard desde caché y estado en Ajustes. Editar/borrar offline filas ya
+  sincronizadas, adjuntos, recurrentes, metas, tarjetas, informes e idempotencia
+  del backend quedan pendientes.
 - **Release v1.1.0**: tag y GitHub Release con APK firmado + checksum
   (Reportes + Widgets).
 - **Release v1.2.0**: tag y GitHub Release con APK firmado + checksum
@@ -145,7 +150,10 @@ El bytecode target es Java 17 (compatible con CI y cualquier JDK 17+).
   (Asistente IA BYOK y corrección del prefijo `/api/v1`).
 - **Release v1.6.0**: tag y GitHub Release con APK firmado + checksum
   (Copias de seguridad locales).
-- **Siguiente**: F14b (sync offline-first);
+- **Release v1.7.0**: tag y GitHub Release con APK firmado + checksum
+  (Sync offline-first: caché remota y cola de altas).
+- **Siguiente**: edición/borrado offline de filas sincronizadas, sync incremental,
+  adjuntos y idempotencia del backend;
   hoja de ruta en [`docs/11-hoja-de-ruta-post-v1.md`](docs/11-hoja-de-ruta-post-v1.md),
   diseño de widgets en [`docs/12-widgets.md`](docs/12-widgets.md) y tablero en
   `docs/08`.
