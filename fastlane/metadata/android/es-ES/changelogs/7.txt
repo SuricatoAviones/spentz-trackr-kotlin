@@ -1,0 +1,1 @@
+Copias de seguridad locales en ZIP: JSON versionado, CSV legible y comprobantes. Exporta todo o solo movimientos y restaura con validación de formato, versión y hash. Solo en modo local; no incluye sesión, token ni claves.

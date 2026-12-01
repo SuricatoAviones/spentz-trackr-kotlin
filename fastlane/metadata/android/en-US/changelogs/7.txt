@@ -1,0 +1,1 @@
+Local backups in a ZIP: versioned JSON, readable CSV and receipts. Export everything or movements only, and restore with format, version and hash validation. Local mode only; no session, token or keys included.
