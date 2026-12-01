@@ -31,6 +31,7 @@ import io.github.suricatoaviones.spentztrackr.data.repository.LocalReportReposit
 import io.github.suricatoaviones.spentztrackr.data.repository.LocalSavingsGoalRepository
 import io.github.suricatoaviones.spentztrackr.data.repository.LocalTrackingSettingsRepository
 import io.github.suricatoaviones.spentztrackr.data.repository.LocalUserPreferencesRepository
+import io.github.suricatoaviones.spentztrackr.data.repository.RemoteAiRepository
 import io.github.suricatoaviones.spentztrackr.data.repository.RemoteCategoryRepository
 import io.github.suricatoaviones.spentztrackr.data.repository.RemoteCommissionSettingsRepository
 import io.github.suricatoaviones.spentztrackr.data.repository.RemoteCreditCardRepository
@@ -44,6 +45,7 @@ import io.github.suricatoaviones.spentztrackr.data.repository.RemoteReportReposi
 import io.github.suricatoaviones.spentztrackr.data.repository.RemoteSavingsGoalRepository
 import io.github.suricatoaviones.spentztrackr.data.repository.RemoteTrackingSettingsRepository
 import io.github.suricatoaviones.spentztrackr.data.repository.RemoteUserPreferencesRepository
+import io.github.suricatoaviones.spentztrackr.domain.repository.AiRepository
 import io.github.suricatoaviones.spentztrackr.domain.repository.CategoryRepository
 import io.github.suricatoaviones.spentztrackr.domain.repository.CommissionSettingsRepository
 import io.github.suricatoaviones.spentztrackr.domain.repository.CreditCardRepository
@@ -119,6 +121,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindCreditCardRepository(impl: DelegatingCreditCardRepository): CreditCardRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAiRepository(impl: RemoteAiRepository): AiRepository
 
     // Los @Provides del companion de una @Module abstracta forman parte del
     // módulo: no se anota el companion (Hilt lo rechaza como módulo aparte).

@@ -31,14 +31,27 @@ class ReceiptStore
         suspend fun save(uri: Uri): String? =
             withContext(Dispatchers.IO) {
                 runCatching {
-                    val bitmap = decode(uri) ?: return@runCatching null
                     val name = "receipt_${UUID.randomUUID()}.jpg"
-                    File(ReceiptFiles.directory(context), name).outputStream().use { out ->
+                    val destination = File(ReceiptFiles.directory(context), name)
+                    if (!compressTo(uri, destination)) return@runCatching null
+                    name
+                }.getOrNull()
+            }
+
+        /** Comprime una imagen elegida a JPEG en [destination] (IA, F13). */
+        suspend fun compressTo(
+            uri: Uri,
+            destination: File,
+        ): Boolean =
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    val bitmap = decode(uri) ?: return@runCatching false
+                    destination.outputStream().use { out ->
                         bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)
                     }
                     bitmap.recycle()
-                    name
-                }.getOrNull()
+                    true
+                }.getOrDefault(false)
             }
 
         suspend fun delete(name: String?) {
